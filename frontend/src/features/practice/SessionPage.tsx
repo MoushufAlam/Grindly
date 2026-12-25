@@ -49,12 +49,12 @@ function AnswerBox({ sessionId, itemId, onAnswered }: { sessionId: number; itemI
       <label htmlFor="answer">Your answer</label>
       <textarea id="answer" rows={7} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
       <ErrorBox error={error} />
-      <button type="submit" disabled={busy}>{busy ? 'Checking…' : text.trim() ? 'Submit' : "I don't know, show me"}</button>
+      <button type="submit" disabled={busy}>{busy ? 'Checking…' : text.trim() ? 'Submit' : 'Show answer'}</button>
     </form>
   );
 }
 
-const RATINGS: [Rating, string][] = [['KNEW', 'I knew it'], ['PARTLY', 'Partly'], ['DIDNT', "I didn't"]];
+const RATINGS: [Rating, string][] = [['KNEW', 'Yes'], ['PARTLY', 'Partly'], ['DIDNT', 'No']];
 
 function FeedbackView({ item, feedback, onRated }: { item: Item; feedback: Feedback; onRated: () => void }) {
   const [covered, setCovered] = useState(() => new Set(feedback.keyPoints.filter((p) => p.covered).map((p) => p.id)));
@@ -68,10 +68,10 @@ function FeedbackView({ item, feedback, onRated }: { item: Item; feedback: Feedb
   return (
     <section aria-label="Feedback">
       <h2>Your answer</h2>
-      <p className="answer">{feedback.yourAnswer || 'You skipped this one. That is fine, here it is.'}</p>
+      <p className="answer">{feedback.yourAnswer || 'Skipped'}</p>
       {feedback.keyPoints.length > 0 && (
         <fieldset>
-          <legend>{feedback.aiMarked ? 'Key points (marked by AI, change if wrong)' : 'Tick the key points you covered'}</legend>
+          <legend>{feedback.aiMarked ? 'Marked by AI' : 'What did you cover?'}</legend>
           {feedback.keyPoints.map((p) => (
             <label key={p.id} className="check">
               <input type="checkbox" checked={covered.has(p.id)} onChange={() => toggle(p.id)} />
@@ -84,7 +84,7 @@ function FeedbackView({ item, feedback, onRated }: { item: Item; feedback: Feedb
       {feedback.tip && <p className="notice">Tip: {feedback.tip}</p>}
       <h2>Model answer</h2>
       <p>{feedback.modelAnswer}</p>
-      <h2>How did you do?</h2>
+      <h2>Did you know it?</h2>
       <div className="ratings">
         {RATINGS.map(([rating, label]) => (
           <button key={rating} className={rating.toLowerCase()} type="button" disabled={busy}

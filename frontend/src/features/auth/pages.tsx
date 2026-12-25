@@ -59,16 +59,16 @@ export function SignUpPage() {
         })}>
         <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Password" type="password" autoComplete="new-password" required minLength={10} maxLength={72}
-          hint="At least 10 characters." value={password} onChange={(e) => setPassword(e.target.value)} />
+          hint="10+ characters" value={password} onChange={(e) => setPassword(e.target.value)} />
         <Field label="Date of birth" type="date" required max={new Date().toISOString().slice(0, 10)}
           value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
         {minor && (
-          <Field label="A parent's email" type="email" required hint="We need their permission because you are under 18."
+          <Field label="A parent's email" type="email" required hint="Needed under 18"
             value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} />
         )}
       </Form>
       <p className="aside">Already have an account? <Link to="/login">Log in</Link></p>
-      <p className="aside small">By signing up you accept the <Link to="/terms">terms</Link> and <Link to="/privacy">privacy notice</Link>.</p>
+      <p className="aside small"><Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link></p>
     </Page>
   );
 }
@@ -110,7 +110,7 @@ export function ResetPasswordPage() {
           void navigate('/login');
         })}>
         <Field label="New password" type="password" autoComplete="new-password" required minLength={10} maxLength={72}
-          hint="At least 10 characters." value={password} onChange={(e) => setPassword(e.target.value)} />
+          hint="10+ characters" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Form>
       <p><Link to="/forgot-password">Ask for a new link</Link></p>
     </Page>

@@ -53,10 +53,10 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
 
   for (let n = 1; n <= 5; n++) {
     await expect(page.getByText(`${n} of 5`)).toBeVisible();
-    await page.getByRole('button', { name: /Submit|show me/ }).click();
+    await page.getByRole('button', { name: /Submit|Show answer/ }).click();
     await expect(page.getByRole('heading', { name: 'Model answer' })).toBeVisible();
     await noSidewaysScroll(page);
-    await page.getByRole('button', { name: n === 1 ? "I didn't" : 'I knew it' }).click();
+    await page.getByRole('button', { name: n === 1 ? 'No' : 'Yes', exact: true }).click();
   }
   await expect(page.getByRole('heading', { name: 'Well done for practising' })).toBeVisible();
 
@@ -65,13 +65,13 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   await expect(page.getByText(/1 of 10/)).toBeVisible();
   // Answer the whole viva, including the follow-ups it adds for missed points.
   const done = page.getByRole('heading', { name: 'Well done for practising' });
-  const submit = page.getByRole('button', { name: /show me/ });
+  const submit = page.getByRole('button', { name: /Show answer/ });
   let answered = 0;
   for (;;) {
     await expect(submit.or(done)).toBeVisible();
     if (await done.isVisible()) break;
     await submit.click();
-    await page.getByRole('button', { name: answered === 0 ? "I didn't" : 'I knew it' }).click();
+    await page.getByRole('button', { name: answered === 0 ? 'No' : 'Yes', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Model answer' })).toHaveCount(0);
     answered++;
   }
@@ -84,7 +84,7 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Settings' }).click();
   await page.getByLabel('Your password').fill(password);
-  await page.getByLabel('I understand this cannot be undone').check();
+  await page.getByLabel('I understand').check();
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 });

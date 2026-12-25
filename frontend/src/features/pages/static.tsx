@@ -8,19 +8,17 @@ export function LandingPage() {
   return (
     <div className="landing">
       <section className="hero">
-        <p className="eyebrow">Viva and interview practice</p>
         <h1>Practise your viva <em>tonight.</em></h1>
-        <p className="lead">Answer questions, see what you missed, and get it again until you know it.</p>
         <div className="row">
-          <Link className="button" to="/signup">Start practising</Link>
+          <Link className="button" to="/signup">Start</Link>
           <Link className="button secondary" to="/login">Log in</Link>
         </div>
       </section>
-      <ol className="steps">
-        <li><strong>Answer</strong><span>One question at a time, in your own words.</span></li>
-        <li><strong>Compare</strong><span>See the key points you hit and the ones you missed.</span></li>
-        <li><strong>Remember</strong><span>Missed ones come back until they stick.</span></li>
-      </ol>
+      <div className="demo" aria-hidden="true">
+        <p>What is a primary key?</p>
+        <span className="hit">✓ Unique</span>
+        <span className="miss">✗ Not null</span>
+      </div>
     </div>
   );
 }

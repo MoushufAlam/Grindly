@@ -22,12 +22,12 @@ export function SettingsPage() {
 
   return (
     <Page title="Settings">
-      <p>Signed in as {me?.email}</p>
+      <p className="muted">{me?.email}</p>
       <button type="button" className="secondary" onClick={download} disabled={account.busy}>Download my data</button>
       <button type="button" className="secondary" onClick={() => void account.run(signOut)} disabled={account.busy}>Log out</button>
       <ErrorBox error={account.error} />
       <h2>Delete account</h2>
-      <p>This removes your account, answers and progress for good.</p>
+      <p>Removes everything, for good.</p>
       <Form button="Delete my account" busy={removal.busy || !sure} error={removal.error}
         onSubmit={() => void removal.run(async () => {
           await api.deleteAccount(password);
@@ -37,7 +37,7 @@ export function SettingsPage() {
           onChange={(e) => setPassword(e.target.value)} />
         <label className="check">
           <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
-          <span>I understand this cannot be undone</span>
+          <span>I understand</span>
         </label>
       </Form>
     </Page>

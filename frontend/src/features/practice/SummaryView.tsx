@@ -11,7 +11,7 @@ export function SummaryView({ sessionId }: { sessionId: number }) {
   return (
     <Page title="Well done for practising">
       <p>{data.title}: knew {data.knew}, partly {data.partly}, still to learn {data.didnt}.</p>
-      {data.partly + data.didnt > 0 && <p>The ones you missed will come back in revision tomorrow.</p>}
+      {data.partly + data.didnt > 0 && <p>Missed ones return tomorrow.</p>}
       <ul className="list">
         {data.rows.map((r, i) => (
           <li key={i} className="stack">
