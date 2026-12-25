@@ -1,0 +1,137 @@
+package app.grindly;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestPropertySource;
+import tools.jackson.databind.JsonNode;
+
+/** The real HTTP client against a fake provider, so no key is needed. */
+@TestPropertySource(properties = {"app.ai.provider=groq", "app.ai.api-key=test-key", "app.ai.model=test-model",
+        "app.ai.daily-limit=3"})
+class AiTest extends ApiTest {
+    static final HttpServer SERVER;
+    static final AtomicInteger CALLS = new AtomicInteger();
+    static final AtomicInteger STATUS = new AtomicInteger(200);
+    static final AtomicReference<String> REPLY = new AtomicReference<>();
+    static final AtomicReference<String> RECEIVED = new AtomicReference<>();
+
+    static {
+        try {
+            SERVER = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        SERVER.createContext("/chat/completions", exchange -> {
+            CALLS.incrementAndGet();
+            RECEIVED.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            byte[] out = REPLY.get().getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(STATUS.get(), out.length);
+            exchange.getResponseBody().write(out);
+            exchange.close();
+        });
+        SERVER.start();
+    }
+
+    @DynamicPropertySource
+    static void url(DynamicPropertyRegistry registry) {
+        registry.add("app.ai.base-url", () -> "http://127.0.0.1:" + SERVER.getAddress().getPort());
+    }
+
+    @AfterAll
+    static void stop() {
+        SERVER.stop(0);
+    }
+
+    @BeforeEach
+    void reset() {
+        CALLS.set(0);
+        STATUS.set(200);
+    }
+
+    private void reply(String content) {
+        REPLY.set(json.writeValueAsString(Map.of(
+                "choices", java.util.List.of(Map.of("message", Map.of("content", content))),
+                "usage", Map.of("total_tokens", 10))));
+    }
+
+    /** Starts a one-question session and returns the current item. */
+    private long[] startHard(Client user) throws Exception {
+        long subject = body(doGet("/api/v1/subjects", user)).get(0).path("id").asLong();
+        long session = body(doPost("/api/v1/sessions", user,
+                Map.of("mode", "PRACTICE", "subjectId", subject, "difficulty", "EASY"))).path("id").asLong();
+        long item = body(doGet("/api/v1/sessions/" + session + "/next", user)).path("item").path("itemId").asLong();
+        return new long[] {session, item};
+    }
+
+    private JsonNode answer(Client user, String text) throws Exception {
+        long[] s = startHard(user);
+        return body(doPost("/api/v1/sessions/" + s[0] + "/attempts", user, Map.of("itemId", s[1], "answer", text)));
+    }
+
+    private long firstPointId(Client user) throws Exception {
+        STATUS.set(429);
+        reply("{}");
+        long id = answer(user, "probe " + System.nanoTime()).path("keyPoints").get(0).path("id").asLong();
+        STATUS.set(200);
+        CALLS.set(0);
+        return id;
+    }
+
+    @Test
+    void marksCoveredPointsComputesTheScoreAndSendsNoContactDetails() throws Exception {
+        Client user = newUser();
+        long point = firstPointId(user);
+        reply("{\"covered\":[" + point + "],\"tip\":\"Also think about nulls.\"}");
+        JsonNode feedback = answer(user, "It is unique. Mail me at kid@example.com or +91 98765 43210");
+        assertThat(feedback.path("aiMarked").asBoolean()).isTrue();
+        assertThat(feedback.path("score").asInt()).isEqualTo(50);
+        assertThat(feedback.path("tip").asString("")).isEqualTo("Also think about nulls.");
+        assertThat(RECEIVED.get()).doesNotContain("kid@example.com").doesNotContain("98765")
+                .doesNotContain(user.email());
+    }
+
+    @Test
+    void rateLimitFallsBackToSelfRatingWithoutRetry() throws Exception {
+        Client user = newUser();
+        STATUS.set(429);
+        reply("{}");
+        JsonNode feedback = answer(user, "anything " + System.nanoTime());
+        assertThat(feedback.path("aiMarked").asBoolean()).isFalse();
+        assertThat(feedback.path("modelAnswer").asString("")).isNotBlank();
+        assertThat(CALLS.get()).isEqualTo(1);
+    }
+
+    @Test
+    void badReplyFallsBackAfterOneRetry() throws Exception {
+        Client user = newUser();
+        reply("{\"covered\":[999999],\"tip\":\"x\"}");
+        assertThat(answer(user, "bad " + System.nanoTime()).path("aiMarked").asBoolean()).isFalse();
+        assertThat(CALLS.get()).isEqualTo(2);
+    }
+
+    @Test
+    void unsafeTipIsDroppedAndDailyLimitStopsCalls() throws Exception {
+        Client user = newUser();
+        reply("{\"covered\":[],\"tip\":\"Visit http://evil.example\"}");
+        for (int i = 0; i < 3; i++) {
+            JsonNode feedback = answer(user, "attempt " + System.nanoTime());
+            assertThat(feedback.path("aiMarked").asBoolean()).isTrue();
+            assertThat(feedback.path("tip").isNull()).isTrue();
+        }
+        assertThat(answer(user, "over " + System.nanoTime()).path("aiMarked").asBoolean()).isFalse();
+        assertThat(CALLS.get()).isEqualTo(3);
+    }
+}

@@ -1,0 +1,17 @@
+[
+  {"id":"t-1","subject":"DBMS","topic":"Keys","difficulty":"easy","important":true,
+   "question":"What is a primary key?","modelAnswer":"A unique, non-null identifier for a row.",
+   "keyPoints":[{"id":"k1","text":"unique"},{"id":"k2","text":"not null"}],
+   "followUps":[{"keyPoint":"k1","question":"Why unique?","answer":"To identify one row."},
+                {"keyPoint":"k2","question":"Why not null?","answer":"Null identifies nothing."},
+                {"question":"Can it span columns?","answer":"Yes, a composite key."}],
+   "source":"original","status":"approved"},
+  {"id":"t-2","subject":"DBMS","topic":"Keys","difficulty":"medium","important":false,
+   "question":"What is a foreign key?","modelAnswer":"A reference to a key in another table.",
+   "keyPoints":[{"id":"k1","text":"references"},{"id":"k2","text":"integrity"}],
+   "source":"original","status":"approved"},
+  {"id":"t-3","subject":"DBMS","topic":"Keys","difficulty":"hard","important":false,
+   "question":"Draft question?","modelAnswer":"Draft answer.",
+   "keyPoints":[{"id":"k1","text":"a"},{"id":"k2","text":"b"}],
+   "source":"original","status":"draft"}
+]

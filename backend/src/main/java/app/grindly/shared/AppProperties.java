@@ -1,0 +1,25 @@
+package app.grindly.shared;
+
+import java.time.Duration;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@ConfigurationProperties("app")
+public record AppProperties(
+        String baseUrl,
+        String jwtSecret,
+        boolean dev,
+        boolean cookieSecure,
+        boolean minorsEnabled,
+        Content content,
+        Mail mail,
+        Ai ai,
+        Retention retention) {
+
+    public record Content(String dir, boolean importOnStart, boolean showDrafts) {}
+
+    public record Mail(String from) {}
+
+    public record Ai(String provider, String apiKey, String model, String baseUrl, int dailyLimit, Duration timeout) {}
+
+    public record Retention(int unverifiedDays, int consentDays, int inactiveMonths) {}
+}

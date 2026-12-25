@@ -1,0 +1,292 @@
+package app.grindly.practice;
+
+import app.grindly.ai.AnswerEvaluator;
+import app.grindly.ai.EvaluationService;
+import app.grindly.auth.CurrentUser;
+import app.grindly.content.ContentService;
+import app.grindly.content.FollowUpRepository;
+import app.grindly.content.KeyPoint;
+import app.grindly.content.Question;
+import app.grindly.content.QuestionRepository;
+import app.grindly.content.Subject;
+import app.grindly.content.SubjectRepository;
+import app.grindly.content.TopicRepository;
+import app.grindly.practice.PracticeDtos.*;
+import app.grindly.revision.ReviewScheduleRepository;
+import app.grindly.revision.RevisionService;
+import app.grindly.shared.ApiException;
+import app.grindly.viva.FollowUpPlanner;
+import java.time.Clock;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class SessionService {
+    private static final Map<StudySession.Mode, Integer> DEFAULT_SIZE = Map.of(
+            StudySession.Mode.PRACTICE, 5,
+            StudySession.Mode.VIVA, 5,
+            StudySession.Mode.CRAM, 10,
+            StudySession.Mode.REVISION, 10);
+
+    private final StudySessionRepository sessions;
+    private final SessionItemRepository items;
+    private final AttemptRepository attempts;
+    private final QuestionRepository questions;
+    private final SubjectRepository subjects;
+    private final TopicRepository topics;
+    private final FollowUpRepository followUps;
+    private final ContentService content;
+    private final ReviewScheduleRepository schedules;
+    private final RevisionService revision;
+    private final EvaluationService evaluation;
+    private final Clock clock;
+
+    public SessionCreated create(CurrentUser user, NewSession request) {
+        requireReady(user);
+        int size = request.size() != null ? request.size() : DEFAULT_SIZE.get(request.mode());
+        Long subjectId = request.subjectId();
+        Long topicId = request.topicId();
+        String title;
+        List<Long> picked;
+        switch (request.mode()) {
+            case REVISION -> {
+                picked = schedules.due(user.id(), clock.instant(), content.visibleStatuses(), Limit.of(size));
+                title = "Revision";
+            }
+            case CRAM -> {
+                Subject subject = subject(subjectId);
+                picked = pick(user, subject.getId(), null, null, true, size);
+                title = "Viva tomorrow: " + subject.getName();
+            }
+            default -> {
+                if (topicId != null) {
+                    title = topics.findById(topicId).orElseThrow(ApiException::notFound).getName();
+                    subjectId = null;
+                } else {
+                    title = subject(subjectId).getName();
+                }
+                if (request.mode() == StudySession.Mode.VIVA) {
+                    title = "Viva: " + title;
+                }
+                picked = pick(user, subjectId, topicId, request.difficulty(), false, size);
+            }
+        }
+        if (picked.isEmpty()) {
+            throw ApiException.notFound();
+        }
+        StudySession session = new StudySession();
+        session.setUserId(user.id());
+        session.setMode(request.mode());
+        session.setTitle(title);
+        session.setCreatedAt(clock.instant());
+        sessions.save(session);
+        for (int i = 0; i < picked.size(); i++) {
+            SessionItem item = new SessionItem();
+            item.setSession(session);
+            item.setQuestion(questions.getReferenceById(picked.get(i)));
+            item.setPosition(i * SessionItem.STEP);
+            items.save(item);
+        }
+        return new SessionCreated(session.getId());
+    }
+
+    /** The first item not yet answered and rated. An unrated answer comes back with its feedback. */
+    @Transactional(readOnly = true)
+    public NextDto next(CurrentUser user, Long sessionId) {
+        requireReady(user);
+        StudySession session = sessions.findByIdAndUserId(sessionId, user.id()).orElseThrow(ApiException::notFound);
+        List<SessionItem> all = items.forSession(sessionId);
+        Map<Long, Attempt> byItem = byItem(sessionId);
+        int answered = (int) all.stream().filter(i -> isRated(byItem.get(i.getId()))).count();
+        Optional<SessionItem> open = all.stream().filter(i -> !isRated(byItem.get(i.getId()))).findFirst();
+        return new NextDto(session.getId(), session.getMode().name(), session.getTitle(), open.isEmpty(),
+                answered, all.size(),
+                open.map(SessionService::toItem).orElse(null),
+                open.map(i -> byItem.get(i.getId())).map(a -> toFeedback(a, a.getItem())).orElse(null));
+    }
+
+    public FeedbackDto answer(CurrentUser user, Long sessionId, Answer request) {
+        requireReady(user);
+        sessions.lockByIdAndUserId(sessionId, user.id()).orElseThrow(ApiException::notFound);
+        List<SessionItem> all = items.forSession(sessionId);
+        Map<Long, Attempt> byItem = byItem(sessionId);
+        SessionItem item = all.stream().filter(i -> !isRated(byItem.get(i.getId()))).findFirst()
+                .orElseThrow(() -> ApiException.conflict("This session is finished"));
+        if (!item.getId().equals(request.itemId())) {
+            throw ApiException.conflict("That is not the current question. Please reload.");
+        }
+        // A retry after a lost response gets the answer that was already saved.
+        Attempt existing = byItem.get(item.getId());
+        if (existing != null) {
+            return toFeedback(existing, item);
+        }
+        Question question = item.getQuestion();
+        Attempt attempt = new Attempt();
+        attempt.setItem(item);
+        attempt.setUserId(user.id());
+        attempt.setQuestionId(question.getId());
+        attempt.setAnswer(request.answer().strip());
+        attempt.setEvaluator("self");
+        attempt.setCreatedAt(clock.instant());
+        if (item.getFollowUp() == null) {
+            var keyPoints = question.getKeyPoints();
+            evaluation.evaluate(user.id(), new AnswerEvaluator.Request(question.getText(),
+                            keyPoints.stream().map(k -> new AnswerEvaluator.Point(k.getId(), k.getText())).toList(),
+                            attempt.getAnswer()))
+                    .ifPresent(result -> {
+                        attempt.setEvaluator("ai");
+                        attempt.setTip(result.tip());
+                        keyPoints.forEach(k -> attempt.getPoints()
+                                .add(new Attempt.Point(k.getId(), result.coveredIds().contains(k.getId()))));
+                    });
+        }
+        attempts.save(attempt);
+        return toFeedback(attempt, item);
+    }
+
+    /** The student's own verdict. It drives spaced revision and, in a viva, the follow-ups. */
+    public void rate(CurrentUser user, Long attemptId, SelfRating request) {
+        requireReady(user);
+        // Lock the session before reading the attempt, so a second click sees the first one's rating.
+        StudySession session = attempts.sessionIdOf(attemptId, user.id())
+                .flatMap(id -> sessions.lockByIdAndUserId(id, user.id()))
+                .orElseThrow(ApiException::notFound);
+        Attempt attempt = attempts.findByIdAndUserId(attemptId, user.id()).orElseThrow(ApiException::notFound);
+        SessionItem item = attempt.getItem();
+        if (attempt.getRating() != null) {
+            return;
+        }
+        attempt.setRating(request.rating());
+        if (item.getFollowUp() == null) {
+            List<KeyPoint> keyPoints = item.getQuestion().getKeyPoints();
+            Set<Long> covered = request.coveredPointIds();
+            if (covered == null) {
+                covered = attempt.getPoints().isEmpty() && request.rating() == Attempt.Rating.KNEW
+                        ? keyPoints.stream().map(KeyPoint::getId).collect(Collectors.toSet())
+                        : attempt.getPoints().stream().filter(Attempt.Point::covered)
+                                .map(Attempt.Point::keyPointId).collect(Collectors.toSet());
+            }
+            Set<Long> known = keyPoints.stream().map(KeyPoint::getId).collect(Collectors.toSet());
+            if (!known.containsAll(covered)) {
+                throw ApiException.badRequest("Unknown key point");
+            }
+            attempt.getPoints().clear();
+            for (KeyPoint k : keyPoints) {
+                attempt.getPoints().add(new Attempt.Point(k.getId(), covered.contains(k.getId())));
+            }
+            revision.record(user.id(), attempt.getQuestionId(), request.rating() == Attempt.Rating.KNEW);
+            if (session.getMode() == StudySession.Mode.VIVA) {
+                addFollowUps(item, known, covered);
+            }
+        }
+        attempts.flush();
+        items.flush();
+        Map<Long, Attempt> byItem = byItem(session.getId());
+        if (items.forSession(session.getId()).stream().allMatch(i -> isRated(byItem.get(i.getId())))) {
+            session.setCompletedAt(clock.instant());
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public SummaryDto summary(CurrentUser user, Long sessionId) {
+        requireReady(user);
+        StudySession session = sessions.findByIdAndUserId(sessionId, user.id()).orElseThrow(ApiException::notFound);
+        Map<Long, Attempt> byItem = byItem(sessionId);
+        int[] counts = new int[Attempt.Rating.values().length];
+        List<SummaryRow> rows = new ArrayList<>();
+        for (SessionItem item : items.forSession(sessionId)) {
+            Attempt attempt = byItem.get(item.getId());
+            if (!isRated(attempt)) {
+                continue;
+            }
+            counts[attempt.getRating().ordinal()]++;
+            Set<Long> missed = attempt.getPoints().stream().filter(p -> !p.covered())
+                    .map(Attempt.Point::keyPointId).collect(Collectors.toSet());
+            rows.add(new SummaryRow(item.getQuestion().getId(), toItem(item).question(), item.getFollowUp() != null,
+                    attempt.getRating(),
+                    item.getQuestion().getKeyPoints().stream().filter(k -> missed.contains(k.getId()))
+                            .map(KeyPoint::getText).toList()));
+        }
+        return new SummaryDto(session.getMode().name(), session.getTitle(), counts[0], counts[1], counts[2], rows);
+    }
+
+    private void addFollowUps(SessionItem parent, Set<Long> known, Set<Long> covered) {
+        Set<Long> missed = known.stream().filter(id -> !covered.contains(id)).collect(Collectors.toSet());
+        var planned = FollowUpPlanner.plan(
+                followUps.findByQuestionIdOrderByPosition(parent.getQuestion().getId()), missed);
+        for (int i = 0; i < planned.size(); i++) {
+            SessionItem item = new SessionItem();
+            item.setSession(parent.getSession());
+            item.setQuestion(parent.getQuestion());
+            item.setFollowUp(planned.get(i));
+            item.setPosition(parent.getPosition() + i + 1);
+            items.save(item);
+        }
+    }
+
+    private List<Long> pick(CurrentUser user, Long subjectId, Long topicId, Question.Difficulty difficulty,
+            boolean importantOnly, int size) {
+        return questions.pick(user.id(), content.visibleStatuses().stream().map(Enum::name).toList(),
+                subjectId, topicId, difficulty == null ? null : difficulty.name(), importantOnly, size);
+    }
+
+    private Subject subject(Long id) {
+        if (id == null) {
+            throw ApiException.badRequest("Choose a subject or topic");
+        }
+        return subjects.findById(id).orElseThrow(ApiException::notFound);
+    }
+
+    private Map<Long, Attempt> byItem(Long sessionId) {
+        return attempts.forSession(sessionId).stream()
+                .collect(Collectors.toMap(a -> a.getItem().getId(), Function.identity()));
+    }
+
+    private static boolean isRated(Attempt attempt) {
+        return attempt != null && attempt.getRating() != null;
+    }
+
+    static ItemDto toItem(SessionItem item) {
+        Question q = item.getQuestion();
+        return new ItemDto(item.getId(), q.getId(), q.getTopic().getName(), q.getDifficulty().name(),
+                item.getFollowUp() == null ? q.getText() : item.getFollowUp().getText(), item.getFollowUp() != null);
+    }
+
+    private static FeedbackDto toFeedback(Attempt attempt, SessionItem item) {
+        Map<Long, Boolean> marks = attempt.getPoints().stream()
+                .collect(Collectors.toMap(Attempt.Point::keyPointId, Attempt.Point::covered));
+        List<PointDto> points = item.getFollowUp() != null ? List.of() : item.getQuestion().getKeyPoints().stream()
+                .sorted(Comparator.comparingInt(KeyPoint::getPosition))
+                .map(k -> new PointDto(k.getId(), k.getText(), marks.get(k.getId())))
+                .toList();
+        boolean ai = "ai".equals(attempt.getEvaluator());
+        Integer score = ai && !points.isEmpty()
+                ? (int) Math.round(100.0 * marks.values().stream().filter(Boolean::booleanValue).count() / points.size())
+                : null;
+        return new FeedbackDto(attempt.getId(), attempt.getAnswer(),
+                item.getFollowUp() == null ? item.getQuestion().getModelAnswer() : item.getFollowUp().getAnswer(),
+                points, attempt.getTip(), ai, score, attempt.getRating());
+    }
+
+    /** Practising needs a confirmed email, and parent approval for under-18s. */
+    private static void requireReady(CurrentUser user) {
+        if (!user.emailVerified()) {
+            throw ApiException.forbidden("Confirm your email first");
+        }
+        if (user.consentPending()) {
+            throw ApiException.forbidden("Waiting for your parent to approve");
+        }
+    }
+}

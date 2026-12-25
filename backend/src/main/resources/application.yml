@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: grindly
+  config:
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/grindly}
+    username: ${POSTGRES_USER:grindly}
+    password: ${POSTGRES_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_batch_fetch_size: 50
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.required: true
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: ${FORWARD_HEADERS:none}
+  tomcat:
+    max-http-form-post-size: 64KB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    mail:
+      enabled: false
+
+springdoc:
+  api-docs:
+    enabled: false
+
+logging:
+  file:
+    name: ${LOG_FILE:}
+  logback:
+    rollingpolicy:
+      max-history: 30
+      total-size-cap: 200MB
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:5173}
+  jwt-secret: ${JWT_SECRET:}
+  dev: false
+  cookie-secure: true
+  minors-enabled: ${MINORS_ENABLED:false}
+  content:
+    dir: ${CONTENT_DIR:../content}
+    import-on-start: true
+    show-drafts: false
+  mail:
+    from: ${MAIL_FROM:}
+  ai:
+    provider: ${AI_PROVIDER:self}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:}
+    base-url: ${AI_BASE_URL:}
+    daily-limit: 40
+    timeout: 8s
+  retention:
+    unverified-days: 7
+    consent-days: 14
+    inactive-months: 24

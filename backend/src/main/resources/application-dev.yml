@@ -1,0 +1,8 @@
+springdoc:
+  api-docs:
+    enabled: true
+app:
+  dev: true
+  cookie-secure: false
+  content:
+    show-drafts: true
