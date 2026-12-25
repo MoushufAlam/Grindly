@@ -23,3 +23,22 @@
 - Hosting and monthly budget.
 - Email service for verification and reset.
 - How to verify a parent.
+
+## Made during the first build (2026-12-25)
+- You asked for several steps at once with no approval pauses, so the one-step rule and screen-outline approval were skipped for this build.
+- Java 21, Spring Boot 4.2.1. Local database on port 5433 (5432 was already in use). App name "Grindly".
+- "Partly" counts as a miss for revision. A question knows-early (before due) does not advance. After the 30-day step it leaves the schedule.
+- A topic is weak below 70% (Knew = 1, Partly = 0.5), using the latest rating per question.
+- Self-rating: the student ticks the key points covered; viva follow-ups use those ticks (or the AI's marks).
+- Draft questions are visible only in the dev profile.
+- Under-18 sign-up is built but OFF (MINORS_ENABLED=false). The emailed parent approval is NOT verifiable consent under the DPDP Act.
+- Retention: unconfirmed 7 days, waiting for parent 14 days, unused 24 months, backups 30 days. Change in application.yml.
+- AI: any OpenAI-compatible endpoint; Groq needs AI_API_KEY and AI_MODEL, otherwise the app uses self-rating.
+- Lombok added. Rate limiting is our own small class, not a library.
+
+## Waiting on you
+1. Review docs/SCHEMA.md (1.1) and the questions in content/dbms, then set "status": "approved" (3.2). Topic list: Basics, ER Model, Relational Model, SQL, Normalization, Transactions, Concurrency Control, Indexing, Storage and Query Processing, Recovery.
+2. Groq account and key, then model choice and a terms recheck (5.1). Grade 30 answers by hand (5.3).
+3. Hosting and monthly budget (8.1), domain, email service (SMTP).
+4. Parent verification method, and legal advice, before under-18s or public launch.
+5. Give it to 10 adult students (4.4).

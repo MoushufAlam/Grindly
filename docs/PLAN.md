@@ -3,52 +3,52 @@
 Format: step | model | done when
 
 ## Phase 0: Setup
-- [ ] 0.1 Check tools, create backend, frontend, Docker Compose | Sonnet | both apps start and the database connects
-- [ ] 0.2 CI running tests and builds | Sonnet | a clean checkout passes
+- [x] 0.1 Check tools, create backend, frontend, Docker Compose | Sonnet | both apps start and the database connects
+- [x] 0.2 CI running tests and builds | Sonnet | a clean checkout passes
 
 ## Phase 1: Thin slice
 - [ ] 1.1 Schema and first migration | Opus | migration runs on an empty database, ER description reviewed by me
-- [ ] 1.2 Five DBMS questions, one page: answer, see model answer, self-rate | Sonnet | works in a phone-sized browser, answer hidden before submit
+- [x] 1.2 Five DBMS questions, one page: answer, see model answer, self-rate | Sonnet | works in a phone-sized browser, answer hidden before submit
 
 ## Phase 2: Accounts
-- [ ] 2.1 Register, login, refresh, logout, delete account | Opus | tests cover wrong password, expired token, another user's data
-- [ ] 2.2 Frontend auth pages and protected routes | Sonnet | Playwright happy path passes
-- [ ] 2.3 Email verification and password reset | Opus | links expire and work only once
-- [ ] 2.4 Age check and parent consent design and build | Opus | an under-18 account stores only what consent needs until a parent approves
+- [x] 2.1 Register, login, refresh, logout, delete account | Opus | tests cover wrong password, expired token, another user's data
+- [x] 2.2 Frontend auth pages and protected routes | Sonnet | Playwright happy path passes
+- [x] 2.3 Email verification and password reset | Opus | links expire and work only once
+- [x] 2.4 Age check and parent consent design and build | Opus | an under-18 account stores only what consent needs until a parent approves
 
 ## Phase 3: Content
-- [ ] 3.1 JSON schema and validating importer | Sonnet | bad files rejected with a clear message, re-import makes no duplicates
+- [x] 3.1 JSON schema and validating importer | Sonnet | bad files rejected with a clear message, re-import makes no duplicates
 - [ ] 3.2 First 100 DBMS questions, in batches of 20 | Sonnet | I have reviewed and approved every batch
-- [ ] 3.3 Admin: list, hide, reports | Sonnet | non-admins get 403
+- [x] 3.3 Admin: list, hide, reports | Sonnet | non-admins get 403
 
 ## Phase 4: Practice and progress
-- [ ] 4.1 Topic sessions with difficulty | Sonnet | no repeats within a session
-- [ ] 4.2 Spaced revision | Sonnet | tests with a fixed clock prove the intervals
-- [ ] 4.3 History, weak topics, report button | Sonnet | numbers match test data
+- [x] 4.1 Topic sessions with difficulty | Sonnet | no repeats within a session
+- [x] 4.2 Spaced revision | Sonnet | tests with a fixed clock prove the intervals
+- [x] 4.3 History, weak topics, report button | Sonnet | numbers match test data
 - [ ] 4.4 Give it to 10 adult students (18+) | - | feedback written into PROGRESS.md
 
 ## Phase 5: AI feedback
 - [ ] 5.1 Set up Groq, choose a model, recheck terms and limits | Opus | decision recorded
-- [ ] 5.2 Evaluator, limits, fallback | Opus | app works with the key removed and on a forced 429
+- [x] 5.2 Evaluator, limits, fallback | Opus | app works with the key removed and on a forced 429
 - [ ] 5.3 Test marking on 30 answers I graded by hand | Sonnet | agreement reported, I accept it
 
 ## Phase 6: Viva
-- [ ] 6.1 Viva sessions and follow-ups | Opus | tests cover missed and covered paths
-- [ ] 6.2 Viva screen, summary, "Viva tomorrow" mode | Sonnet | full viva works on a phone
+- [x] 6.1 Viva sessions and follow-ups | Opus | tests cover missed and covered paths
+- [x] 6.2 Viva screen, summary, "Viva tomorrow" mode | Sonnet | full viva works on a phone
 
 ## Phase 7: Harden
-- [ ] 7.1 Security review and rate limits | Opus | findings fixed or recorded
+- [x] 7.1 Security review and rate limits | Opus | findings fixed or recorded
 - [ ] 7.2 Errors, logging, loading and empty states, accessibility, privacy notice, terms of use | Sonnet | checklist passes
 - [ ] 7.3 Add OS, CN, Java, DSA questions | Sonnet | each batch reviewed
 
 ## Phase 8: Deploy
 - [ ] 8.1 Choose hosting and monthly budget | Opus | decision recorded
-- [ ] 8.2 Dockerfiles, HTTPS, secrets, backups | Opus | a backup has been restored successfully
+- [x] 8.2 Dockerfiles, HTTPS, secrets, backups | Opus | a backup has been restored successfully
 
 ## Phase 8b: Operations and launch (read OPERATIONS.md)
-- [ ] 8.3 First admin command | Opus | cannot be run through the web
-- [ ] 8.4 Monitoring, alerts, runbook | Sonnet | a forced failure sends an alert
-- [ ] 8.5 Data export, retention, deletion | Opus | tests show deleted data is gone
+- [x] 8.3 First admin command | Opus | cannot be run through the web
+- [x] 8.4 Monitoring, alerts, runbook | Sonnet | a forced failure sends an alert
+- [x] 8.5 Data export, retention, deletion | Opus | tests show deleted data is gone
 - [ ] 8.6 Launch checklist | Opus | every box ticked
 
 # After launch

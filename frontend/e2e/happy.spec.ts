@@ -63,11 +63,23 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await page.getByRole('button', { name: 'Viva tomorrow' }).click();
   await expect(page.getByText(/1 of 10/)).toBeVisible();
-  await page.getByRole('button', { name: /show me/ }).click();
-  await expect(page.getByRole('heading', { name: 'Model answer' })).toBeVisible();
+  // Answer the whole viva, including the follow-ups it adds for missed points.
+  const done = page.getByRole('heading', { name: 'Well done for practising' });
+  const submit = page.getByRole('button', { name: /show me/ });
+  let answered = 0;
+  for (;;) {
+    await expect(submit.or(done)).toBeVisible();
+    if (await done.isVisible()) break;
+    await submit.click();
+    await page.getByRole('button', { name: answered === 0 ? "I didn't" : 'I knew it' }).click();
+    await expect(page.getByRole('heading', { name: 'Model answer' })).toHaveCount(0);
+    answered++;
+  }
+  expect(answered).toBeGreaterThanOrEqual(10);
+  await noSidewaysScroll(page);
 
   await page.getByRole('link', { name: 'History' }).click();
-  await expect(page.getByRole('listitem')).toHaveCount(6);
+  await expect(page.getByRole('listitem')).toHaveCount(Math.min(20, 5 + answered));
   await noSidewaysScroll(page);
 
   await page.getByRole('link', { name: 'Settings' }).click();

@@ -2,8 +2,26 @@
 
 Add an entry BEFORE using anything. Free to read is not the same as free to copy. No licence means do not copy.
 
+No code, text or questions were copied from another project. Questions are original drafts, not yet fact-checked against a textbook.
+Libraries are used unmodified; their licence files ship inside their packages.
+
 | Name | Link | Licence | Used for | Attribution needed |
 |---|---|---|---|---|
+| Spring Boot, Framework, Security, Data | spring.io | Apache-2.0 | Backend | Keep notices |
+| Hibernate ORM 7 | hibernate.org | Apache-2.0 | Persistence | Keep notices |
+| springdoc-openapi | springdoc.org | Apache-2.0 | API description | Keep notices |
+| Flyway Community | github.com/flyway/flyway | Apache-2.0 | Migrations | Keep notices |
+| PostgreSQL JDBC | jdbc.postgresql.org | BSD-2-Clause | Database driver | Keep notice |
+| PostgreSQL | postgresql.org | PostgreSQL Licence | Database | Keep notice |
+| Lombok | projectlombok.org | MIT | Getters and setters (build only) | No |
+| JUnit, Testcontainers | junit.org, testcontainers.com | EPL-2.0, MIT | Tests only | No |
+| React, React DOM, React Router | react.dev, reactrouter.com | MIT | Frontend | Keep notice |
+| Vite, plugin-react, Vitest | vite.dev | MIT | Build and tests | No |
+| TypeScript | typescriptlang.org | Apache-2.0 | Type checking | No |
+| Testing Library, jsdom, type packages | testing-library.com | MIT | Tests only | No |
+| Playwright | playwright.dev | Apache-2.0 | Browser test | No |
+| Caddy | caddyserver.com | Apache-2.0 | HTTPS and static files | Keep notice |
+| Eclipse Temurin | adoptium.net | GPL-2.0 with Classpath Exception | Java runtime image | No |
 
 ## Candidates, not yet used (check before use)
 - https://github.com/xoraus/CrackingTheSQLInterview : marked MIT. Check that its content is original.

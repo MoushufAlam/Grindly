@@ -187,7 +187,7 @@ public class AuthService {
     private void sendVerification(AppUser user) {
         String token = newLink(user, PasswordToken.Purpose.VERIFY, Duration.ofHours(24));
         mailer.send(user.getEmail(), "Confirm your email",
-                "Confirm your email to start practising:\n" + link("/verify-email", token));
+                "Confirm your email to start practising. If you did not sign up, ignore this.\n" + link("/verify-email", token));
     }
 
     private String newLink(AppUser user, PasswordToken.Purpose purpose, Duration life) {
