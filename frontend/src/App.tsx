@@ -32,7 +32,7 @@ export function App() {
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header>
-        <Link to="/" className="brand">Grindly</Link>
+        <Link to="/" className="brand"><span aria-hidden="true">G</span>Grindly</Link>
         {me && (
           <nav aria-label="Main">
             <NavLink to="/home">Home</NavLink>

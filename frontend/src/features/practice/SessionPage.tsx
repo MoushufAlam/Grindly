@@ -20,6 +20,7 @@ function Step({ next, onRated }: { next: Next; onRated: () => void }) {
   const [feedback, setFeedback] = useState<Feedback | null>(next.feedback);
   return (
     <Page title={next.title}>
+      <progress aria-label="Session progress" value={next.answered} max={next.total} />
       <p className="muted">
         {next.answered + 1} of {next.total} · {item.topic}{item.followUp ? ' · follow-up' : ''}
       </p>
@@ -84,9 +85,9 @@ function FeedbackView({ item, feedback, onRated }: { item: Item; feedback: Feedb
       <h2>Model answer</h2>
       <p>{feedback.modelAnswer}</p>
       <h2>How did you do?</h2>
-      <div className="row">
+      <div className="ratings">
         {RATINGS.map(([rating, label]) => (
-          <button key={rating} type="button" disabled={busy}
+          <button key={rating} className={rating.toLowerCase()} type="button" disabled={busy}
             onClick={() => void run(async () => {
               await api.rate(feedback.attemptId, rating, feedback.keyPoints.length ? [...covered] : undefined);
               onRated();

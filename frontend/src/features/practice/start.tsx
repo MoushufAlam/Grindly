@@ -36,10 +36,11 @@ export function TopicsPage() {
         </select>
       </div>
       <ErrorBox error={starter.error} />
-      <ul className="list">
+      <ul className="cards">
         {subject.topics.map((t) => (
           <li key={t.id}>
-            <span>{t.name}<small className="muted"> · {t.questions} questions</small></span>
+            <span className="card-title">{t.name}</span>
+            <small className="muted">{t.questions} questions</small>
             <span className="row">
               <button type="button" disabled={starter.busy} aria-label={`Practise ${t.name}`}
                 onClick={() => starter.start({ mode: 'PRACTICE', topicId: t.id, difficulty: level })}>Practise</button>

@@ -6,11 +6,22 @@ export function LandingPage() {
   const { me } = useAuth();
   if (me) return <Navigate to="/home" replace />;
   return (
-    <Page title="Practise your viva tonight">
-      <p>Answer questions, see what you missed, and get it again until you know it.</p>
-      <Link className="button" to="/signup">Create an account</Link>
-      <p><Link to="/login">Log in</Link></p>
-    </Page>
+    <div className="landing">
+      <section className="hero">
+        <p className="eyebrow">Viva and interview practice</p>
+        <h1>Practise your viva <em>tonight.</em></h1>
+        <p className="lead">Answer questions, see what you missed, and get it again until you know it.</p>
+        <div className="row">
+          <Link className="button" to="/signup">Start practising</Link>
+          <Link className="button secondary" to="/login">Log in</Link>
+        </div>
+      </section>
+      <ol className="steps">
+        <li><strong>Answer</strong><span>One question at a time, in your own words.</span></li>
+        <li><strong>Compare</strong><span>See the key points you hit and the ones you missed.</span></li>
+        <li><strong>Remember</strong><span>Missed ones come back until they stick.</span></li>
+      </ol>
+    </div>
   );
 }
 

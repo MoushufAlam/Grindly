@@ -28,10 +28,11 @@ export function HomePage() {
       )}
       <h2>Subjects</h2>
       {subjects.data.length === 0 && <p>No questions are available yet.</p>}
-      <ul className="list">
+      <ul className="cards">
         {subjects.data.map((s) => (
           <li key={s.id}>
-            <Link to={`/subjects/${s.id}`}>{s.name}</Link>
+            <Link className="card-title" to={`/subjects/${s.id}`}>{s.name}</Link>
+            <small className="muted">{s.topics.length} topics · {s.topics.reduce((n, t) => n + t.questions, 0)} questions</small>
             <button type="button" className="secondary" disabled={starter.busy}
               onClick={() => starter.start({ mode: 'CRAM', subjectId: s.id })}>Viva tomorrow</button>
           </li>
