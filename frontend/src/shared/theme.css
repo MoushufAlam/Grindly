@@ -1,26 +1,26 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f6f5fb, #0f0e17);
-  --surface: light-dark(#ffffff, #1a1926);
-  --text: light-dark(#17152b, #f1f0fa);
-  --muted: light-dark(#5d5a75, #a5a2bd);
-  --accent: light-dark(#5236e0, #a996ff);
-  --accent-soft: light-dark(#ece8ff, #29234a);
-  --on-accent: light-dark(#ffffff, #171035);
-  --border: light-dark(#e3e0f0, #2f2d42);
+  --bg: light-dark(#f7f5f0, #121413);
+  --surface: light-dark(#ffffff, #1b1e1d);
+  --text: light-dark(#1c201e, #eef0ee);
+  --muted: light-dark(#626a66, #a2aaa6);
+  --accent: light-dark(#146c5a, #6fd3bb);
+  --accent-soft: light-dark(#e3f0ec, #1d332d);
+  --on-accent: light-dark(#ffffff, #07231c);
+  --border: light-dark(#e4e1d9, #2e3331);
   --danger: light-dark(#b0243c, #ff9aab);
   --good: light-dark(#dcf5e6, #15382a);
   --mid: light-dark(#fff0cc, #3d3113);
   --bad: light-dark(#ffe1e6, #43202a);
-  --shadow: 0 1px 2px rgb(23 21 43 / 0.06), 0 8px 24px rgb(23 21 43 / 0.07);
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.05);
   --space: 1rem;
-  --radius: 14px;
+  --radius: 10px;
   --font: "Plus Jakarta Sans Variable", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--text);
-  background: radial-gradient(60rem 30rem at 50% -10rem, var(--accent-soft), transparent) no-repeat, var(--bg);
+  background: var(--bg);
   font: 1rem/1.6 var(--font); overflow-wrap: anywhere;
 }
 #root { flex: 1; display: flex; flex-direction: column; }
@@ -118,3 +118,9 @@ summary { min-height: 44px; cursor: pointer; color: var(--muted); }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 0.5rem; top: 0.5rem; background: var(--surface); padding: 0.5rem; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Secondary choices under a form read as plain text, not as more buttons. */
+.aside { text-align: center; color: var(--muted); font-size: 0.925rem; margin: 0.9rem 0 0; }
+.aside a { display: inline-block; padding: 0.6rem 0.15rem; color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-decoration-thickness: 2px; }
+.aside a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.aside.small { font-size: 0.8rem; }

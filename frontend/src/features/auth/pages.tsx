@@ -20,8 +20,8 @@ export function LoginPage() {
         <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       </Form>
-      <p><Link to="/forgot-password">Forgot your password?</Link></p>
-      <p><Link to="/signup">Create an account</Link></p>
+      <p className="aside"><Link to="/forgot-password">Forgot password?</Link></p>
+      <p className="aside">New here? <Link to="/signup">Create an account</Link></p>
     </Page>
   );
 }
@@ -67,7 +67,8 @@ export function SignUpPage() {
             value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} />
         )}
       </Form>
-      <p className="muted">By signing up you accept the <Link to="/terms">terms</Link> and <Link to="/privacy">privacy notice</Link>.</p>
+      <p className="aside">Already have an account? <Link to="/login">Log in</Link></p>
+      <p className="aside small">By signing up you accept the <Link to="/terms">terms</Link> and <Link to="/privacy">privacy notice</Link>.</p>
     </Page>
   );
 }
