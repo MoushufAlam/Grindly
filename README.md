@@ -7,7 +7,7 @@ Needs JDK 21+, Maven, Node.js LTS and Docker.
 
 1. Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD`.
 2. `docker compose up -d` (PostgreSQL on port 5433)
-3. Backend, from `backend/`: `mvn spring-boot:run -Dspring-boot.run.profiles=dev`
+3. Backend, from `backend/`: `mvn spring-boot:run "-Dspring-boot.run.profiles=dev"`
 4. Frontend, from `frontend/`: `npm install` then `npm run dev`
 5. Open http://localhost:5173
 
