@@ -60,9 +60,9 @@ button.link { background: none; border: none; color: var(--accent); text-decorat
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* Log in, sign up and other single forms sit on a card. */
-main:has(> form) { max-width: 28rem; }
-main > form { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem; box-shadow: var(--shadow); }
-main:has(> form) > h1, main:has(> form) > p { text-align: center; }
+main:has(> h1 + form) { max-width: 28rem; }
+main > h1 + form { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem; box-shadow: var(--shadow); }
+main:has(> h1 + form) > h1, main:has(> h1 + form) > p { text-align: center; }
 
 .landing { text-align: center; }
 .hero { padding: 2rem 0 2.5rem; }
@@ -123,3 +123,8 @@ summary { min-height: 44px; cursor: pointer; color: var(--muted); }
 .demo span { display: block; margin-top: 0.5rem; padding: 0.55rem 0.8rem; border-radius: 10px; font-weight: 600; }
 .demo .hit { background: var(--good); }
 .demo .miss { background: var(--bad); }
+
+button.mic { min-height: 64px; font-size: 1.1rem; border-radius: 999px; }
+button.mic.on { background: var(--danger); border-color: var(--danger); color: var(--surface); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.75; } }
+@media (prefers-reduced-motion: reduce) { button.mic.on { animation: none; } }

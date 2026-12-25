@@ -42,3 +42,7 @@
 3. Hosting and monthly budget (8.1), domain, email service (SMTP).
 4. Parent verification method, and legal advice, before under-18s or public launch.
 5. Give it to 10 adult students (4.4).
+
+## Voice answers (2026-12-26)
+- Asked for by the owner, so part of phase 12 was built early: the question is read aloud and answers can be spoken, using the browser's own speech features. No audio reaches or is stored by our server.
+- Open (12.1): some browsers send audio to Google or Microsoft. Decide on consent for under-18s before turning MINORS_ENABLED on.

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, type Feedback, type Item, type Next, type Rating } from '../../api/client';
 import { drafts } from '../../shared/drafts';
+import { canReadAloud, readAloud, stopReading, useDictation } from '../../shared/speech';
 import { ErrorBox, Loading, Page, useAction, useLoad } from '../../shared/ui';
 import { ReportButton } from './ReportButton';
 import { SummaryView } from './SummaryView';
@@ -18,6 +19,12 @@ export function SessionPage() {
 function Step({ next, onRated }: { next: Next; onRated: () => void }) {
   const item = next.item as Item;
   const [feedback, setFeedback] = useState<Feedback | null>(next.feedback);
+  // In a viva the examiner asks out loud.
+  const spoken = next.mode === 'VIVA' || next.mode === 'CRAM';
+  useEffect(() => {
+    if (spoken && !next.feedback) readAloud(item.question);
+    return stopReading;
+  }, [spoken, next.feedback, item.question]);
   return (
     <Page title={next.title}>
       <progress aria-label="Session progress" value={next.answered} max={next.total} />
@@ -25,6 +32,9 @@ function Step({ next, onRated }: { next: Next; onRated: () => void }) {
         {next.answered + 1} of {next.total} · {item.topic}{item.followUp ? ' · follow-up' : ''}
       </p>
       <p className="question">{item.question}</p>
+      {canReadAloud() && !feedback && (
+        <button type="button" className="link" onClick={() => readAloud(item.question)}>🔊 Hear it</button>
+      )}
       {feedback
         ? <FeedbackView item={item} feedback={feedback} onRated={onRated} />
         : <AnswerBox sessionId={next.sessionId} itemId={item.itemId} onAnswered={setFeedback} />}
@@ -37,15 +47,24 @@ function AnswerBox({ sessionId, itemId, onAnswered }: { sessionId: number; itemI
   const [text, setText] = useState(() => drafts.load(itemId));
   const { busy, error, run } = useAction();
   useEffect(() => drafts.save(itemId, text), [itemId, text]);
+  const mic = useDictation((phrase) => setText((old) => `${old} ${phrase}`.trim().slice(0, 2000)));
   return (
     <form onSubmit={(e) => {
       e.preventDefault();
+      mic.stop();
       void run(async () => {
         const feedback = await api.answer(sessionId, itemId, text);
         drafts.save(itemId, '');
         onAnswered(feedback);
       });
     }}>
+      {mic.supported && (
+        <button type="button" className={mic.listening ? 'mic on' : 'mic'} onClick={mic.listening ? mic.stop : mic.start}>
+          {mic.listening ? '■ Stop' : '🎤 Speak your answer'}
+        </button>
+      )}
+      {mic.interim && <p className="muted" aria-live="polite">{mic.interim}</p>}
+      <ErrorBox error={mic.error} />
       <label htmlFor="answer">Your answer</label>
       <textarea id="answer" rows={7} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
       <ErrorBox error={error} />

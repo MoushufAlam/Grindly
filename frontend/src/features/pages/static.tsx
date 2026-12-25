@@ -34,6 +34,9 @@ export function PrivacyPage() {
       <h2>Why</h2>
       <p>Only to run your practice: logging in, feedback, revision and showing your weak topics.
         No advertising, no tracking across sites, and we do not sell data.</p>
+      <h2>Voice</h2>
+      <p>If you use the microphone, your browser turns speech into text. Some browsers send the audio to their maker
+        (for example Google or Microsoft) to do this. We receive only the text and never store audio. You can always type.</p>
       <h2>AI feedback</h2>
       <p>When AI feedback is on, the question and your typed answer are sent to an AI provider to check which key points you covered.
         Your email is not sent. Do not type personal details in an answer.</p>
