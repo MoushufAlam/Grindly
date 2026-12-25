@@ -1,0 +1,611 @@
+[
+  {
+    "id": "dbms-041",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is normalization and why is it done?",
+    "modelAnswer": "Normalization organises tables to reduce redundancy and avoid insertion, update and deletion anomalies, by splitting them according to their dependencies.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Organising tables using dependencies"
+      },
+      {
+        "id": "k2",
+        "text": "Reduces redundancy"
+      },
+      {
+        "id": "k3",
+        "text": "Avoids insert, update and delete anomalies"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Name the three anomalies with a short example.",
+        "answer": "Cannot add a course without a student, changing a name in many rows, and losing a course when its last student leaves."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-042",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What does first normal form require?",
+    "modelAnswer": "Every column holds a single atomic value and there are no repeating groups; each row is uniquely identifiable.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Atomic values in each column"
+      },
+      {
+        "id": "k2",
+        "text": "No repeating groups"
+      },
+      {
+        "id": "k3",
+        "text": "Rows can be uniquely identified"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "How would you fix a column holding a list of phone numbers?",
+        "answer": "Move the numbers to a separate table with one number per row."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-043",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What makes a table satisfy second normal form?",
+    "modelAnswer": "It is in first normal form, and no non-prime attribute depends on only part of any candidate key.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "The table is already in 1NF"
+      },
+      {
+        "id": "k2",
+        "text": "No partial dependency of non-prime attributes on a candidate key"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Can a table whose candidate keys are all single columns have a partial dependency?",
+        "answer": "No. A single column has no proper part to depend on."
+      },
+      {
+        "question": "What is a prime attribute?",
+        "answer": "An attribute that belongs to some candidate key."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-044",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What does third normal form require?",
+    "modelAnswer": "It is in second normal form and no non-prime attribute depends transitively on a candidate key. Formally, for every X to A, X is a super key or A is prime.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "The table is in 2NF"
+      },
+      {
+        "id": "k2",
+        "text": "No transitive dependency of non-prime attributes on a key"
+      },
+      {
+        "id": "k3",
+        "text": "For X to A, X is a super key or A is prime"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Give an example of a transitive dependency.",
+        "answer": "Student id determines department id, which determines department name."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-045",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is Boyce-Codd normal form, and how is it stricter than 3NF?",
+    "modelAnswer": "In BCNF, for every non-trivial dependency X to A, X must be a super key. 3NF also allows the case where A is prime; BCNF does not.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Every determinant must be a super key"
+      },
+      {
+        "id": "k2",
+        "text": "3NF allows prime attributes on the right side, BCNF does not"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Is every BCNF table also in 3NF?",
+        "answer": "Yes."
+      },
+      {
+        "question": "What can be lost when decomposing into BCNF?",
+        "answer": "Dependency preservation."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-046",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a functional dependency?",
+    "modelAnswer": "X determines Y when any two rows with the same X values must also have the same Y values.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Rows equal on X must be equal on Y"
+      },
+      {
+        "id": "k2",
+        "text": "It is a rule about all valid data, not just current rows"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What is a trivial functional dependency?",
+        "answer": "One where the right side is a subset of the left side."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-047",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the closure of a set of attributes and what is it used for?",
+    "modelAnswer": "It is all attributes determined by the set under the given dependencies. It is used to test whether the set is a super key and whether a dependency follows.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "All attributes determined by the set"
+      },
+      {
+        "id": "k2",
+        "text": "Used to find keys"
+      },
+      {
+        "id": "k3",
+        "text": "Used to check whether a dependency is implied"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "How do you know a set is a super key from its closure?",
+        "answer": "The closure contains every attribute of the relation."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-048",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": false,
+    "question": "State the Armstrong axioms.",
+    "modelAnswer": "Reflexivity: if Y is a subset of X then X determines Y. Augmentation: if X determines Y then XZ determines YZ. Transitivity: if X determines Y and Y determines Z then X determines Z.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Reflexivity"
+      },
+      {
+        "id": "k2",
+        "text": "Augmentation"
+      },
+      {
+        "id": "k3",
+        "text": "Transitivity"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What does it mean that the axioms are sound and complete?",
+        "answer": "They derive only true dependencies, and they can derive all of them."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-049",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is a lossless-join decomposition?",
+    "modelAnswer": "A split into tables whose natural join gives back exactly the original rows. For two tables, the common attributes must be a super key of at least one of them.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Joining the parts gives the original relation exactly"
+      },
+      {
+        "id": "k2",
+        "text": "No spurious tuples appear"
+      },
+      {
+        "id": "k3",
+        "text": "Common attributes are a key of one part"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What are spurious tuples?",
+        "answer": "Extra rows produced by the join that were not in the original."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-050",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is dependency preservation in a decomposition?",
+    "modelAnswer": "Every original functional dependency can be checked within the decomposed tables, or follows from those that can, without joining them.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Dependencies can be enforced on individual tables"
+      },
+      {
+        "id": "k2",
+        "text": "No join is needed to check them"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Which normal form can always be reached while preserving dependencies and lossless join?",
+        "answer": "Third normal form."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-051",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is a multivalued dependency and fourth normal form?",
+    "modelAnswer": "X multidetermines Y when the set of Y values for X is independent of the other attributes. A table is in 4NF if for every non-trivial multivalued dependency, X is a super key.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Independent sets of values associated with X"
+      },
+      {
+        "id": "k2",
+        "text": "4NF: the left side of a non-trivial MVD is a super key"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Give an example.",
+        "answer": "A teacher with independent lists of subjects and hobbies stored in one table."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-052",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is a canonical (minimal) cover of functional dependencies?",
+    "modelAnswer": "An equivalent set with single attributes on the right, no extraneous attributes on the left and no redundant dependencies.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Equivalent to the original set"
+      },
+      {
+        "id": "k2",
+        "text": "No extraneous attributes"
+      },
+      {
+        "id": "k3",
+        "text": "No redundant dependencies"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Where is it used?",
+        "answer": "In the synthesis algorithm that produces 3NF tables."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-053",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is denormalization and when is it reasonable?",
+    "modelAnswer": "Deliberately adding redundancy to make reads faster, reasonable when measured read performance needs it and the duplicated data can be kept consistent.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Deliberately adds redundancy"
+      },
+      {
+        "id": "k2",
+        "text": "Done to speed up reads and avoid joins"
+      },
+      {
+        "id": "k3",
+        "text": "Costs extra work to keep data consistent"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Name a way to keep duplicated data consistent.",
+        "answer": "Triggers, transactions that update both copies, or materialized views."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-054",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": false,
+    "question": "How do you find the candidate keys of a relation?",
+    "modelAnswer": "Find attributes that never appear on a right side, which must be in every key, then add others until the closure covers all attributes, keeping the sets minimal.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Use attribute closure"
+      },
+      {
+        "id": "k2",
+        "text": "Attributes never on a right side are in every key"
+      },
+      {
+        "id": "k3",
+        "text": "Keep only minimal sets"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Why must such an attribute be in every key?",
+        "answer": "Nothing else can determine it."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-055",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "hard",
+    "important": true,
+    "question": "Relation R(A,B,C) has dependencies A to B and B to C. What is its key and highest normal form?",
+    "modelAnswer": "The key is A. It is in 2NF but not 3NF, because C depends on A transitively through B.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "The only candidate key is A"
+      },
+      {
+        "id": "k2",
+        "text": "It is in 2NF"
+      },
+      {
+        "id": "k3",
+        "text": "It is not in 3NF due to the transitive dependency"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "How would you decompose it?",
+        "answer": "Into R1(A,B) and R2(B,C)."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-056",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "hard",
+    "important": false,
+    "question": "Relation R(A,B,C) has key AB and dependency B to C. What is wrong and how is it fixed?",
+    "modelAnswer": "C depends on part of the key, so it violates 2NF. Split into R1(B,C) and R2(A,B).",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "It is a partial dependency violating 2NF"
+      },
+      {
+        "id": "k2",
+        "text": "Decompose into (B,C) and (A,B)"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Is this decomposition lossless?",
+        "answer": "Yes, the common attribute B is a key of (B,C)."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-057",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is an update anomaly? Give an example.",
+    "modelAnswer": "When a fact is stored in several rows, changing it in only some leaves the data inconsistent, such as a department phone repeated for every employee.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Same fact stored in many rows"
+      },
+      {
+        "id": "k2",
+        "text": "Partial updates cause inconsistency"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "How does normalization fix it?",
+        "answer": "Each fact is stored once, in a table keyed by what it depends on."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-058",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is fifth normal form about?",
+    "modelAnswer": "It deals with join dependencies: a table is in 5NF if it cannot be losslessly split further except in ways implied by its candidate keys.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Concerns join dependencies"
+      },
+      {
+        "id": "k2",
+        "text": "Every non-trivial join dependency is implied by candidate keys"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Is it common in practice?",
+        "answer": "No. Such dependencies are rare and hard to spot."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-059",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between a surrogate key and a natural key?",
+    "modelAnswer": "A natural key comes from real data such as a roll number. A surrogate key is an artificial identifier with no business meaning, such as an auto-increment id.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Natural keys come from real-world attributes"
+      },
+      {
+        "id": "k2",
+        "text": "Surrogate keys are artificial"
+      },
+      {
+        "id": "k3",
+        "text": "Surrogate keys stay stable when real data changes"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "If you use a surrogate key, what should still be enforced?",
+        "answer": "A unique constraint on the natural key."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-060",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": false,
+    "question": "Does normalization always improve performance?",
+    "modelAnswer": "No. It reduces redundancy and makes writes simpler, but reads may need more joins.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Writes are simpler and data is consistent"
+      },
+      {
+        "id": "k2",
+        "text": "Reads can need more joins"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What should you try before denormalizing?",
+        "answer": "Proper indexes and query tuning."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  }
+]

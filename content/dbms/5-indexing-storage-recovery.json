@@ -1,0 +1,625 @@
+[
+  {
+    "id": "dbms-081",
+    "subject": "DBMS",
+    "topic": "Indexing",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is an index and what does it cost?",
+    "modelAnswer": "An index is an extra data structure that speeds up finding rows. It costs storage space and slows inserts, updates and deletes because it must be maintained.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Speeds up lookups"
+      },
+      {
+        "id": "k2",
+        "text": "Uses extra space"
+      },
+      {
+        "id": "k3",
+        "text": "Slows writes"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Why not index every column?",
+        "answer": "Every index adds write and storage cost and many would never be used."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-082",
+    "subject": "DBMS",
+    "topic": "Indexing",
+    "difficulty": "medium",
+    "important": true,
+    "question": "Why are B+ trees commonly used for database indexes?",
+    "modelAnswer": "They are balanced and have high fan-out, so few disk reads reach any key, and linked leaves make range queries efficient.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Balanced, so lookups cost logarithmic time"
+      },
+      {
+        "id": "k2",
+        "text": "High fan-out means few disk reads"
+      },
+      {
+        "id": "k3",
+        "text": "Linked leaf nodes support range scans"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "How does a B+ tree differ from a B-tree?",
+        "answer": "A B+ tree keeps all records or pointers in the leaves; internal nodes hold only keys for routing."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-083",
+    "subject": "DBMS",
+    "topic": "Indexing",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is the difference between a clustered and a non-clustered index?",
+    "modelAnswer": "A clustered index determines the physical order of the table rows, so there is only one. A non-clustered index is a separate structure pointing to the rows, and there can be many.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Clustered index orders the table data itself"
+      },
+      {
+        "id": "k2",
+        "text": "Only one clustered index per table"
+      },
+      {
+        "id": "k3",
+        "text": "Non-clustered indexes are separate and point to rows"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Which column is often clustered by default?",
+        "answer": "The primary key, in systems such as MySQL InnoDB and SQL Server."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-084",
+    "subject": "DBMS",
+    "topic": "Indexing",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between dense and sparse indexing?",
+    "modelAnswer": "A dense index has an entry for every search key value. A sparse index has entries for only some, usually one per block, and needs the file sorted on that key.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Dense: an entry for every key value"
+      },
+      {
+        "id": "k2",
+        "text": "Sparse: an entry per block"
+      },
+      {
+        "id": "k3",
+        "text": "Sparse requires the data to be ordered"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Which uses less space?",
+        "answer": "Sparse."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-085",
+    "subject": "DBMS",
+    "topic": "Indexing",
+    "difficulty": "medium",
+    "important": true,
+    "question": "When is a hash index better than a B+ tree index?",
+    "modelAnswer": "For exact-match lookups. It cannot support range queries or ordering.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Good for equality lookups"
+      },
+      {
+        "id": "k2",
+        "text": "Cannot do range queries or sorting"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "What is a hash collision?",
+        "answer": "Different keys mapping to the same bucket, handled by chaining or overflow pages."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-086",
+    "subject": "DBMS",
+    "topic": "Indexing",
+    "difficulty": "medium",
+    "important": true,
+    "question": "How does a composite index on (a, b) work, and what is the leftmost prefix rule?",
+    "modelAnswer": "Entries are sorted by a, then by b within equal a. It helps queries filtering on a or on a and b, but generally not on b alone.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Sorted by the first column, then the second"
+      },
+      {
+        "id": "k2",
+        "text": "Useful when the leading column is filtered"
+      },
+      {
+        "id": "k3",
+        "text": "Usually not useful for the second column alone"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "How would you choose the column order?",
+        "answer": "Put columns used with equality first, then the range or sort column."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-087",
+    "subject": "DBMS",
+    "topic": "Indexing",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a covering index?",
+    "modelAnswer": "An index that contains all columns a query needs, so the table itself does not have to be read.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Contains every column the query needs"
+      },
+      {
+        "id": "k2",
+        "text": "Avoids reading the table"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What is the trade-off of adding columns to it?",
+        "answer": "A bigger index and more write cost."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-088",
+    "subject": "DBMS",
+    "topic": "Indexing",
+    "difficulty": "hard",
+    "important": false,
+    "question": "Why might the database ignore an index on a column used in WHERE?",
+    "modelAnswer": "If many rows match, a full scan is cheaper; also if the column is wrapped in a function, the types differ, the pattern starts with a wildcard, or statistics are out of date.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Low selectivity makes a scan cheaper"
+      },
+      {
+        "id": "k2",
+        "text": "Applying a function or cast to the column"
+      },
+      {
+        "id": "k3",
+        "text": "A leading wildcard or stale statistics"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "How can you index a function of a column?",
+        "answer": "With an expression index."
+      },
+      {
+        "question": "How do you check what the database actually does?",
+        "answer": "Run EXPLAIN, or EXPLAIN ANALYZE, to see the plan."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-089",
+    "subject": "DBMS",
+    "topic": "Storage and Query Processing",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What does the query optimizer do?",
+    "modelAnswer": "It considers different ways to run a query, estimates their cost using statistics, and picks a cheap plan.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Generates alternative execution plans"
+      },
+      {
+        "id": "k2",
+        "text": "Estimates cost using statistics"
+      },
+      {
+        "id": "k3",
+        "text": "Chooses the plan with the lowest estimate"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What happens if statistics are stale?",
+        "answer": "Row estimates are wrong and a slow plan may be chosen."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-090",
+    "subject": "DBMS",
+    "topic": "Storage and Query Processing",
+    "difficulty": "hard",
+    "important": false,
+    "question": "Compare nested loop, hash and sort-merge joins.",
+    "modelAnswer": "Nested loop checks inner rows for each outer row, good when one side is small or indexed. Hash join builds a hash table on the smaller side for equality joins. Sort-merge sorts both and merges, good for sorted or large inputs.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Nested loop suits small or indexed inputs"
+      },
+      {
+        "id": "k2",
+        "text": "Hash join builds a hash table for equality conditions"
+      },
+      {
+        "id": "k3",
+        "text": "Sort-merge merges two sorted inputs"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Why can a hash join not handle a range condition?",
+        "answer": "Hashing keeps no order, so it only finds equal keys."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-091",
+    "subject": "DBMS",
+    "topic": "Storage and Query Processing",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a buffer pool?",
+    "modelAnswer": "An area of memory holding disk pages, so repeated access avoids disk reads. Changed pages are written back later.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Caches disk pages in memory"
+      },
+      {
+        "id": "k2",
+        "text": "Dirty pages are written back later"
+      },
+      {
+        "id": "k3",
+        "text": "Uses a replacement policy such as LRU"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What must be written before a dirty page?",
+        "answer": "The log records for its changes (write-ahead logging)."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-092",
+    "subject": "DBMS",
+    "topic": "Storage and Query Processing",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is the difference between horizontal partitioning, vertical partitioning and sharding?",
+    "modelAnswer": "Horizontal partitioning splits rows, vertical splits columns, and sharding places horizontal partitions on different servers.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Horizontal splits by rows"
+      },
+      {
+        "id": "k2",
+        "text": "Vertical splits by columns"
+      },
+      {
+        "id": "k3",
+        "text": "Sharding distributes partitions across servers"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "What becomes hard after sharding?",
+        "answer": "Joins and transactions across shards, and rebalancing."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-093",
+    "subject": "DBMS",
+    "topic": "Storage and Query Processing",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is database replication and why is it used?",
+    "modelAnswer": "Keeping copies of data on several servers, for availability and to spread read load. Asynchronous copies can lag behind.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Copies data to several servers"
+      },
+      {
+        "id": "k2",
+        "text": "Improves availability and read scaling"
+      },
+      {
+        "id": "k3",
+        "text": "Asynchronous replicas may lag"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "What is the trade-off of synchronous replication?",
+        "answer": "No lag or loss on failover, but writes are slower."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-094",
+    "subject": "DBMS",
+    "topic": "Recovery",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is write-ahead logging?",
+    "modelAnswer": "Log records describing a change are written to stable storage before the changed data page, so committed work can be redone and unfinished work undone after a crash.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Log is written before the data page"
+      },
+      {
+        "id": "k2",
+        "text": "Log is on stable storage before commit is acknowledged"
+      },
+      {
+        "id": "k3",
+        "text": "Allows redo and undo after a crash"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Why is writing the log faster than writing all pages at commit?",
+        "answer": "The log is appended sequentially, while data pages are scattered."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-095",
+    "subject": "DBMS",
+    "topic": "Recovery",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a checkpoint and why is it useful?",
+    "modelAnswer": "A point where the database records its state and flushes changes, so recovery need not process the whole log.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Records a known point in the log and flushes changes"
+      },
+      {
+        "id": "k2",
+        "text": "Shortens recovery time"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What is the trade-off of frequent checkpoints?",
+        "answer": "Faster recovery but more writing during normal work."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-096",
+    "subject": "DBMS",
+    "topic": "Recovery",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is the difference between deferred and immediate database modification?",
+    "modelAnswer": "With deferred modification changes reach the database only after commit, so recovery only redoes. With immediate modification they may be written before commit, so recovery needs undo and redo.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Deferred writes after commit and needs only redo"
+      },
+      {
+        "id": "k2",
+        "text": "Immediate may write before commit and needs undo and redo"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why must redo and undo be idempotent?",
+        "answer": "Recovery may crash and be run again."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-097",
+    "subject": "DBMS",
+    "topic": "Recovery",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What are the phases of ARIES recovery?",
+    "modelAnswer": "Analysis finds dirty pages and active transactions, redo repeats history, and undo rolls back the unfinished transactions.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Analysis"
+      },
+      {
+        "id": "k2",
+        "text": "Redo"
+      },
+      {
+        "id": "k3",
+        "text": "Undo"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What are compensation log records for?",
+        "answer": "They record undo actions so they are not undone again after another crash."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-098",
+    "subject": "DBMS",
+    "topic": "Recovery",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What is the difference between a full, incremental and differential backup?",
+    "modelAnswer": "A full backup copies everything. An incremental one copies changes since the last backup of any kind. A differential copies changes since the last full backup.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Full copies everything"
+      },
+      {
+        "id": "k2",
+        "text": "Incremental copies changes since the last backup"
+      },
+      {
+        "id": "k3",
+        "text": "Differential copies changes since the last full backup"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Which restores faster, incremental or differential?",
+        "answer": "Differential, since only the full backup and one more are needed."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-099",
+    "subject": "DBMS",
+    "topic": "Storage and Query Processing",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the CAP theorem?",
+    "modelAnswer": "In a distributed system, when a network partition happens you must choose between consistency and availability.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Consistency, availability and partition tolerance"
+      },
+      {
+        "id": "k2",
+        "text": "During a partition, choose consistency or availability"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Is consistency in CAP the same as in ACID?",
+        "answer": "No. In CAP it means all nodes return the latest write; in ACID it means rules stay true."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-100",
+    "subject": "DBMS",
+    "topic": "Storage and Query Processing",
+    "difficulty": "medium",
+    "important": false,
+    "question": "How do SQL and NoSQL databases differ?",
+    "modelAnswer": "SQL databases use fixed relational schemas, joins and strong transactions. NoSQL covers document, key-value, column and graph stores with flexible schemas, often designed to scale out.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Relational tables with a schema versus flexible models"
+      },
+      {
+        "id": "k2",
+        "text": "NoSQL types include document, key-value, column and graph"
+      },
+      {
+        "id": "k3",
+        "text": "NoSQL often scales horizontally, sometimes relaxing consistency"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "When would you still choose SQL?",
+        "answer": "When data is related, integrity matters and queries vary."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  }
+]

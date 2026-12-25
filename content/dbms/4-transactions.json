@@ -1,0 +1,644 @@
+[
+  {
+    "id": "dbms-061",
+    "subject": "DBMS",
+    "topic": "Transactions",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a transaction, and what do the ACID properties mean?",
+    "modelAnswer": "A transaction is a unit of work that succeeds or fails as a whole. Atomicity: all or nothing. Consistency: rules stay true. Isolation: concurrent transactions do not interfere. Durability: committed changes survive failures.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Atomicity: all or nothing"
+      },
+      {
+        "id": "k2",
+        "text": "Consistency: the database stays valid"
+      },
+      {
+        "id": "k3",
+        "text": "Isolation: concurrent transactions do not interfere"
+      },
+      {
+        "id": "k4",
+        "text": "Durability: committed changes survive crashes"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Which component provides atomicity?",
+        "answer": "The recovery manager, using the log to undo incomplete transactions."
+      },
+      {
+        "keyPoint": "k4",
+        "question": "How is durability usually achieved?",
+        "answer": "Log records are forced to stable storage before commit is reported."
+      },
+      {
+        "question": "Explain ACID with a bank transfer.",
+        "answer": "The debit and credit both happen or neither does, the total is unchanged, others do not see a half transfer, and it survives a crash."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-062",
+    "subject": "DBMS",
+    "topic": "Transactions",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What do COMMIT, ROLLBACK and SAVEPOINT do?",
+    "modelAnswer": "COMMIT makes changes permanent, ROLLBACK undoes them, and SAVEPOINT marks a point you can roll back to without undoing the whole transaction.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "COMMIT makes changes permanent"
+      },
+      {
+        "id": "k2",
+        "text": "ROLLBACK undoes uncommitted changes"
+      },
+      {
+        "id": "k3",
+        "text": "SAVEPOINT allows partial rollback"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Can you roll back after commit?",
+        "answer": "No. You need a new compensating transaction."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-063",
+    "subject": "DBMS",
+    "topic": "Transactions",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What are the states of a transaction?",
+    "modelAnswer": "Active, partially committed, committed, failed and aborted; after abort it may be restarted or killed.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Active"
+      },
+      {
+        "id": "k2",
+        "text": "Partially committed then committed"
+      },
+      {
+        "id": "k3",
+        "text": "Failed then aborted"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Why is partially committed not the same as committed?",
+        "answer": "The last statement has run, but its changes are not yet guaranteed to be durable."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-064",
+    "subject": "DBMS",
+    "topic": "Transactions",
+    "difficulty": "medium",
+    "important": true,
+    "question": "Describe dirty read, non-repeatable read and phantom read.",
+    "modelAnswer": "A dirty read sees uncommitted data. A non-repeatable read gets a different value when reading a row again. A phantom read sees new or missing rows when repeating a range query.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Dirty read: reading uncommitted data"
+      },
+      {
+        "id": "k2",
+        "text": "Non-repeatable read: same row changes between reads"
+      },
+      {
+        "id": "k3",
+        "text": "Phantom read: the set of matching rows changes"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Why is a dirty read dangerous?",
+        "answer": "The writer may roll back, so you acted on data that never existed."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-065",
+    "subject": "DBMS",
+    "topic": "Transactions",
+    "difficulty": "medium",
+    "important": true,
+    "question": "Name the four SQL isolation levels and what each prevents.",
+    "modelAnswer": "Read uncommitted prevents none of the three read phenomena, read committed prevents dirty reads, repeatable read also prevents non-repeatable reads, and serializable also prevents phantoms.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Read uncommitted allows dirty reads"
+      },
+      {
+        "id": "k2",
+        "text": "Read committed prevents dirty reads"
+      },
+      {
+        "id": "k3",
+        "text": "Repeatable read prevents non-repeatable reads"
+      },
+      {
+        "id": "k4",
+        "text": "Serializable prevents phantoms and behaves like serial execution"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k4",
+        "question": "Why not always use serializable?",
+        "answer": "It costs more: more blocking or more aborted transactions to retry."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-066",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is serializability, and what is conflict serializability?",
+    "modelAnswer": "A schedule is serializable if its effect equals some serial order. It is conflict serializable if non-conflicting operations can be swapped to reach a serial schedule.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Equivalent to some serial execution"
+      },
+      {
+        "id": "k2",
+        "text": "Conflicting operations: same item, different transactions, at least one write"
+      },
+      {
+        "id": "k3",
+        "text": "Conflict serializable if swaps of non-conflicting operations give a serial schedule"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "How do you test for it?",
+        "answer": "Build the precedence graph; no cycle means conflict serializable."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-067",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "hard",
+    "important": false,
+    "question": "How does a precedence graph test conflict serializability?",
+    "modelAnswer": "Each transaction is a node, with an edge Ti to Tj if an operation of Ti conflicts with and precedes one of Tj. The schedule is serializable exactly when there is no cycle.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Nodes are transactions"
+      },
+      {
+        "id": "k2",
+        "text": "Edges follow the order of conflicting operations"
+      },
+      {
+        "id": "k3",
+        "text": "Acyclic means conflict serializable"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "How do you get the equivalent serial order?",
+        "answer": "By a topological sort of the graph."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-068",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "medium",
+    "important": true,
+    "question": "Explain two-phase locking.",
+    "modelAnswer": "A transaction first acquires locks (growing phase) and, once it releases any lock, acquires no more (shrinking phase). This guarantees conflict serializability.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Growing phase only acquires locks"
+      },
+      {
+        "id": "k2",
+        "text": "Shrinking phase only releases locks"
+      },
+      {
+        "id": "k3",
+        "text": "Guarantees conflict serializability"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Does it prevent deadlock?",
+        "answer": "No."
+      },
+      {
+        "question": "What does strict two-phase locking add?",
+        "answer": "Exclusive locks are held until commit or abort, which prevents cascading rollbacks."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-069",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is the difference between a shared lock and an exclusive lock?",
+    "modelAnswer": "A shared lock is for reading and many transactions can hold it together. An exclusive lock is for writing and only one transaction can hold it, with no shared locks alongside.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Shared lock is for reads and is compatible with other shared locks"
+      },
+      {
+        "id": "k2",
+        "text": "Exclusive lock is for writes and is incompatible with any other lock"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What is a lock upgrade?",
+        "answer": "Turning a shared lock into an exclusive one, which can cause deadlock if two try at once."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-070",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is a deadlock in a database, and how is it handled?",
+    "modelAnswer": "Transactions wait for each other in a cycle. The system detects it with a wait-for graph and aborts a victim, or prevents it with timestamp schemes or timeouts.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A cycle of transactions waiting for each other"
+      },
+      {
+        "id": "k2",
+        "text": "Detected with a wait-for graph"
+      },
+      {
+        "id": "k3",
+        "text": "Resolved by aborting a victim, or prevented in advance"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "How can application code reduce deadlocks?",
+        "answer": "Lock resources in a consistent order and keep transactions short."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-071",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "hard",
+    "important": false,
+    "question": "Compare the wait-die and wound-wait schemes.",
+    "modelAnswer": "Both use timestamps. In wait-die an older transaction waits for a younger one, and a younger one dies. In wound-wait an older one aborts the younger holder, and a younger one waits.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Use transaction timestamps to prevent deadlock"
+      },
+      {
+        "id": "k2",
+        "text": "Wait-die: old waits, young is aborted"
+      },
+      {
+        "id": "k3",
+        "text": "Wound-wait: old preempts young, young waits"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Why is a restarted transaction given its original timestamp?",
+        "answer": "So it eventually becomes the oldest and does not starve."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-072",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is starvation in concurrency control?",
+    "modelAnswer": "A transaction waits or is restarted indefinitely while others proceed. Fair queuing or ageing prevents it.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A transaction never gets to finish while others do"
+      },
+      {
+        "id": "k2",
+        "text": "Prevented by fair ordering or priority ageing"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "How is it different from deadlock?",
+        "answer": "In deadlock no one in the cycle progresses; in starvation others keep progressing."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-073",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "hard",
+    "important": true,
+    "question": "What is multiversion concurrency control (MVCC)?",
+    "modelAnswer": "The database keeps several versions of rows, so readers see a consistent snapshot without blocking writers, and writers do not block readers.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Keeps multiple versions of data"
+      },
+      {
+        "id": "k2",
+        "text": "Readers see a consistent snapshot"
+      },
+      {
+        "id": "k3",
+        "text": "Readers and writers do not block each other"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "What is the cost?",
+        "answer": "Old versions take space and must be cleaned up, for example by vacuum in PostgreSQL."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-074",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between optimistic and pessimistic concurrency control?",
+    "modelAnswer": "Pessimistic control locks data before using it. Optimistic control proceeds without locks and checks for conflicts at commit, aborting if there was one.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Pessimistic locks up front"
+      },
+      {
+        "id": "k2",
+        "text": "Optimistic validates at commit"
+      },
+      {
+        "id": "k3",
+        "text": "Optimistic suits low contention"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "How is optimistic locking often done in applications?",
+        "answer": "With a version column that must be unchanged at update time."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-075",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the lost update problem?",
+    "modelAnswer": "Two transactions read the same value and each writes a result based on it, so one update overwrites the other.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Both read the same old value"
+      },
+      {
+        "id": "k2",
+        "text": "One write overwrites the other"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Give two ways to prevent it.",
+        "answer": "An atomic update statement, or SELECT FOR UPDATE; also serializable isolation or version checks."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-076",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is timestamp ordering?",
+    "modelAnswer": "Each transaction gets a timestamp, and the system allows reads and writes only in timestamp order, aborting a transaction that arrives too late.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Order is fixed by transaction timestamps"
+      },
+      {
+        "id": "k2",
+        "text": "Late operations cause abort and restart"
+      },
+      {
+        "id": "k3",
+        "text": "No locks, so no deadlock"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What does the Thomas write rule change?",
+        "answer": "An obsolete write is ignored instead of aborting the transaction."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-077",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is a recoverable schedule and a cascadeless schedule?",
+    "modelAnswer": "A schedule is recoverable if a transaction commits only after those it read from have committed. It is cascadeless if transactions read only committed data.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Recoverable: commit order follows read dependencies"
+      },
+      {
+        "id": "k2",
+        "text": "Cascadeless: only committed data is read"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What is a cascading rollback?",
+        "answer": "One abort forcing others that read its data to abort too."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-078",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is lock granularity, and what are its trade-offs?",
+    "modelAnswer": "It is the size of what is locked: row, page or table. Finer locks allow more concurrency but cost more to manage.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Locks can cover rows, pages or tables"
+      },
+      {
+        "id": "k2",
+        "text": "Finer granularity gives more concurrency"
+      },
+      {
+        "id": "k3",
+        "text": "Finer granularity has more overhead"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What are intention locks for?",
+        "answer": "To mark at a higher level that finer locks exist below, so conflicts are found quickly."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-079",
+    "subject": "DBMS",
+    "topic": "Transactions",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is write skew?",
+    "modelAnswer": "Two transactions read overlapping data, then each updates a different row, together breaking a rule that each checked. Snapshot isolation allows it; serializable prevents it.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Each writes different rows after reading shared data"
+      },
+      {
+        "id": "k2",
+        "text": "A constraint across rows is broken"
+      },
+      {
+        "id": "k3",
+        "text": "Possible under snapshot isolation"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Give an example.",
+        "answer": "Two on-call doctors both go off duty after each sees the other is still on."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-080",
+    "subject": "DBMS",
+    "topic": "Transactions",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is the two-phase commit protocol?",
+    "modelAnswer": "A coordinator asks all participants to prepare; if all vote yes it tells them to commit, otherwise to abort. It gives atomicity across several databases.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Prepare or voting phase"
+      },
+      {
+        "id": "k2",
+        "text": "Commit or abort decision phase"
+      },
+      {
+        "id": "k3",
+        "text": "Atomicity across distributed participants"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What is its main weakness?",
+        "answer": "It can block if the coordinator fails after participants have voted yes."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  }
+]

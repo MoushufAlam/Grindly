@@ -1,0 +1,630 @@
+[
+  {
+    "id": "dbms-021",
+    "subject": "DBMS",
+    "topic": "Relational Model",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is the difference between a super key, a candidate key and a primary key?",
+    "modelAnswer": "A super key is any set of attributes that uniquely identifies a row. A candidate key is a minimal super key. The primary key is the candidate key chosen as the main identifier.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A super key uniquely identifies rows"
+      },
+      {
+        "id": "k2",
+        "text": "A candidate key is a minimal super key"
+      },
+      {
+        "id": "k3",
+        "text": "The primary key is the chosen candidate key"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What does minimal mean here?",
+        "answer": "Removing any attribute would stop it from being unique."
+      },
+      {
+        "question": "What are the other candidate keys called?",
+        "answer": "Alternate keys."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-022",
+    "subject": "DBMS",
+    "topic": "Relational Model",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a foreign key, and what is referential integrity?",
+    "modelAnswer": "A foreign key is a column or set of columns that refers to a key in a table. Referential integrity means each foreign key value must match an existing row or be null.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A foreign key refers to a key in another or the same table"
+      },
+      {
+        "id": "k2",
+        "text": "Each value must match an existing row or be null"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What does ON DELETE CASCADE do?",
+        "answer": "Deleting a parent row also deletes the rows that reference it."
+      },
+      {
+        "question": "Can a foreign key reference its own table?",
+        "answer": "Yes, for example a manager id referring to an employee id."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-023",
+    "subject": "DBMS",
+    "topic": "Relational Model",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is the difference between a primary key and a unique constraint?",
+    "modelAnswer": "A table has at most one primary key, and it cannot hold nulls. A table can have many unique constraints, and they usually allow nulls.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Only one primary key per table"
+      },
+      {
+        "id": "k2",
+        "text": "Primary key columns cannot be null"
+      },
+      {
+        "id": "k3",
+        "text": "Many unique constraints are allowed and they usually permit null"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Why can a unique column often hold several nulls?",
+        "answer": "In standard SQL null is not equal to null, so they do not count as duplicates, though some systems differ."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-024",
+    "subject": "DBMS",
+    "topic": "Relational Model",
+    "difficulty": "medium",
+    "important": false,
+    "question": "List the main kinds of integrity constraints in the relational model.",
+    "modelAnswer": "Domain constraints limit the values of a column, entity integrity forbids null primary keys, referential integrity keeps foreign keys valid, and key constraints require uniqueness.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Domain constraints"
+      },
+      {
+        "id": "k2",
+        "text": "Entity integrity: primary key is not null"
+      },
+      {
+        "id": "k3",
+        "text": "Referential integrity"
+      },
+      {
+        "id": "k4",
+        "text": "Key or uniqueness constraints"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Which SQL clause expresses a custom domain rule?",
+        "answer": "CHECK."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-025",
+    "subject": "DBMS",
+    "topic": "Relational Model",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What are selection and projection in relational algebra?",
+    "modelAnswer": "Selection picks the rows that satisfy a condition. Projection picks certain columns and, in relational algebra, removes duplicate rows.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Selection filters rows by a condition"
+      },
+      {
+        "id": "k2",
+        "text": "Projection chooses columns"
+      },
+      {
+        "id": "k3",
+        "text": "Projection removes duplicates in relational algebra"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Does SQL SELECT remove duplicates by default?",
+        "answer": "No. You need DISTINCT."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-026",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is the difference between WHERE and HAVING?",
+    "modelAnswer": "WHERE filters rows before grouping and cannot use aggregate results. HAVING filters groups after aggregation.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "WHERE filters rows before grouping"
+      },
+      {
+        "id": "k2",
+        "text": "HAVING filters groups after aggregation"
+      },
+      {
+        "id": "k3",
+        "text": "Aggregates can be used in HAVING but not WHERE"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Why is filtering in WHERE usually faster when possible?",
+        "answer": "Fewer rows need to be grouped and aggregated."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-027",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "easy",
+    "important": true,
+    "question": "Explain INNER JOIN, LEFT JOIN, RIGHT JOIN and FULL OUTER JOIN.",
+    "modelAnswer": "An inner join returns only matching rows. A left join keeps all left rows, a right join all right rows, and a full outer join all rows of both, filling missing sides with nulls.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Inner join returns only matches"
+      },
+      {
+        "id": "k2",
+        "text": "Left and right joins keep all rows of one side"
+      },
+      {
+        "id": "k3",
+        "text": "Full outer join keeps all rows of both"
+      },
+      {
+        "id": "k4",
+        "text": "Unmatched columns are null"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "How do you find left rows that have no match?",
+        "answer": "Use a left join and keep rows where a non-null column of the right table is null, or use NOT EXISTS."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-028",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is the difference between DELETE, TRUNCATE and DROP?",
+    "modelAnswer": "DELETE removes chosen rows and can use WHERE. TRUNCATE removes all rows quickly and keeps the table. DROP removes the table itself with its structure.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "DELETE removes selected rows and supports WHERE"
+      },
+      {
+        "id": "k2",
+        "text": "TRUNCATE removes all rows but keeps the table"
+      },
+      {
+        "id": "k3",
+        "text": "DROP removes the table definition and data"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Why is TRUNCATE faster than DELETE?",
+        "answer": "It deallocates whole pages instead of logging and removing rows one by one."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-029",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is the difference between UNION and UNION ALL?",
+    "modelAnswer": "UNION combines two results and removes duplicates. UNION ALL keeps every row and is faster because it does not check for duplicates.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "UNION removes duplicate rows"
+      },
+      {
+        "id": "k2",
+        "text": "UNION ALL keeps duplicates"
+      },
+      {
+        "id": "k3",
+        "text": "UNION ALL is faster"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What must be true of the two SELECTs?",
+        "answer": "They need the same number of columns with compatible types."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-030",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "question": "How does NULL behave in SQL comparisons?",
+    "modelAnswer": "Any comparison with null gives unknown, not true or false, so rows are not selected by it. Use IS NULL or IS NOT NULL.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Comparing with NULL gives unknown"
+      },
+      {
+        "id": "k2",
+        "text": "SQL uses three-valued logic"
+      },
+      {
+        "id": "k3",
+        "text": "Use IS NULL to test for null"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "What does COUNT(column) do with nulls?",
+        "answer": "It skips them, while COUNT(*) counts every row."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-031",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a view, and what is a materialized view?",
+    "modelAnswer": "A view is a stored query that behaves like a virtual table. A materialized view stores the result physically and must be refreshed.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A view is a saved query with no stored data"
+      },
+      {
+        "id": "k2",
+        "text": "A materialized view stores the result"
+      },
+      {
+        "id": "k3",
+        "text": "A materialized view needs refreshing"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Give a security use for views.",
+        "answer": "Granting access to a view that hides sensitive columns or rows."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-032",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a correlated subquery?",
+    "modelAnswer": "A subquery that refers to columns of the outer query, so it is logically evaluated once for each outer row.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "It refers to the outer query"
+      },
+      {
+        "id": "k2",
+        "text": "Logically evaluated for each outer row"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "How can it often be rewritten?",
+        "answer": "As a join or with a window function; many optimizers do this themselves."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-033",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is the difference between IN and EXISTS?",
+    "modelAnswer": "IN checks whether a value appears in a list or subquery result. EXISTS checks whether a subquery returns any row and can stop at the first one.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "IN compares a value with a set of values"
+      },
+      {
+        "id": "k2",
+        "text": "EXISTS tests whether any row is returned"
+      },
+      {
+        "id": "k3",
+        "text": "EXISTS can stop at the first match"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why can NOT IN surprise you with nulls?",
+        "answer": "If the set contains a null, NOT IN never returns true."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-034",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What are aggregate functions, and how does GROUP BY work?",
+    "modelAnswer": "Aggregates such as COUNT, SUM and AVG compute one value from many rows. GROUP BY makes groups of rows with equal values so the aggregate is computed per group.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Aggregates reduce many rows to one value"
+      },
+      {
+        "id": "k2",
+        "text": "GROUP BY forms groups with equal values"
+      },
+      {
+        "id": "k3",
+        "text": "Selected columns must be grouped or aggregated"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "What happens if you select an ungrouped column?",
+        "answer": "Standard SQL rejects it, unless it is functionally dependent on the grouped columns."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-035",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "hard",
+    "important": false,
+    "question": "How do window functions differ from GROUP BY?",
+    "modelAnswer": "A window function computes over a set of related rows but keeps every row in the output, while GROUP BY collapses each group into one row.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Computed over a window defined by OVER"
+      },
+      {
+        "id": "k2",
+        "text": "Rows are not collapsed"
+      },
+      {
+        "id": "k3",
+        "text": "GROUP BY returns one row per group"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What is the difference between RANK and DENSE_RANK?",
+        "answer": "RANK leaves gaps after ties; DENSE_RANK does not."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-036",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "hard",
+    "important": true,
+    "question": "How would you find the second highest salary in a table?",
+    "modelAnswer": "For example, select the maximum salary that is less than the overall maximum, or use DENSE_RANK over salary descending and take rank 2.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Exclude or rank below the highest value"
+      },
+      {
+        "id": "k2",
+        "text": "Handle ties correctly"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "How would you generalise to the nth highest?",
+        "answer": "Use DENSE_RANK() OVER (ORDER BY salary DESC) and filter for rank n."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-037",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is SQL injection, and how do you prevent it?",
+    "modelAnswer": "It is an attack where user input is treated as part of a SQL statement. Prevent it with parameterised queries, plus least-privilege database accounts.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "User input is executed as SQL"
+      },
+      {
+        "id": "k2",
+        "text": "Use parameterised or prepared statements"
+      },
+      {
+        "id": "k3",
+        "text": "Give the account only the permissions it needs"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Why does a prepared statement help?",
+        "answer": "The query structure is fixed first, so values are never parsed as SQL."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-038",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a trigger, and when would you use one?",
+    "modelAnswer": "A trigger is code the database runs automatically on insert, update or delete, used for example for auditing or enforcing complex rules.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Runs automatically on a data change event"
+      },
+      {
+        "id": "k2",
+        "text": "Used for auditing or complex integrity rules"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "What is a drawback of triggers?",
+        "answer": "They hide logic, which makes behaviour and performance harder to debug."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-039",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between a stored procedure and a function?",
+    "modelAnswer": "A procedure is called as a statement and may change data and control transactions. A function returns a value and can be used inside a query.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A function returns a value usable in queries"
+      },
+      {
+        "id": "k2",
+        "text": "A procedure is invoked with CALL or EXEC and performs actions"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why keep some logic in the database?",
+        "answer": "To reduce round trips and enforce rules for every client, at the cost of portability and testing ease."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-040",
+    "subject": "DBMS",
+    "topic": "Relational Model",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is the natural join, and what is its risk?",
+    "modelAnswer": "It joins on all columns with the same name and keeps one copy of each. The risk is that an unrelated column with a matching name silently changes the result.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Joins on all same-named columns"
+      },
+      {
+        "id": "k2",
+        "text": "Adding a column can silently change the result"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What is safer?",
+        "answer": "An explicit ON or USING clause."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  }
+]

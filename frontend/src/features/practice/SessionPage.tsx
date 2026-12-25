@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { api, type Feedback, type Item, type Next, type Rating } from '../../api/client';
+import { drafts } from '../../shared/drafts';
+import { ErrorBox, Loading, Page, useAction, useLoad } from '../../shared/ui';
+import { ReportButton } from './ReportButton';
+import { SummaryView } from './SummaryView';
+
+export function SessionPage() {
+  const id = Number(useParams().id);
+  const { data, error, loading, reload } = useLoad(() => api.next(id), [id]);
+  if (error) return <ErrorBox error={error} onRetry={reload} />;
+  if (!data || (loading && data.sessionId !== id)) return <Loading />;
+  if (data.done) return <SummaryView sessionId={id} />;
+  return <Step key={data.item?.itemId} next={data} onRated={reload} />;
+}
+
+function Step({ next, onRated }: { next: Next; onRated: () => void }) {
+  const item = next.item as Item;
+  const [feedback, setFeedback] = useState<Feedback | null>(next.feedback);
+  return (
+    <Page title={next.title}>
+      <p className="muted">
+        {next.answered + 1} of {next.total} · {item.topic}{item.followUp ? ' · follow-up' : ''}
+      </p>
+      <p className="question">{item.question}</p>
+      {feedback
+        ? <FeedbackView item={item} feedback={feedback} onRated={onRated} />
+        : <AnswerBox sessionId={next.sessionId} itemId={item.itemId} onAnswered={setFeedback} />}
+      <p><Link to="/home">Stop for now</Link></p>
+    </Page>
+  );
+}
+
+function AnswerBox({ sessionId, itemId, onAnswered }: { sessionId: number; itemId: number; onAnswered: (f: Feedback) => void }) {
+  const [text, setText] = useState(() => drafts.load(itemId));
+  const { busy, error, run } = useAction();
+  useEffect(() => drafts.save(itemId, text), [itemId, text]);
+  return (
+    <form onSubmit={(e) => {
+      e.preventDefault();
+      void run(async () => {
+        const feedback = await api.answer(sessionId, itemId, text);
+        drafts.save(itemId, '');
+        onAnswered(feedback);
+      });
+    }}>
+      <label htmlFor="answer">Your answer</label>
+      <textarea id="answer" rows={7} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
+      <ErrorBox error={error} />
+      <button type="submit" disabled={busy}>{busy ? 'Checking…' : text.trim() ? 'Submit' : "I don't know, show me"}</button>
+    </form>
+  );
+}
+
+const RATINGS: [Rating, string][] = [['KNEW', 'I knew it'], ['PARTLY', 'Partly'], ['DIDNT', "I didn't"]];
+
+function FeedbackView({ item, feedback, onRated }: { item: Item; feedback: Feedback; onRated: () => void }) {
+  const [covered, setCovered] = useState(() => new Set(feedback.keyPoints.filter((p) => p.covered).map((p) => p.id)));
+  const { busy, error, run } = useAction();
+  const toggle = (pointId: number) =>
+    setCovered((old) => {
+      const next = new Set(old);
+      if (!next.delete(pointId)) next.add(pointId);
+      return next;
+    });
+  return (
+    <section aria-label="Feedback">
+      <h2>Your answer</h2>
+      <p className="answer">{feedback.yourAnswer || 'You skipped this one. That is fine, here it is.'}</p>
+      {feedback.keyPoints.length > 0 && (
+        <fieldset>
+          <legend>{feedback.aiMarked ? 'Key points (marked by AI, change if wrong)' : 'Tick the key points you covered'}</legend>
+          {feedback.keyPoints.map((p) => (
+            <label key={p.id} className="check">
+              <input type="checkbox" checked={covered.has(p.id)} onChange={() => toggle(p.id)} />
+              <span>{p.text}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {feedback.score !== null && <p>AI estimate: {feedback.score}% of key points.</p>}
+      {feedback.tip && <p className="notice">Tip: {feedback.tip}</p>}
+      <h2>Model answer</h2>
+      <p>{feedback.modelAnswer}</p>
+      <h2>How did you do?</h2>
+      <div className="row">
+        {RATINGS.map(([rating, label]) => (
+          <button key={rating} type="button" disabled={busy}
+            onClick={() => void run(async () => {
+              await api.rate(feedback.attemptId, rating, feedback.keyPoints.length ? [...covered] : undefined);
+              onRated();
+            })}>{label}</button>
+        ))}
+      </div>
+      <ErrorBox error={error} />
+      <ReportButton questionId={item.questionId} />
+    </section>
+  );
+}

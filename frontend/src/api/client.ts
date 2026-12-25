@@ -1,0 +1,131 @@
+// The only place that talks to the server.
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export interface Me { email: string; role: 'USER' | 'ADMIN'; emailVerified: boolean; consentPending: boolean }
+export interface Topic { id: number; name: string; questions: number }
+export interface Subject { id: number; name: string; topics: Topic[] }
+export type Mode = 'PRACTICE' | 'VIVA' | 'CRAM' | 'REVISION';
+export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
+export type Rating = 'KNEW' | 'PARTLY' | 'DIDNT';
+export interface NewSession { mode: Mode; subjectId?: number; topicId?: number; difficulty?: Difficulty }
+export interface Item { itemId: number; questionId: number; topic: string; difficulty: Difficulty; question: string; followUp: boolean }
+export interface Point { id: number; text: string; covered: boolean | null }
+export interface Feedback {
+  attemptId: number; yourAnswer: string; modelAnswer: string; keyPoints: Point[];
+  tip: string | null; aiMarked: boolean; score: number | null; rating: Rating | null;
+}
+export interface Next {
+  sessionId: number; mode: Mode; title: string; done: boolean; answered: number; total: number;
+  item: Item | null; feedback: Feedback | null;
+}
+export interface SummaryRow { questionId: number; question: string; followUp: boolean; rating: Rating; missed: string[] }
+export interface Summary { mode: Mode; title: string; knew: number; partly: number; didnt: number; rows: SummaryRow[] }
+export interface Overview {
+  continueSession: { sessionId: number; title: string; mode: Mode } | null;
+  revisionDue: number;
+  weakTopics: { topicId: number; subject: string; topic: string; questions: number; percent: number }[];
+}
+export interface History {
+  items: { attemptId: number; topic: string; question: string; rating: Rating | null; at: string }[];
+  page: number; pages: number;
+}
+export type ReportReason = 'WRONG_QUESTION' | 'WRONG_ANSWER' | 'UNFAIR_MARKING' | 'OTHER';
+export interface AdminQuestion { id: number; externalId: string; subject: string; topic: string; question: string; status: string; hidden: boolean }
+export interface AdminReport { id: number; questionId: number; externalId: string; question: string; reason: ReportReason; details: string | null; createdAt: string; hidden: boolean }
+export interface Paged<T> { items: T[]; page: number; pages: number }
+
+function csrfToken(): string | undefined {
+  return document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='))?.slice('XSRF-TOKEN='.length);
+}
+
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (method !== 'GET') {
+    if (!csrfToken()) await fetch('/api/v1/auth/csrf');
+    headers['X-XSRF-TOKEN'] = csrfToken() ?? '';
+  }
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  return fetch(`/api/v1${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+}
+
+let refreshing: Promise<boolean> | null = null;
+
+// One refresh at a time, also across tabs: a refresh token only works once.
+function refresh(): Promise<boolean> {
+  refreshing ??= (async () => {
+    const run = async () => {
+      // Another tab may already have refreshed while we waited.
+      if ((await send('GET', '/me')).ok) return true;
+      return (await send('POST', '/auth/refresh')).ok;
+    };
+    return navigator.locks ? navigator.locks.request('grindly-refresh', run) : run();
+  })().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await send(method, path, body);
+    if (response.status === 401 && !path.startsWith('/auth/') && (await refresh())) {
+      response = await send(method, path, body);
+    }
+  } catch {
+    throw new ApiError(0, 'You seem to be offline. Check your connection and try again.');
+  }
+  const text = await response.text();
+  let data: unknown;
+  try {
+    data = text ? JSON.parse(text) : undefined;
+  } catch {
+    data = undefined;
+  }
+  if (!response.ok) {
+    const detail = (data as { detail?: string } | undefined)?.detail;
+    throw new ApiError(response.status, detail ?? 'Something went wrong. Please try again.');
+  }
+  return data as T;
+}
+
+export const api = {
+  register: (b: { email: string; password: string; birthDate: string; guardianEmail?: string }) =>
+    request<{ message: string }>('POST', '/auth/register', b),
+  login: (email: string, password: string) => request<void>('POST', '/auth/login', { email, password }),
+  logout: () => request<void>('POST', '/auth/logout'),
+  verifyEmail: (token: string) => request<void>('POST', '/auth/verify-email', { token }),
+  resendVerification: (email: string) => request<void>('POST', '/auth/resend-verification', { email }),
+  forgotPassword: (email: string) => request<void>('POST', '/auth/forgot-password', { email }),
+  resetPassword: (token: string, password: string) => request<void>('POST', '/auth/reset-password', { token, password }),
+  approveConsent: (token: string) => request<void>('POST', '/auth/consent/approve', { token }),
+  refuseConsent: (token: string) => request<void>('POST', '/auth/consent/refuse', { token }),
+  me: () => request<Me>('GET', '/me'),
+  exportData: () => request<Record<string, unknown>>('GET', '/me/export'),
+  deleteAccount: (password: string) => request<void>('DELETE', '/me', { password }),
+  subjects: () => request<Subject[]>('GET', '/subjects'),
+  createSession: (b: NewSession) => request<{ id: number }>('POST', '/sessions', b),
+  next: (sessionId: number) => request<Next>('GET', `/sessions/${sessionId}/next`),
+  answer: (sessionId: number, itemId: number, answer: string) =>
+    request<Feedback>('POST', `/sessions/${sessionId}/attempts`, { itemId, answer }),
+  rate: (attemptId: number, rating: Rating, coveredPointIds?: number[]) =>
+    request<void>('PATCH', `/attempts/${attemptId}/self-rating`, { rating, coveredPointIds }),
+  summary: (sessionId: number) => request<Summary>('GET', `/sessions/${sessionId}/summary`),
+  progress: () => request<Overview>('GET', '/progress'),
+  history: (page: number) => request<History>('GET', `/progress/history?page=${page}`),
+  report: (questionId: number, reason: ReportReason, details: string) =>
+    request<void>('POST', '/reports', { questionId, reason, details }),
+  adminQuestions: (page: number) => request<Paged<AdminQuestion>>('GET', `/admin/questions?page=${page}`),
+  adminReports: (page: number) => request<Paged<AdminReport>>('GET', `/admin/reports?page=${page}`),
+  adminHide: (id: number, hidden: boolean) => request<void>('PATCH', `/admin/questions/${id}`, { hidden }),
+  adminResolve: (id: number) => request<void>('POST', `/admin/reports/${id}/resolve`),
+  adminImport: () => request<{ questions: number }>('POST', '/admin/import'),
+};

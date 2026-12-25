@@ -1,0 +1,629 @@
+[
+  {
+    "id": "dbms-001",
+    "subject": "DBMS",
+    "topic": "Basics",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a DBMS, and why use one instead of plain files?",
+    "modelAnswer": "A DBMS is software that stores, retrieves and manages data. Compared with plain files it reduces redundancy, enforces integrity rules, controls concurrent access, provides security and recovers from failures.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Software that manages storage and retrieval of data"
+      },
+      {
+        "id": "k2",
+        "text": "Less redundancy and enforced integrity"
+      },
+      {
+        "id": "k3",
+        "text": "Concurrency control, security and recovery"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Is a DBMS the same thing as a database?",
+        "answer": "No. The database is the data; the DBMS is the software that manages it."
+      },
+      {
+        "question": "When might a plain file be the better choice?",
+        "answer": "For small, single-user data with simple access, such as a configuration file, where a DBMS adds needless overhead."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-002",
+    "subject": "DBMS",
+    "topic": "Basics",
+    "difficulty": "easy",
+    "important": false,
+    "question": "Describe the three levels of the three-schema architecture.",
+    "modelAnswer": "The internal level describes physical storage, the conceptual level describes the whole logical structure, and the external level gives each user group its own view.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Internal level: physical storage"
+      },
+      {
+        "id": "k2",
+        "text": "Conceptual level: logical structure of the whole database"
+      },
+      {
+        "id": "k3",
+        "text": "External level: views for user groups"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Why give different users different views?",
+        "answer": "To show each group only what it needs, which simplifies their work and protects other data."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-003",
+    "subject": "DBMS",
+    "topic": "Basics",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is data independence? Name both kinds.",
+    "modelAnswer": "Data independence is the ability to change the schema at one level without changing the level above. Logical independence allows changing the conceptual schema without changing external views or programs; physical independence allows changing storage without changing the conceptual schema.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A change at one level does not force changes above it"
+      },
+      {
+        "id": "k2",
+        "text": "Logical independence: conceptual changes do not affect views or programs"
+      },
+      {
+        "id": "k3",
+        "text": "Physical independence: storage changes do not affect the logical schema"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Which kind is harder to achieve, and why?",
+        "answer": "Logical independence, because applications depend directly on the logical structure."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-004",
+    "subject": "DBMS",
+    "topic": "Basics",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What is the difference between a schema and an instance?",
+    "modelAnswer": "The schema is the design of the database, such as tables, columns and constraints, and changes rarely. An instance is the data stored at a particular moment and changes often.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Schema is the structure or design"
+      },
+      {
+        "id": "k2",
+        "text": "Instance is the data at one moment"
+      },
+      {
+        "id": "k3",
+        "text": "Schema changes rarely while the instance changes often"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "What is another name for a schema as opposed to its state?",
+        "answer": "The intension; the instance is called the extension or state."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-005",
+    "subject": "DBMS",
+    "topic": "Basics",
+    "difficulty": "easy",
+    "important": true,
+    "question": "Explain DDL, DML, DCL and TCL with an example of each.",
+    "modelAnswer": "DDL defines structure (CREATE), DML works with data (INSERT), DCL controls permissions (GRANT) and TCL controls transactions (COMMIT).",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "DDL defines structure, for example CREATE"
+      },
+      {
+        "id": "k2",
+        "text": "DML reads or changes data, for example INSERT"
+      },
+      {
+        "id": "k3",
+        "text": "DCL controls permissions, for example GRANT"
+      },
+      {
+        "id": "k4",
+        "text": "TCL controls transactions, for example COMMIT"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Is TRUNCATE DDL or DML?",
+        "answer": "It is usually classed as DDL, even though it removes rows."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-006",
+    "subject": "DBMS",
+    "topic": "Basics",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between a two-tier and a three-tier database architecture?",
+    "modelAnswer": "In two-tier the client talks directly to the database server. In three-tier an application server sits between them, holding business logic, which improves security and scalability.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Two-tier: client connects directly to the database"
+      },
+      {
+        "id": "k2",
+        "text": "Three-tier: an application server sits in the middle"
+      },
+      {
+        "id": "k3",
+        "text": "Three-tier improves security and scalability"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What usually runs in the middle tier?",
+        "answer": "The business logic, input validation and access control."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-007",
+    "subject": "DBMS",
+    "topic": "Basics",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What is metadata, and where does a DBMS keep it?",
+    "modelAnswer": "Metadata is data about data, such as table names, column types and constraints. The DBMS keeps it in the system catalog, also called the data dictionary.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Data that describes other data"
+      },
+      {
+        "id": "k2",
+        "text": "Stored in the system catalog or data dictionary"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Who uses the catalog while running a query?",
+        "answer": "The query parser and optimizer, to check names and types and to read statistics."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-008",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What are an entity, an attribute and a relationship in the ER model?",
+    "modelAnswer": "An entity is a distinct object such as a student, an attribute is a property of it such as a name, and a relationship is an association between entities such as a student enrolling in a course.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Entity: a distinct thing in the real world"
+      },
+      {
+        "id": "k2",
+        "text": "Attribute: a property of an entity"
+      },
+      {
+        "id": "k3",
+        "text": "Relationship: an association between entities"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Can a relationship have its own attributes?",
+        "answer": "Yes. For example, grade belongs to the enrolment of a student in a course."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-009",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "medium",
+    "important": false,
+    "question": "Explain composite, multivalued and derived attributes.",
+    "modelAnswer": "A composite attribute can be split into parts, such as a name into first and last. A multivalued attribute holds several values, such as phone numbers. A derived attribute is computed from others, such as age from date of birth.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Composite: can be divided into smaller parts"
+      },
+      {
+        "id": "k2",
+        "text": "Multivalued: can hold several values for one entity"
+      },
+      {
+        "id": "k3",
+        "text": "Derived: computed from other data"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "How is a multivalued attribute mapped to tables?",
+        "answer": "It goes into a separate table holding the owner key and one value per row."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-010",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is a weak entity, and how is it identified?",
+    "modelAnswer": "A weak entity has no key of its own. It is identified by the key of its owner entity together with its partial key, and depends on the identifying relationship.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "It has no key of its own"
+      },
+      {
+        "id": "k2",
+        "text": "Identified by the owner key plus a partial key"
+      },
+      {
+        "id": "k3",
+        "text": "Its existence depends on the owner entity"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What is the primary key of its table?",
+        "answer": "The combination of the owner primary key and the partial key."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-011",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What do cardinality ratios such as 1:1, 1:N and M:N mean?",
+    "modelAnswer": "They say how many entities on one side can be linked to one on the other: one to one, one to many, or many to many.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "1:1 means each side links to at most one"
+      },
+      {
+        "id": "k2",
+        "text": "1:N means one entity links to many, each of which links to one"
+      },
+      {
+        "id": "k3",
+        "text": "M:N means many on both sides"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "How is an M:N relationship stored in tables?",
+        "answer": "With a separate junction table holding the keys of both sides."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-012",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between total and partial participation?",
+    "modelAnswer": "Total participation means every entity of a set must take part in the relationship; partial means some may not.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Total: every entity must participate"
+      },
+      {
+        "id": "k2",
+        "text": "Partial: participation is optional"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "How can total participation on the N side of 1:N be enforced in SQL?",
+        "answer": "Make the foreign key column NOT NULL."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-013",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "medium",
+    "important": false,
+    "question": "Explain generalization and specialization.",
+    "modelAnswer": "Generalization combines similar entity types into a common higher-level type. Specialization splits a type into subtypes that have extra attributes or relationships. Subtypes inherit from the supertype.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Generalization is bottom-up: combine types into a supertype"
+      },
+      {
+        "id": "k2",
+        "text": "Specialization is top-down: split a type into subtypes"
+      },
+      {
+        "id": "k3",
+        "text": "Subtypes inherit attributes of the supertype"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "What does a disjoint specialization mean?",
+        "answer": "An entity can belong to at most one of the subtypes."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-014",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is aggregation in the ER model and when is it needed?",
+    "modelAnswer": "Aggregation treats a relationship together with its entities as a higher-level entity, so that it can take part in another relationship.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A relationship is treated as an entity"
+      },
+      {
+        "id": "k2",
+        "text": "Used when a relationship must itself relate to something else"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Give an example.",
+        "answer": "A manager monitors the work of an employee on a project: the works-on relationship takes part in monitors."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-015",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "medium",
+    "important": false,
+    "question": "How do you convert a 1:N relationship into relational tables?",
+    "modelAnswer": "Add the primary key of the \"one\" side as a foreign key in the table of the \"many\" side, along with any attributes of the relationship.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Put a foreign key on the many side"
+      },
+      {
+        "id": "k2",
+        "text": "It references the primary key of the one side"
+      },
+      {
+        "id": "k3",
+        "text": "Relationship attributes also go on the many side"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Why not put the key on the one side?",
+        "answer": "That side would need many values in one column, breaking first normal form."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-016",
+    "subject": "DBMS",
+    "topic": "Basics",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is the role of a database administrator?",
+    "modelAnswer": "A DBA defines and maintains the schema, manages users and permissions, plans backups and recovery, and monitors performance.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Manages schema and storage"
+      },
+      {
+        "id": "k2",
+        "text": "Controls access and security"
+      },
+      {
+        "id": "k3",
+        "text": "Handles backup, recovery and performance"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Why test restoring a backup?",
+        "answer": "A backup that cannot be restored is useless, and only a restore test proves it works."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-017",
+    "subject": "DBMS",
+    "topic": "Basics",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between OLTP and OLAP?",
+    "modelAnswer": "OLTP handles many short read and write transactions on current data, usually with normalized tables. OLAP runs complex read-heavy analysis on large historical data, often with denormalized schemas.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "OLTP: many short transactions on current data"
+      },
+      {
+        "id": "k2",
+        "text": "OLAP: complex analytical queries on historical data"
+      },
+      {
+        "id": "k3",
+        "text": "OLTP tends to be normalized, OLAP denormalized"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Name a common OLAP schema design.",
+        "answer": "The star schema, with a central fact table and dimension tables."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-018",
+    "subject": "DBMS",
+    "topic": "Basics",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between procedural and declarative query languages?",
+    "modelAnswer": "In a procedural language you state how to get the data step by step; in a declarative language you state what you want and the system chooses how. Relational algebra is procedural, SQL is mostly declarative.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Procedural states how to compute the result"
+      },
+      {
+        "id": "k2",
+        "text": "Declarative states what result is wanted"
+      },
+      {
+        "id": "k3",
+        "text": "Relational algebra is procedural and SQL is declarative"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What component decides how a SQL query runs?",
+        "answer": "The query optimizer."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-019",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is a ternary relationship, and can it always be replaced by binary ones?",
+    "modelAnswer": "It connects three entity types at once. It cannot always be replaced by three binary relationships because they lose which combination of the three belongs together.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "It relates three entity types together"
+      },
+      {
+        "id": "k2",
+        "text": "Binary relationships can lose information about the combination"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Give an example.",
+        "answer": "A supplier supplies a particular part to a particular project."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-020",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What is the purpose of an ER diagram?",
+    "modelAnswer": "It is a high-level picture of entities, attributes and relationships, used to design and discuss a database before creating tables.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Models entities, attributes and relationships"
+      },
+      {
+        "id": "k2",
+        "text": "Used for design and communication before building tables"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "How is a key attribute drawn in Chen notation?",
+        "answer": "It is underlined."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  }
+]

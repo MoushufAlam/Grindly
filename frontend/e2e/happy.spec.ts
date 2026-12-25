@@ -1,0 +1,78 @@
+import { readFileSync } from 'node:fs';
+import { expect, type Page, test } from '@playwright/test';
+
+const LOG = process.env.LOG_FILE ?? '../backend/target/dev.log';
+
+async function mailedToken(email: string): Promise<string> {
+  let token = '';
+  await expect(async () => {
+    const log = readFileSync(LOG, 'utf8');
+    const mail = log.slice(log.lastIndexOf(`DEV MAIL to ${email}`));
+    token = /#token=([\w-]+)/.exec(mail)?.[1] ?? '';
+    expect(log).toContain(`DEV MAIL to ${email}`);
+    expect(token).not.toBe('');
+  }).toPass();
+  return token;
+}
+
+async function noSidewaysScroll(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+}
+
+test('sign up, practise, run a viva on a small phone', async ({ page }) => {
+  const email = `e2e-${Date.now()}@example.com`;
+  const password = 'correct horse battery';
+
+  await page.goto('/signup');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Date of birth').fill('1998-03-04');
+  await page.getByRole('button', { name: 'Sign up' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+
+  await page.goto(`/verify-email#token=${await mailedToken(email)}`);
+  await page.getByRole('button', { name: 'Confirm my email' }).click();
+  await expect(page.getByRole('heading', { name: 'Email confirmed' })).toBeVisible();
+
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await noSidewaysScroll(page);
+
+  await page.getByRole('link', { name: 'DBMS' }).click();
+  await page.getByRole('button', { name: 'Practise Normalization' }).click();
+  await expect(page.getByText('1 of 5')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Model answer' })).toHaveCount(0);
+
+  // A typed answer survives a refresh.
+  await page.getByLabel('Your answer').fill('It removes redundancy');
+  await page.reload();
+  await expect(page.getByLabel('Your answer')).toHaveValue('It removes redundancy');
+
+  for (let n = 1; n <= 5; n++) {
+    await expect(page.getByText(`${n} of 5`)).toBeVisible();
+    await page.getByRole('button', { name: /Submit|show me/ }).click();
+    await expect(page.getByRole('heading', { name: 'Model answer' })).toBeVisible();
+    await noSidewaysScroll(page);
+    await page.getByRole('button', { name: n === 1 ? "I didn't" : 'I knew it' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Well done for practising' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await page.getByRole('button', { name: 'Viva tomorrow' }).click();
+  await expect(page.getByText(/1 of 10/)).toBeVisible();
+  await page.getByRole('button', { name: /show me/ }).click();
+  await expect(page.getByRole('heading', { name: 'Model answer' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'History' }).click();
+  await expect(page.getByRole('listitem')).toHaveCount(6);
+  await noSidewaysScroll(page);
+
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByLabel('Your password').fill(password);
+  await page.getByLabel('I understand this cannot be undone').check();
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
+});

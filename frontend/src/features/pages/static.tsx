@@ -1,0 +1,56 @@
+import { Link, Navigate } from 'react-router';
+import { Page } from '../../shared/ui';
+import { useAuth } from '../auth/AuthContext';
+
+export function LandingPage() {
+  const { me } = useAuth();
+  if (me) return <Navigate to="/home" replace />;
+  return (
+    <Page title="Practise your viva tonight">
+      <p>Answer questions, see what you missed, and get it again until you know it.</p>
+      <Link className="button" to="/signup">Create an account</Link>
+      <p><Link to="/login">Log in</Link></p>
+    </Page>
+  );
+}
+
+// DRAFT text. It must be reviewed by a lawyer before public launch (docs/OPERATIONS.md).
+export function PrivacyPage() {
+  return (
+    <Page title="Privacy notice">
+      <p className="notice">Draft. Not yet reviewed by a lawyer.</p>
+      <h2>What we store</h2>
+      <p>Your email, a protected form of your password, your answers, ratings, revision dates and any reports you send.
+        If you are under 18, also the date you turn 18 and your parent's email. We do not ask for your name.</p>
+      <h2>Why</h2>
+      <p>Only to run your practice: logging in, feedback, revision and showing your weak topics.
+        No advertising, no tracking across sites, and we do not sell data.</p>
+      <h2>AI feedback</h2>
+      <p>When AI feedback is on, the question and your typed answer are sent to an AI provider to check which key points you covered.
+        Your email is not sent. Do not type personal details in an answer.</p>
+      <h2>Cookies</h2>
+      <p>Only the cookies needed to keep you logged in and to protect forms. Unsent answers are kept on your device.</p>
+      <h2>How long</h2>
+      <p>Unconfirmed accounts are deleted after 7 days, accounts waiting for a parent after 14 days,
+        and unused accounts after 24 months. Backups expire after 30 days.</p>
+      <h2>Your choices</h2>
+      <p>You can download or delete your data in Settings. A parent can ask us to delete their child's account.</p>
+      <p>Contact address: to be added before launch.</p>
+    </Page>
+  );
+}
+
+export function TermsPage() {
+  return (
+    <Page title="Terms of use">
+      <p className="notice">Draft. Not yet reviewed by a lawyer.</p>
+      <ul>
+        <li>Grindly is for study practice. Answers and marking can be wrong; check important facts in your textbook.</li>
+        <li>Use your own account and keep your password private.</li>
+        <li>Do not try to break, overload or copy the service.</li>
+        <li>Under-18s need a parent's permission.</li>
+        <li>You can delete your account at any time.</li>
+      </ul>
+    </Page>
+  );
+}

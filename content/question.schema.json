@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "subject", "topic", "difficulty", "question", "modelAnswer", "keyPoints", "source", "status"],
+    "properties": {
+      "id": { "type": "string", "maxLength": 60 },
+      "subject": { "type": "string", "maxLength": 60 },
+      "topic": { "type": "string", "maxLength": 100 },
+      "difficulty": { "enum": ["easy", "medium", "hard"] },
+      "important": { "type": "boolean" },
+      "question": { "type": "string", "maxLength": 1000 },
+      "modelAnswer": { "type": "string", "maxLength": 4000 },
+      "keyPoints": {
+        "type": "array", "minItems": 2, "maxItems": 5,
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "text"],
+          "properties": { "id": { "type": "string", "maxLength": 10 }, "text": { "type": "string", "maxLength": 500 } }
+        }
+      },
+      "followUps": {
+        "type": "array",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["question", "answer"],
+          "properties": {
+            "keyPoint": { "type": "string" },
+            "question": { "type": "string", "maxLength": 1000 },
+            "answer": { "type": "string", "maxLength": 4000 }
+          }
+        }
+      },
+      "source": { "type": "string", "maxLength": 200 },
+      "status": { "enum": ["draft", "approved"] }
+    }
+  }
+}
