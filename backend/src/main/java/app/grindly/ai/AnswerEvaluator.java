@@ -9,7 +9,8 @@ public interface AnswerEvaluator {
 
     record Request(String question, List<Point> keyPoints, String answer) {}
 
-    record Result(Set<Long> coveredIds, String tip) {}
+    /** reply is what the examiner says back; tip is a study hint. Either may be null. */
+    record Result(Set<Long> coveredIds, String reply, String tip) {}
 
     /** Throws on any failure; the caller then falls back to self-rating. */
     Result evaluate(Request request);

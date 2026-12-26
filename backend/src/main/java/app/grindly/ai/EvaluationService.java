@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,8 +24,12 @@ public class EvaluationService {
     private final Clock clock;
 
     public Optional<AnswerEvaluator.Result> evaluate(long userId, AnswerEvaluator.Request request) {
-        if (provider.evaluator() == null || request.answer().isBlank() || request.keyPoints().isEmpty()) {
+        if (provider.evaluator() == null || request.keyPoints().isEmpty()) {
             return Optional.empty();
+        }
+        // "I don't know" needs no AI call.
+        if (request.answer().isBlank()) {
+            return Optional.of(new AnswerEvaluator.Result(Set.of(), "No problem, let's move on.", null));
         }
         String key = Tokens.sha256(props.ai().model() + "\n" + request.question() + "\n" + request.keyPoints() + "\n"
                 + request.answer().strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " "));

@@ -20,13 +20,13 @@ export interface Item { itemId: number; questionId: number; topic: string; diffi
 export interface Point { id: number; text: string; covered: boolean | null }
 export interface Feedback {
   attemptId: number; yourAnswer: string; modelAnswer: string; keyPoints: Point[];
-  tip: string | null; aiMarked: boolean; score: number | null; rating: Rating | null;
+  reply: string | null; tip: string | null; aiMarked: boolean; score: number | null; rating: Rating | null;
 }
 export interface Next {
   sessionId: number; mode: Mode; title: string; done: boolean; answered: number; total: number;
   item: Item | null; feedback: Feedback | null;
 }
-export interface SummaryRow { questionId: number; question: string; followUp: boolean; rating: Rating; missed: string[] }
+export interface SummaryRow { questionId: number; question: string; followUp: boolean; rating: Rating; missed: string[]; yourAnswer: string; modelAnswer: string }
 export interface Summary { mode: Mode; title: string; knew: number; partly: number; didnt: number; rows: SummaryRow[] }
 export interface Overview {
   continueSession: { sessionId: number; title: string; mode: Mode } | null;

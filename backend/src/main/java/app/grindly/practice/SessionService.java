@@ -119,18 +119,19 @@ public class SessionService {
 
     public FeedbackDto answer(CurrentUser user, Long sessionId, Answer request) {
         requireReady(user);
-        sessions.lockByIdAndUserId(sessionId, user.id()).orElseThrow(ApiException::notFound);
+        StudySession session = sessions.lockByIdAndUserId(sessionId, user.id())
+                .orElseThrow(ApiException::notFound);
         List<SessionItem> all = items.forSession(sessionId);
         Map<Long, Attempt> byItem = byItem(sessionId);
+        // A retry after a lost response gets the answer that was already saved.
+        Attempt saved = byItem.get(request.itemId());
+        if (saved != null) {
+            return toFeedback(saved, saved.getItem());
+        }
         SessionItem item = all.stream().filter(i -> !isRated(byItem.get(i.getId()))).findFirst()
                 .orElseThrow(() -> ApiException.conflict("This session is finished"));
         if (!item.getId().equals(request.itemId())) {
             throw ApiException.conflict("That is not the current question. Please reload.");
-        }
-        // A retry after a lost response gets the answer that was already saved.
-        Attempt existing = byItem.get(item.getId());
-        if (existing != null) {
-            return toFeedback(existing, item);
         }
         Question question = item.getQuestion();
         Attempt attempt = new Attempt();
@@ -140,19 +141,36 @@ public class SessionService {
         attempt.setAnswer(request.answer().strip());
         attempt.setEvaluator("self");
         attempt.setCreatedAt(clock.instant());
+        boolean viva = session.getMode() == StudySession.Mode.VIVA || session.getMode() == StudySession.Mode.CRAM;
+        Optional<AnswerEvaluator.Result> marked = Optional.empty();
+        var keyPoints = question.getKeyPoints();
         if (item.getFollowUp() == null) {
-            var keyPoints = question.getKeyPoints();
-            evaluation.evaluate(user.id(), new AnswerEvaluator.Request(question.getText(),
-                            keyPoints.stream().map(k -> new AnswerEvaluator.Point(k.getId(), k.getText())).toList(),
-                            attempt.getAnswer()))
-                    .ifPresent(result -> {
-                        attempt.setEvaluator("ai");
-                        attempt.setTip(result.tip());
-                        keyPoints.forEach(k -> attempt.getPoints()
-                                .add(new Attempt.Point(k.getId(), result.coveredIds().contains(k.getId()))));
-                    });
+            marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(question.getText(),
+                    keyPoints.stream().map(k -> new AnswerEvaluator.Point(k.getId(), k.getText())).toList(),
+                    attempt.getAnswer()));
+        } else if (viva) {
+            // A follow-up has one expected answer, so it is marked as a single point.
+            marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(item.getFollowUp().getText(),
+                    List.of(new AnswerEvaluator.Point(1, item.getFollowUp().getAnswer())), attempt.getAnswer()));
         }
+        marked.ifPresent(result -> {
+            attempt.setEvaluator("ai");
+            attempt.setReply(result.reply());
+            attempt.setTip(result.tip());
+            if (item.getFollowUp() == null) {
+                keyPoints.forEach(k -> attempt.getPoints()
+                        .add(new Attempt.Point(k.getId(), result.coveredIds().contains(k.getId()))));
+            }
+        });
         attempts.save(attempt);
+        // In a viva the conversation flows on: the marking counts as the rating. Java decides it, not the model.
+        if (viva && marked.isPresent()) {
+            Set<Long> covered = marked.get().coveredIds();
+            int total = item.getFollowUp() == null ? keyPoints.size() : 1;
+            Attempt.Rating rating = covered.size() >= total ? Attempt.Rating.KNEW
+                    : covered.isEmpty() ? Attempt.Rating.DIDNT : Attempt.Rating.PARTLY;
+            apply(session, attempt, rating, item.getFollowUp() == null ? covered : Set.of());
+        }
         return toFeedback(attempt, item);
     }
 
@@ -168,16 +186,22 @@ public class SessionService {
         if (attempt.getRating() != null) {
             return;
         }
-        attempt.setRating(request.rating());
+        Set<Long> covered = request.coveredPointIds();
+        if (item.getFollowUp() == null && covered == null) {
+            covered = attempt.getPoints().isEmpty() && request.rating() == Attempt.Rating.KNEW
+                    ? item.getQuestion().getKeyPoints().stream().map(KeyPoint::getId).collect(Collectors.toSet())
+                    : attempt.getPoints().stream().filter(Attempt.Point::covered)
+                            .map(Attempt.Point::keyPointId).collect(Collectors.toSet());
+        }
+        apply(session, attempt, request.rating(), covered);
+    }
+
+    /** Records the verdict: key points, revision, viva follow-ups and whether the session is over. */
+    private void apply(StudySession session, Attempt attempt, Attempt.Rating rating, Set<Long> covered) {
+        SessionItem item = attempt.getItem();
+        attempt.setRating(rating);
         if (item.getFollowUp() == null) {
             List<KeyPoint> keyPoints = item.getQuestion().getKeyPoints();
-            Set<Long> covered = request.coveredPointIds();
-            if (covered == null) {
-                covered = attempt.getPoints().isEmpty() && request.rating() == Attempt.Rating.KNEW
-                        ? keyPoints.stream().map(KeyPoint::getId).collect(Collectors.toSet())
-                        : attempt.getPoints().stream().filter(Attempt.Point::covered)
-                                .map(Attempt.Point::keyPointId).collect(Collectors.toSet());
-            }
             Set<Long> known = keyPoints.stream().map(KeyPoint::getId).collect(Collectors.toSet());
             if (!known.containsAll(covered)) {
                 throw ApiException.badRequest("Unknown key point");
@@ -186,8 +210,8 @@ public class SessionService {
             for (KeyPoint k : keyPoints) {
                 attempt.getPoints().add(new Attempt.Point(k.getId(), covered.contains(k.getId())));
             }
-            revision.record(user.id(), attempt.getQuestionId(), request.rating() == Attempt.Rating.KNEW);
-            if (session.getMode() == StudySession.Mode.VIVA) {
+            revision.record(attempt.getUserId(), attempt.getQuestionId(), rating == Attempt.Rating.KNEW);
+            if (session.getMode() == StudySession.Mode.VIVA || session.getMode() == StudySession.Mode.CRAM) {
                 addFollowUps(item, known, covered);
             }
         }
@@ -217,7 +241,9 @@ public class SessionService {
             rows.add(new SummaryRow(item.getQuestion().getId(), toItem(item).question(), item.getFollowUp() != null,
                     attempt.getRating(),
                     item.getQuestion().getKeyPoints().stream().filter(k -> missed.contains(k.getId()))
-                            .map(KeyPoint::getText).toList()));
+                            .map(KeyPoint::getText).toList(),
+                    attempt.getAnswer(), item.getFollowUp() == null
+                            ? item.getQuestion().getModelAnswer() : item.getFollowUp().getAnswer()));
         }
         return new SummaryDto(session.getMode().name(), session.getTitle(), counts[0], counts[1], counts[2], rows);
     }
@@ -277,7 +303,7 @@ public class SessionService {
                 : null;
         return new FeedbackDto(attempt.getId(), attempt.getAnswer(),
                 item.getFollowUp() == null ? item.getQuestion().getModelAnswer() : item.getFollowUp().getAnswer(),
-                points, attempt.getTip(), ai, score, attempt.getRating());
+                points, attempt.getReply(), attempt.getTip(), ai, score, attempt.getRating());
     }
 
     /** Practising needs a confirmed email, and parent approval for under-18s. */

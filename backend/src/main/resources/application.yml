@@ -68,6 +68,11 @@ app:
     base-url: ${AI_BASE_URL:}
     daily-limit: 40
     timeout: 8s
+    cloudflare-account-id: ${CLOUDFLARE_ACCOUNT_ID:}
+    cloudflare-token: ${CLOUDFLARE_API_TOKEN:}
+    cloudflare-model: ${CLOUDFLARE_MODEL:@cf/meta/llama-3.3-70b-instruct-fp8-fast}
+    openrouter-key: ${OPENROUTER_API_KEY:}
+    openrouter-model: ${OPENROUTER_MODEL:}
   retention:
     unverified-days: 7
     consent-days: 14

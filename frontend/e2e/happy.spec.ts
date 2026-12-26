@@ -63,17 +63,24 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await page.getByRole('button', { name: 'Viva tomorrow' }).click();
   await expect(page.getByText(/1 of 10/)).toBeVisible();
-  // Answer the whole viva, including the follow-ups it adds for missed points.
+
+  // Answer the whole viva. With AI it flows by itself; without, the student marks each one.
   const done = page.getByRole('heading', { name: 'Well done for practising' });
-  const submit = page.getByRole('button', { name: /Show answer/ });
+  const skip = page.getByRole('button', { name: "I don't know" });
+  const mark = page.getByRole('button', { name: 'Yes', exact: true });
   let answered = 0;
-  for (;;) {
-    await expect(submit.or(done)).toBeVisible();
+  for (let step = 0; step < 100; step++) {
+    await expect(skip.and(page.locator(':enabled')).or(mark).or(done)).toBeVisible({ timeout: 30_000 });
     if (await done.isVisible()) break;
-    await submit.click();
-    await page.getByRole('button', { name: answered === 0 ? 'No' : 'Yes', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Model answer' })).toHaveCount(0);
-    answered++;
+    if (await mark.isVisible()) {
+      await mark.click();
+      await expect(mark).toHaveCount(0);
+    } else {
+      const before = await page.locator('.chat li.you').count();
+      await skip.click();
+      await expect(page.locator('.chat li.you').nth(before).or(done)).toBeVisible();
+      answered++;
+    }
   }
   expect(answered).toBeGreaterThanOrEqual(10);
   await noSidewaysScroll(page);

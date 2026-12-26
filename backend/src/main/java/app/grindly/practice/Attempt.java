@@ -22,6 +22,7 @@ public class Attempt {
     private Long questionId;
     private String answer;
     private String evaluator;
+    private String reply;
     private String tip;
     @Enumerated(EnumType.STRING)
     private Rating rating;

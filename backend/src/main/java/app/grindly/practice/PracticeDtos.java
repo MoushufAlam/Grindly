@@ -32,13 +32,13 @@ public final class PracticeDtos {
 
     /** Only ever built from a saved attempt. */
     public record FeedbackDto(Long attemptId, String yourAnswer, String modelAnswer, List<PointDto> keyPoints,
-            String tip, boolean aiMarked, Integer score, Attempt.Rating rating) {}
+            String reply, String tip, boolean aiMarked, Integer score, Attempt.Rating rating) {}
 
     public record NextDto(Long sessionId, String mode, String title, boolean done, int answered, int total,
             ItemDto item, FeedbackDto feedback) {}
 
     public record SummaryRow(Long questionId, String question, boolean followUp, Attempt.Rating rating,
-            List<String> missed) {}
+            List<String> missed, String yourAnswer, String modelAnswer) {}
 
     public record SummaryDto(String mode, String title, int knew, int partly, int didnt, List<SummaryRow> rows) {}
 }

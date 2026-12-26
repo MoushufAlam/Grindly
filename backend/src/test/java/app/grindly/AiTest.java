@@ -104,6 +104,26 @@ class AiTest extends ApiTest {
     }
 
     @Test
+    void vivaMarksFlowsOnAndAsksAboutTheMissedPointWithoutSelfRating() throws Exception {
+        Client user = newUser();
+        long subject = body(doGet("/api/v1/subjects", user)).get(0).path("id").asLong();
+        long session = body(doPost("/api/v1/sessions", user,
+                Map.of("mode", "VIVA", "subjectId", subject, "difficulty", "EASY"))).path("id").asLong();
+        String next = "/api/v1/sessions/" + session + "/next";
+        long item = body(doGet(next, user)).path("item").path("itemId").asLong();
+        reply("{\"covered\":[],\"reply\":\"Let us look closer.\"}");
+        var answer = Map.of("itemId", item, "answer", "no idea really " + System.nanoTime());
+        String attempts = "/api/v1/sessions/" + session + "/attempts";
+        JsonNode feedback = body(doPost(attempts, user, answer));
+        assertThat(feedback.path("rating").asString("")).isEqualTo("DIDNT");
+        assertThat(feedback.path("reply").asString("")).isEqualTo("Let us look closer.");
+        assertThat(body(doGet(next, user)).path("item").path("followUp").asBoolean()).isTrue();
+        // A retry of the same answer returns what was saved and calls nothing new.
+        assertThat(body(doPost(attempts, user, answer)).path("attemptId")).isEqualTo(feedback.path("attemptId"));
+        assertThat(CALLS.get()).isEqualTo(1);
+    }
+
+    @Test
     void rateLimitFallsBackToSelfRatingWithoutRetry() throws Exception {
         Client user = newUser();
         STATUS.set(429);

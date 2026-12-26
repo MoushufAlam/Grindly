@@ -84,12 +84,30 @@ export function canReadAloud(): boolean {
   return 'speechSynthesis' in window;
 }
 
-export function readAloud(text: string): void {
-  if (!canReadAloud()) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-IN';
-  window.speechSynthesis.speak(utterance);
+/** Reads text out and calls onDone when finished, or straight away if the browser cannot speak. */
+export function readAloud(text: string, onDone?: () => void): () => void {
+  let done = false;
+  let cancelled = false;
+  const finish = () => {
+    if (!done && !cancelled) {
+      done = true;
+      onDone?.();
+    }
+  };
+  // Some browsers never fire "end", so there is also a generous time limit.
+  const timer = window.setTimeout(finish, canReadAloud() ? 3000 + text.length * 90 : 0);
+  if (canReadAloud()) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-IN';
+    utterance.onend = finish;
+    window.speechSynthesis.speak(utterance);
+  }
+  return () => {
+    cancelled = true;
+    window.clearTimeout(timer);
+    stopReading();
+  };
 }
 
 export function stopReading(): void {

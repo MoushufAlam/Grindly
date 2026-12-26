@@ -11,6 +11,6 @@ public class MockEvaluator implements AnswerEvaluator {
         return new Result(request.keyPoints().stream()
                 .filter(p -> answer.contains(p.text().toLowerCase(Locale.ROOT)))
                 .map(Point::id)
-                .collect(Collectors.toSet()), "Mock tip");
+                .collect(Collectors.toSet()), "Okay, thank you.", "Mock tip");
     }
 }

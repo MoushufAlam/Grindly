@@ -19,7 +19,9 @@ public record AppProperties(
 
     public record Mail(String from) {}
 
-    public record Ai(String provider, String apiKey, String model, String baseUrl, int dailyLimit, Duration timeout) {}
+    public record Ai(String provider, String apiKey, String model, String baseUrl, int dailyLimit, Duration timeout,
+            String cloudflareAccountId, String cloudflareToken, String cloudflareModel,
+            String openrouterKey, String openrouterModel) {}
 
     public record Retention(int unverifiedDays, int consentDays, int inactiveMonths) {}
 }

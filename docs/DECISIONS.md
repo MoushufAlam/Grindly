@@ -46,3 +46,8 @@
 ## Voice answers (2026-12-26)
 - Asked for by the owner, so part of phase 12 was built early: the question is read aloud and answers can be spoken, using the browser's own speech features. No audio reaches or is stored by our server.
 - Open (12.1): some browsers send audio to Google or Microsoft. Decide on consent for under-18s before turning MINORS_ENABLED on.
+
+## Conversational viva (2026-12-27)
+- Owner asked for a flowing viva. In Viva and "Viva tomorrow", the AI's marking now counts as the rating (all points = knew, some = partly, none = didn't), with no self-rating step. Java still decides; the model only lists covered points and says a short reply. Practice mode is unchanged.
+- Providers: Groq (openai/gpt-oss-120b), then Cloudflare Workers AI (llama-3.3-70b), then OpenRouter if a key and model are set. A rate-limited one is skipped for a minute. If all fail, the student marks that answer themselves.
+- Open: Cloudflare's use of inputs for training was not confirmed; check before real users. Grading accuracy (step 5.3) is untested.

@@ -6,12 +6,14 @@ import { canReadAloud, readAloud, stopReading, useDictation } from '../../shared
 import { ErrorBox, Loading, Page, useAction, useLoad } from '../../shared/ui';
 import { ReportButton } from './ReportButton';
 import { SummaryView } from './SummaryView';
+import { VivaRoom } from './VivaRoom';
 
 export function SessionPage() {
   const id = Number(useParams().id);
   const { data, error, loading, reload } = useLoad(() => api.next(id), [id]);
   if (error) return <ErrorBox error={error} onRetry={reload} />;
   if (!data || (loading && data.sessionId !== id)) return <Loading />;
+  if (data.mode === 'VIVA' || data.mode === 'CRAM') return <VivaRoom key={id} first={data} />;
   if (data.done) return <SummaryView sessionId={id} />;
   return <Step key={data.item?.itemId} next={data} onRated={reload} />;
 }
@@ -19,12 +21,7 @@ export function SessionPage() {
 function Step({ next, onRated }: { next: Next; onRated: () => void }) {
   const item = next.item as Item;
   const [feedback, setFeedback] = useState<Feedback | null>(next.feedback);
-  // In a viva the examiner asks out loud.
-  const spoken = next.mode === 'VIVA' || next.mode === 'CRAM';
-  useEffect(() => {
-    if (spoken && !next.feedback) readAloud(item.question);
-    return stopReading;
-  }, [spoken, next.feedback, item.question]);
+  useEffect(() => stopReading, []);
   return (
     <Page title={next.title}>
       <progress aria-label="Session progress" value={next.answered} max={next.total} />
@@ -75,7 +72,7 @@ function AnswerBox({ sessionId, itemId, onAnswered }: { sessionId: number; itemI
 
 const RATINGS: [Rating, string][] = [['KNEW', 'Yes'], ['PARTLY', 'Partly'], ['DIDNT', 'No']];
 
-function FeedbackView({ item, feedback, onRated }: { item: Item; feedback: Feedback; onRated: () => void }) {
+export function FeedbackView({ item, feedback, onRated }: { item: Item; feedback: Feedback; onRated: () => void }) {
   const [covered, setCovered] = useState(() => new Set(feedback.keyPoints.filter((p) => p.covered).map((p) => p.id)));
   const { busy, error, run } = useAction();
   const toggle = (pointId: number) =>
