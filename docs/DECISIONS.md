@@ -51,3 +51,4 @@
 - Owner asked for a flowing viva. In Viva and "Viva tomorrow", the AI's marking now counts as the rating (all points = knew, some = partly, none = didn't), with no self-rating step. Java still decides; the model only lists covered points and says a short reply. Practice mode is unchanged.
 - Providers: Groq (openai/gpt-oss-120b), then Cloudflare Workers AI (llama-3.3-70b), then OpenRouter if a key and model are set. A rate-limited one is skipped for a minute. If all fail, the student marks that answer themselves.
 - Open: Cloudflare's use of inputs for training was not confirmed; check before real users. Grading accuracy (step 5.3) is untested.
+- Edge's own recognition often fails, so the app then records and sends the audio to Groq Whisper (Cloudflare backup). Nothing is stored. Refused for under-18 accounts until consent for audio is decided.

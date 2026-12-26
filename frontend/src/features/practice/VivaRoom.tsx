@@ -23,11 +23,12 @@ export function VivaRoom({ first }: { first: Next }) {
   const [over, setOver] = useState(first.done);
   const byVoice = useRef(false);
   const end = useRef<HTMLDivElement>(null);
+  const [spokeAll, setSpokeAll] = useState(false);
   const mic = useDictation((phrase) => {
     byVoice.current = true;
     setText((old) => `${old} ${phrase}`.trim().slice(0, 2000));
-  });
-  const { start, stop } = mic;
+  }, () => setSpokeAll(true));
+  const { start, stop, cancel: cancelMic } = mic;
   const item = turn.item;
   const itemId = item?.itemId;
   const question = item?.question;
@@ -40,10 +41,10 @@ export function VivaRoom({ first }: { first: Next }) {
     setLines((old) => (old.some((l) => l.itemId === itemId) ? old : [...old, { who: 'examiner', text: question, itemId }]));
     setText(drafts.load(itemId));
     byVoice.current = false;
-    const cancel = readAloud(question, start);
+    const hush = readAloud(question, start);
     return () => {
-      cancel();
-      stop();
+      hush();
+      cancelMic();
     };
     // Only a new question should be asked again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -58,7 +59,8 @@ export function VivaRoom({ first }: { first: Next }) {
 
   const send = useCallback(async (answer: string) => {
     if (!itemId) return;
-    stop();
+    cancelMic();
+    setSpokeAll(false);
     setBusy(true);
     setError('');
     try {
@@ -79,7 +81,12 @@ export function VivaRoom({ first }: { first: Next }) {
     } finally {
       setBusy(false);
     }
-  }, [advance, itemId, say, stop, turn.sessionId]);
+  }, [advance, cancelMic, itemId, say, turn.sessionId]);
+
+  // A recording that ended in silence is already a finished answer.
+  useEffect(() => {
+    if (spokeAll && text.trim() && !busy) void send(text);
+  }, [spokeAll, text, busy, send]);
 
   // Send by itself once the student stops talking.
   useEffect(() => {
@@ -112,15 +119,15 @@ export function VivaRoom({ first }: { first: Next }) {
           void send(text);
         }}>
           {mic.supported && (
-            <button type="button" className={mic.listening ? 'mic on' : 'mic'} disabled={busy}
+            <button type="button" className={mic.listening ? 'mic on' : 'mic'} disabled={busy || mic.transcribing}
               onClick={mic.listening ? stop : start}>
-              {mic.listening ? '■ Listening… pause to send' : '🎤 Speak'}
+              {mic.listening ? '■ Listening… pause to send' : mic.transcribing ? 'Writing it down…' : '🎤 Speak'}
             </button>
           )}
           <textarea aria-label="Your answer" rows={3} maxLength={2000} value={text} placeholder="or type here"
             onChange={(e) => {
               // Editing by hand stops the automatic send.
-              stop();
+              cancelMic();
               byVoice.current = false;
               setText(e.target.value);
               drafts.save(item.itemId, e.target.value);

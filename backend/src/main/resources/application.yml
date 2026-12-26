@@ -13,6 +13,12 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.default_batch_fetch_size: 50
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+      # Larger than the limit, so a recording stays in memory and never touches the disk.
+      file-size-threshold: 3MB
   mail:
     host: ${MAIL_HOST:}
     port: ${MAIL_PORT:587}

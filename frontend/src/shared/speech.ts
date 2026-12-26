@@ -1,5 +1,9 @@
-// Speech built into the browser. We never record or store audio ourselves.
+// Uses the speech recognition built into the browser. Where that does not work (often Edge),
+// it records instead and the server has it transcribed. Audio is never stored.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { api } from '../api/client';
+import { canRecord, record, type Recording } from './recorder';
+import { message } from './ui';
 
 interface Result { isFinal: boolean; 0: { transcript: string } }
 interface Recognition {
@@ -19,30 +23,74 @@ function recognitionClass(): RecognitionClass | undefined {
 const ERRORS: Record<string, string> = {
   'not-allowed': 'Allow the microphone to speak, or type instead.',
   'audio-capture': 'No microphone found. You can type instead.',
-  network: 'Voice needs an internet connection. You can type instead.',
 };
 
-/** Turns speech into text, passing each finished phrase to onPhrase. */
-export function useDictation(onPhrase: (phrase: string) => void) {
+/** Set once the browser's own recognition has failed, so we stop trying it. */
+let browserBroken = false;
+
+/**
+ * Turns speech into text, passing each finished phrase to onPhrase.
+ * onFinished is called when a recording ended because the speaker went quiet.
+ */
+export function useDictation(onPhrase: (phrase: string) => void, onFinished?: () => void) {
   const [listening, setListening] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const [interim, setInterim] = useState('');
   const [error, setError] = useState('');
   const active = useRef<Recognition | null>(null);
+  const recording = useRef<Recording | null>(null);
+  // Changes whenever the current recording is no longer wanted.
+  const run = useRef(0);
   const phrase = useRef(onPhrase);
   phrase.current = onPhrase;
+  const finished = useRef(onFinished);
+  finished.current = onFinished;
 
   const stop = useCallback(() => {
     const recognition = active.current;
     active.current = null;
     recognition?.stop();
+    recording.current?.stop();
+    recording.current = null;
     setListening(false);
     setInterim('');
   }, []);
 
+  const startRecording = useCallback(async () => {
+    const mine = ++run.current;
+    setListening(true);
+    try {
+      const next = await record((audio, bySilence) => {
+        if (run.current !== mine) return;
+        recording.current = null;
+        setListening(false);
+        if (!audio) return;
+        setTranscribing(true);
+        api.transcribe(audio)
+          .then(({ text }) => {
+            if (run.current !== mine || !text) return;
+            phrase.current(text);
+            if (bySilence) finished.current?.();
+          })
+          .catch((e: unknown) => run.current === mine && setError(message(e)))
+          .finally(() => setTranscribing(false));
+      });
+      if (run.current !== mine) next.cancel();
+      else recording.current = next;
+    } catch {
+      setListening(false);
+      setError(ERRORS['not-allowed'] ?? '');
+    }
+  }, []);
+
   const start = useCallback(() => {
-    const Class = recognitionClass();
-    if (!Class) return;
     window.speechSynthesis?.cancel(); // do not transcribe the question being read out
+    setError('');
+    const Class = recognitionClass();
+    if (!Class || browserBroken) {
+      if (canRecord()) void startRecording();
+      return;
+    }
     const recognition = new Class();
     recognition.lang = 'en-IN';
     recognition.continuous = true;
@@ -57,27 +105,41 @@ export function useDictation(onPhrase: (phrase: string) => void) {
       setInterim(pending);
     };
     recognition.onerror = (e) => {
-      if (e.error === 'no-speech') return;
-      setError(ERRORS[e.error] ?? 'Voice stopped working. You can type instead.');
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
       stop();
+      const known = ERRORS[e.error];
+      if (!known && canRecord()) {
+        browserBroken = true;
+        void startRecording();
+      } else {
+        setError(known ?? 'Voice stopped working. You can type instead.');
+      }
     };
     // Browsers stop after a pause; keep going until the student presses stop.
     recognition.onend = () => {
       if (active.current === recognition) recognition.start();
     };
     active.current = recognition;
-    setError('');
     setListening(true);
     recognition.start();
-  }, [stop]);
+  }, [startRecording, stop]);
 
-  useEffect(() => () => {
+  /** Stops and forgets anything not yet written down. */
+  const cancel = useCallback(() => {
+    run.current++;
     const recognition = active.current;
     active.current = null;
     recognition?.abort();
+    recording.current?.cancel();
+    recording.current = null;
+    setListening(false);
+    setInterim('');
   }, []);
 
-  return { supported: recognitionClass() !== undefined, listening, interim, error, start, stop };
+  useEffect(() => cancel, [cancel]);
+
+  const supported = recognitionClass() !== undefined || canRecord();
+  return { supported, listening, transcribing, interim, error, start, stop, cancel };
 }
 
 export function canReadAloud(): boolean {

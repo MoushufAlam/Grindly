@@ -48,7 +48,7 @@ function AnswerBox({ sessionId, itemId, onAnswered }: { sessionId: number; itemI
   return (
     <form onSubmit={(e) => {
       e.preventDefault();
-      mic.stop();
+      mic.cancel();
       void run(async () => {
         const feedback = await api.answer(sessionId, itemId, text);
         drafts.save(itemId, '');
@@ -57,7 +57,7 @@ function AnswerBox({ sessionId, itemId, onAnswered }: { sessionId: number; itemI
     }}>
       {mic.supported && (
         <button type="button" className={mic.listening ? 'mic on' : 'mic'} onClick={mic.listening ? mic.stop : mic.start}>
-          {mic.listening ? '■ Stop' : '🎤 Speak your answer'}
+          {mic.listening ? '■ Stop' : mic.transcribing ? 'Writing it down…' : '🎤 Speak your answer'}
         </button>
       )}
       {mic.interim && <p className="muted" aria-live="polite">{mic.interim}</p>}

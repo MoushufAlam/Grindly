@@ -9,7 +9,12 @@
 		Permissions-Policy "camera=(), microphone=(self), geolocation=()"
 		-Server
 	}
-	request_body {
+	@audio path /api/v1/speech
+	request_body @audio {
+		max_size 3MB
+	}
+	@other not path /api/v1/speech
+	request_body @other {
 		max_size 64KB
 	}
 	@backend path /api/* /actuator/health

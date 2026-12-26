@@ -42,6 +42,14 @@ class AiTest extends ApiTest {
             exchange.getResponseBody().write(out);
             exchange.close();
         });
+        SERVER.createContext("/audio/transcriptions", exchange -> {
+            exchange.getRequestBody().readAllBytes();
+            byte[] out = "{\"text\":\" it is unique \"}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, out.length);
+            exchange.getResponseBody().write(out);
+            exchange.close();
+        });
         SERVER.start();
     }
 
@@ -121,6 +129,20 @@ class AiTest extends ApiTest {
         // A retry of the same answer returns what was saved and calls nothing new.
         assertThat(body(doPost(attempts, user, answer)).path("attemptId")).isEqualTo(feedback.path("attemptId"));
         assertThat(CALLS.get()).isEqualTo(1);
+    }
+
+    @Test
+    void transcribesARecordingForASignedInAdultOnly() throws Exception {
+        Client user = newUser();
+        var audio = new org.springframework.mock.web.MockMultipartFile("audio", "a.webm", "audio/webm", new byte[] {1, 2});
+        var csrf = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf();
+        var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/v1/speech")
+                .file(audio).with(csrf);
+        mvc.perform(request).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status()
+                .isUnauthorized());
+        var result = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .multipart("/api/v1/speech").file(audio).cookie(user.access()).with(csrf));
+        assertThat(body(result).path("text").asString("")).isEqualTo("it is unique");
     }
 
     @Test

@@ -52,8 +52,14 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
     if (!csrfToken()) await fetch('/api/v1/auth/csrf');
     headers['X-XSRF-TOKEN'] = csrfToken() ?? '';
   }
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  return fetch(`/api/v1${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  // For a file upload the browser sets the content type itself.
+  const form = body instanceof FormData;
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
+  return fetch(`/api/v1${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : form ? body : JSON.stringify(body),
+  });
 }
 
 let refreshing: Promise<boolean> | null = null;
@@ -111,6 +117,11 @@ export const api = {
   me: () => request<Me>('GET', '/me'),
   exportData: () => request<Record<string, unknown>>('GET', '/me/export'),
   deleteAccount: (password: string) => request<void>('DELETE', '/me', { password }),
+  transcribe: (audio: Blob) => {
+    const form = new FormData();
+    form.append('audio', audio, 'answer');
+    return request<{ text: string }>('POST', '/speech', form);
+  },
   subjects: () => request<Subject[]>('GET', '/subjects'),
   createSession: (b: NewSession) => request<{ id: number }>('POST', '/sessions', b),
   next: (sessionId: number) => request<Next>('GET', `/sessions/${sessionId}/next`),
