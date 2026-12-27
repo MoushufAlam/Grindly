@@ -71,8 +71,8 @@ export function Field({ label, hint, ...input }: { label: string; hint?: string 
   );
 }
 
-export function Form({ onSubmit, button, busy, error, children }: {
-  onSubmit: () => void; button: string; busy: boolean; error: string; children: ReactNode;
+export function Form({ onSubmit, button, busy, ready = true, danger = false, error, children }: {
+  onSubmit: () => void; button: string; busy: boolean; ready?: boolean; danger?: boolean; error: string; children: ReactNode;
 }) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -82,7 +82,7 @@ export function Form({ onSubmit, button, busy, error, children }: {
     <form onSubmit={submit}>
       {children}
       <ErrorBox error={error} />
-      <button type="submit" disabled={busy}>{busy ? 'Please wait…' : button}</button>
+      <button type="submit" className={danger ? 'danger' : undefined} disabled={busy || !ready}>{busy ? 'Please wait…' : button}</button>
     </form>
   );
 }

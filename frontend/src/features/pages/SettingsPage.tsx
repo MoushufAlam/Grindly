@@ -64,7 +64,7 @@ export function SettingsPage() {
       <ErrorBox error={account.error} />
       <h2>Delete account</h2>
       <p>Removes everything, for good.</p>
-      <Form button="Delete my account" busy={removal.busy || !sure} error={removal.error}
+      <Form button="Delete my account" danger busy={removal.busy} ready={sure} error={removal.error}
         onSubmit={() => void removal.run(async () => {
           await api.deleteAccount(password);
           forget();

@@ -110,6 +110,7 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   expect(await background()).not.toBe(darkGrey);
   await noSidewaysScroll(page);
 
+  await expect(page.getByRole('button', { name: 'Delete my account' })).toBeDisabled();
   await page.getByLabel('Your password').fill(password);
   await page.getByLabel('I understand').check();
   await page.getByRole('button', { name: 'Delete my account' }).click();
