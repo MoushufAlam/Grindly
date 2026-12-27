@@ -94,6 +94,16 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   await noSidewaysScroll(page);
 
   await page.getByRole('link', { name: 'Settings' }).click();
+  // The theme changes at once and survives a refresh.
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = await background();
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  expect(await background()).not.toBe(light);
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  expect(await background()).not.toBe(light);
+  await noSidewaysScroll(page);
+
   await page.getByLabel('Your password').fill(password);
   await page.getByLabel('I understand').check();
   await page.getByRole('button', { name: 'Delete my account' }).click();

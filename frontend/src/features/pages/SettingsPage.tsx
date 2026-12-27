@@ -1,7 +1,28 @@
 import { useState } from 'react';
 import { api } from '../../api/client';
+import { currentTheme, setTheme, type Theme } from '../../shared/theme';
 import { ErrorBox, Field, Form, Page, useAction } from '../../shared/ui';
 import { useAuth } from '../auth/AuthContext';
+
+const THEMES: [Theme, string][] = [['light', 'Light'], ['dark', 'Dark'], ['device', 'Device']];
+
+function ThemePicker() {
+  const [theme, choose] = useState(currentTheme);
+  return (
+    <fieldset className="ways three">
+      <legend>Theme</legend>
+      {THEMES.map(([value, label]) => (
+        <label key={value}>
+          <input type="radio" name="theme" checked={theme === value} onChange={() => {
+            setTheme(value);
+            choose(value);
+          }} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
 
 export function SettingsPage() {
   const { me, signOut, forget } = useAuth();
@@ -23,6 +44,8 @@ export function SettingsPage() {
   return (
     <Page title="Settings">
       <p className="muted">{me?.email}</p>
+      <ThemePicker />
+      <h2>Account</h2>
       <button type="button" className="secondary" onClick={download} disabled={account.busy}>Download my data</button>
       <button type="button" className="secondary" onClick={() => void account.run(signOut)} disabled={account.busy}>Log out</button>
       <ErrorBox error={account.error} />

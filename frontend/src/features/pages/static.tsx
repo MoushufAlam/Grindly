@@ -45,7 +45,7 @@ export function PrivacyPage() {
       <p>When AI feedback is on, the question and your typed answer are sent to an AI provider to check which key points you covered.
         Your email is not sent. Do not type personal details in an answer.</p>
       <h2>Cookies</h2>
-      <p>Only the cookies needed to keep you logged in and to protect forms. Unsent answers are kept on your device.</p>
+      <p>Only the cookies needed to keep you logged in and to protect forms. Unsent answers and your theme are kept on your device.</p>
       <h2>How long</h2>
       <p>Unconfirmed accounts are deleted after 7 days, accounts waiting for a parent after 14 days,
         and unused accounts after 24 months. Backups expire after 30 days.</p>
