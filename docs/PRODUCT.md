@@ -27,5 +27,7 @@ A new student can sign up on a phone, finish a DBMS practice set and a viva, and
 ## Later
 Resume review and resume grilling, mock interviews, company and role packs, coding with code execution, voice viva, syllabus packs, streaks, shareable progress card, exam aspirants.
 
+A real-looking examiner on video (owner, 2026-12-27: an extra, at the very end). Idea: film each fixed question once with an open-source tool on the owner's PC and replay the clips free. Live video services cost too much per minute (LiveAvatar, Tavus). 3D people were tried and rejected by the owner: not real enough. Make one sample clip before building anything.
+
 ## Not doing
 Copying paid or closed content. Running user code on our server without a proper sandbox.
