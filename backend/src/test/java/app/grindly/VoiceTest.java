@@ -22,6 +22,8 @@ class VoiceTest extends ApiTest {
     static final AtomicInteger CALLS = new AtomicInteger();
     static volatile int status = 200;
     static volatile int ownStatus = 500;
+    static volatile String lastBody = "";
+    static volatile String lastModel = "";
 
     static {
         try {
@@ -31,15 +33,16 @@ class VoiceTest extends ApiTest {
         }
         SERVER.createContext("/accounts/acc/ai/run/", exchange -> {
             CALLS.incrementAndGet();
-            exchange.getRequestBody().readAllBytes();
+            lastModel = exchange.getRequestURI().getPath();
+            lastBody = new String(exchange.getRequestBody().readAllBytes());
             exchange.getResponseHeaders().add("Content-Type", "audio/mpeg");
             exchange.sendResponseHeaders(status, 3);
             exchange.getResponseBody().write(new byte[] {1, 2, 3});
             exchange.close();
         });
         SERVER.createContext("/speech", exchange -> {
-            exchange.getRequestBody().readAllBytes();
-            exchange.getResponseHeaders().add("Content-Type", "audio/wav");
+            lastBody = new String(exchange.getRequestBody().readAllBytes());
+            exchange.getResponseHeaders().add("Content-Type", "audio/mpeg");
             exchange.sendResponseHeaders(ownStatus, 4);
             exchange.getResponseBody().write(new byte[] {'R', 'I', 'F', 'F'});
             exchange.close();
@@ -79,6 +82,25 @@ class VoiceTest extends ApiTest {
         CALLS.set(0);
         assertThat(sound(url, user)).containsExactly('R', 'I', 'F', 'F');
         assertThat(CALLS.get()).isZero();
+
+        // Each voice is made and kept separately. An unknown one becomes the usual voice.
+        ownStatus = 200;
+        sound(url + "?voice=af_heart", user);
+        assertThat(lastBody).contains("af_heart");
+        lastBody = "";
+        sound(url + "?voice=../../etc", user);
+        assertThat(lastBody).isEmpty();
+        // A limited voice comes from Cloudflare; when that fails, one of ours of the same gender takes over.
+        assertThat(sound(url + "?voice=xf_thalia", user)).containsExactly(1, 2, 3);
+        assertThat(lastModel).endsWith("aura-2-en");
+        assertThat(lastBody).contains("thalia");
+        status = 429;
+        assertThat(sound(url + "?voice=xm_hermes", user)).containsExactly('R', 'I', 'F', 'F');
+        assertThat(lastBody).contains("bm_fable");
+        status = 200;
+
+        assertThat(body(doGet("/api/v1/voices", user)).size()).isGreaterThan(30);
+        doGet("/api/v1/voices", null).andExpect(status().isUnauthorized());
 
         doGet(url, newUser()).andExpect(status().isNotFound());
         doGet(url, null).andExpect(status().isUnauthorized());

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import type { Next } from '../../api/client';
 import { ErrorBox, Page } from '../../shared/ui';
+import { currentVoice, isWoman } from '../../shared/voice';
+import { VoicePicker } from './VoicePicker';
 import { Examiner } from './Examiner';
 import { Microphone } from './microphone';
 import { Level, SelfTile } from './SelfTile';
@@ -22,6 +24,7 @@ export function Lobby({ turn, camera, onJoin }: {
   const [error, setError] = useState('');
   const [opening, setOpening] = useState(false);
   // Once handed to the call, the microphone must stay open.
+  const [voiceId, setVoiceId] = useState(currentVoice);
   const kept = useRef(false);
 
   useEffect(() => mic?.watch((level) => level > HEARD && setHeard(true)), [mic]);
@@ -61,7 +64,7 @@ export function Lobby({ turn, camera, onJoin }: {
         <div className="lobby-preview">
           {camera.on || way === 'speak'
             ? <SelfTile mic={mic} stream={camera.stream} />
-            : <div className="tile"><Examiner /><span className="tile-name">Examiner</span></div>}
+            : <div className="tile"><Examiner woman={isWoman(voiceId)} /><span className="tile-name">Examiner</span></div>}
           {way === 'speak' && (
             <button type="button" className="secondary" onClick={() => void camera.toggle()}>
               {camera.on ? 'Turn camera off' : 'Turn camera on'}
@@ -91,6 +94,12 @@ export function Lobby({ turn, camera, onJoin }: {
           {way === 'speak' && !mic
             ? <button type="button" className="wide" disabled={opening} onClick={() => void openMic()}>{opening ? 'Waiting for permission…' : 'Check microphone'}</button>
             : <button type="button" className="wide" onClick={join}>{turn.answered > 0 ? 'Rejoin' : 'Join'}</button>}
+          {way === 'speak' && (
+            <details className="voice-choice">
+              <summary>Change the examiner's voice</summary>
+              <VoicePicker onChange={setVoiceId} />
+            </details>
+          )}
           {way === 'speak' && (
             <p className="aside">
               <button type="button" className="link" onClick={() => void speakLine('check')}>Test your speaker</button>

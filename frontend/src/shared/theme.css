@@ -283,3 +283,22 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
 .didnt { background: var(--bad); }
 .tag { padding: 0.05rem 0.6rem; border-radius: 6px; font-size: 0.9rem; }
 .list details { margin-top: 0; }
+
+/* Examiner's voice */
+.voices .genders { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.75rem; }
+.voices .genders button { margin: 0; gap: 0.5rem; }
+.voices .genders small { opacity: 0.75; font-weight: 400; }
+.voices ul { list-style: none; margin: 0; padding: 0.15rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; max-height: 22rem; overflow-y: auto; }
+.voices li { display: flex; align-items: center; border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface); }
+.voices li:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.voices li:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.voices label { flex: 1; min-width: 0; padding: 0.55rem 0 0.55rem 0.75rem; cursor: pointer; font-weight: 400; }
+.voices input { position: absolute; opacity: 0; width: 1px; min-height: 1px; height: 1px; }
+.voices strong, .voices small { display: block; line-height: 1.35; }
+.voices li small { color: var(--muted); }
+.voices .play { flex: none; width: 2.6rem; height: 2.6rem; min-height: 0; margin: 0 0.4rem 0 0; padding: 0.55rem; border: 0; border-radius: 50%; color: var(--accent); background: transparent; }
+.voices .play:hover, .voices .play.on { background: var(--accent-soft); }
+.voices li:has(:checked) .play { background: var(--surface); }
+.voices .play svg { display: block; width: 100%; height: 100%; }
+.voice-choice { margin-top: 1rem; }
+.voice-choice summary { margin-bottom: 0.6rem; }

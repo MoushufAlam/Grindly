@@ -24,6 +24,7 @@ Libraries are used unmodified; their licence files ship inside their packages.
 | Kokoro-82M voice model (ONNX) | huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX | Apache-2.0 | Examiner's voice | Keep notice |
 | kokoro-js, Transformers.js, ONNX Runtime | npm | Apache-2.0, MIT | Runs the voice model in voice/ | Keep notices |
 | eSpeak NG (inside the phonemizer package) | github.com/espeak-ng/espeak-ng | GPL-3.0 | Pronunciation, inside the separate voice service only | Never copy into the app or ship to browsers |
+| lamejs (@breezystack/lamejs) | npm | LGPL-3.0 | Turns speech into MP3, inside the separate voice service only | Used unchanged as a package; never copy into the app |
 | Caddy | caddyserver.com | Apache-2.0 | HTTPS and static files | Keep notice |
 | Eclipse Temurin | adoptium.net | GPL-2.0 with Classpath Exception | Java runtime image | No |
 

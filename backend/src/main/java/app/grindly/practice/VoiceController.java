@@ -1,9 +1,11 @@
 package app.grindly.practice;
 
+import app.grindly.ai.VoiceOption;
 import app.grindly.ai.VoiceService;
 import app.grindly.auth.CurrentUser;
 import app.grindly.shared.RateLimiter;
 import java.time.Duration;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
@@ -20,17 +22,23 @@ public class VoiceController {
     private final VoiceService voice;
     private final RateLimiter limiter;
 
+    @GetMapping("/voices")
+    List<VoiceOption> voices() {
+        return voice.options();
+    }
+
     @GetMapping("/sessions/{id}/items/{itemId}/voice")
     ResponseEntity<byte[]> question(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id,
-            @PathVariable Long itemId) {
+            @PathVariable Long itemId, @RequestParam(defaultValue = "") String voice) {
         check(user);
-        return audio(voice.sayAndKeep(sessions.currentQuestion(user, id, itemId)));
+        return audio(this.voice.sayAndKeep(sessions.currentQuestion(user, id, itemId), voice));
     }
 
     @GetMapping("/attempts/{id}/voice")
-    ResponseEntity<byte[]> reply(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
+    ResponseEntity<byte[]> reply(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id,
+            @RequestParam(defaultValue = "") String voice) {
         check(user);
-        return audio(voice.say(sessions.reply(user, id)));
+        return audio(this.voice.say(sessions.reply(user, id), voice));
     }
 
     private void check(CurrentUser user) {
@@ -38,9 +46,7 @@ public class VoiceController {
     }
 
     private static ResponseEntity<byte[]> audio(byte[] sound) {
-        // Our own voice sends WAV ("RIFF..."), Cloudflare MP3.
-        String type = sound[0] == 'R' ? "audio/wav" : "audio/mpeg";
-        return ResponseEntity.ok().contentType(MediaType.valueOf(type))
+        return ResponseEntity.ok().contentType(MediaType.valueOf("audio/mpeg"))
                 .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePrivate()).body(sound);
     }
 }

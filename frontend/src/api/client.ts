@@ -1,4 +1,5 @@
 // The only place that talks to the server.
+import { currentVoice } from '../shared/voice';
 
 export class ApiError extends Error {
   constructor(
@@ -27,6 +28,7 @@ export interface Next {
   item: Item | null; feedback: Feedback | null;
 }
 export interface SummaryRow { questionId: number; question: string; followUp: boolean; fromAi: boolean; rating: Rating; missed: string[]; points: number; yourAnswer: string; modelAnswer: string }
+export interface VoiceOption { id: string; name: string; gender: 'male' | 'female'; accent: string; limited: boolean }
 export interface Summary { mode: Mode; title: string; knew: number; partly: number; didnt: number; rows: SummaryRow[] }
 export interface Overview {
   continueSession: { sessionId: number; title: string; mode: Mode } | null;
@@ -133,8 +135,9 @@ export const api = {
     return request<{ text: string }>('POST', '/speech', form);
   },
   /** The question asked now, read by the natural voice. */
-  questionVoice: (sessionId: number, itemId: number) => requestAudio(`/sessions/${sessionId}/items/${itemId}/voice`),
-  replyVoice: (attemptId: number) => requestAudio(`/attempts/${attemptId}/voice`),
+  questionVoice: (sessionId: number, itemId: number) => requestAudio(`/sessions/${sessionId}/items/${itemId}/voice?voice=${currentVoice()}`),
+  replyVoice: (attemptId: number) => requestAudio(`/attempts/${attemptId}/voice?voice=${currentVoice()}`),
+  voices: () => request<VoiceOption[]>('GET', '/voices'),
   subjects: () => request<Subject[]>('GET', '/subjects'),
   createSession: (b: NewSession) => request<{ id: number }>('POST', '/sessions', b),
   next: (sessionId: number) => request<Next>('GET', `/sessions/${sessionId}/next`),

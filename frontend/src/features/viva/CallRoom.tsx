@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import type { Next } from '../../api/client';
 import { drafts } from '../../shared/drafts';
 import { ErrorBox } from '../../shared/ui';
+import { currentVoice, isWoman } from '../../shared/voice';
 import { FeedbackView } from '../practice/FeedbackView';
 import { Examiner } from './Examiner';
 import type { Microphone } from './microphone';
@@ -53,7 +54,7 @@ export function CallRoom({ first, mic, camera, onOver, onLobby }: {
       ) : (
         <div className={mic ? 'stage' : 'stage typing'}>
           <div className={phase === 'speaking' && !error ? 'tile main talking' : 'tile main'}>
-            <Examiner talking={phase === 'speaking' && !error} />
+            <Examiner talking={phase === 'speaking' && !error} woman={isWoman(currentVoice())} />
             <span className="tile-name">Examiner</span>
             <span className="tile-state" role="status">{error ? 'On hold' : mic || phase === 'thinking' ? STATUS[phase] : 'Waiting for your answer'}</span>
           </div>

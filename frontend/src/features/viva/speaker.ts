@@ -1,4 +1,5 @@
 // The examiner's voice: a natural recorded one, or the device's own voice when that is not available.
+import { currentVoice } from '../../shared/voice';
 import lines from './lines.json';
 
 export type LineName = keyof typeof lines;
@@ -23,7 +24,13 @@ export function lineText(name: LineName): string {
 
 /** Says one of the examiner's fixed lines. */
 export function speakLine(name: LineName, signal?: AbortSignal): Promise<void> {
-  return speak(lines[name], signal, `/voice/${name}.wav`);
+  return speak(lines[name], signal, `/voice/${currentVoice()}/${name}.mp3`);
+}
+
+/** Lets the student hear a voice before choosing it. */
+export async function sampleVoice(id: string): Promise<void> {
+  resetVoice();
+  await speak(lines.sample, undefined, `/voice/${id}/sample.mp3`);
 }
 
 export function canSpeak(): boolean {

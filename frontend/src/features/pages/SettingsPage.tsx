@@ -3,6 +3,7 @@ import { api } from '../../api/client';
 import { type Colour, COLOURS, currentColour, currentTheme, setColour, setTheme, type Theme, THEMES } from '../../shared/theme';
 import { ErrorBox, Field, Form, Page, useAction } from '../../shared/ui';
 import { useAuth } from '../auth/AuthContext';
+import { VoicePicker } from '../viva/VoicePicker';
 
 function ThemePicker() {
   const [colour, chooseColour] = useState(currentColour);
@@ -58,6 +59,8 @@ export function SettingsPage() {
     <Page title="Settings">
       <p className="muted">{me?.email}</p>
       <ThemePicker />
+      <h2>Examiner's voice</h2>
+      <VoicePicker />
       <h2>Account</h2>
       <button type="button" className="secondary" onClick={download} disabled={account.busy}>Download my data</button>
       <button type="button" className="secondary" onClick={() => void account.run(signOut)} disabled={account.busy}>Log out</button>

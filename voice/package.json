@@ -2,12 +2,15 @@
   "name": "grindly-voice",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test"
   },
   "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
     "kokoro-js": "1.2.1"
   }
 }

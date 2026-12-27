@@ -104,3 +104,10 @@
 - Before, one missed point out of three made a good answer "Partly". Now in a viva two thirds or more is "Knew it", less is "Partly", none is "To learn". Missed points are still shown and still asked as follow-ups. This replaces "all points = knew" above.
 - The AI is told to be generous with wording but never to count a point that is not touched or is wrong.
 - Whisper gets a fixed list of database terms as a hint. Add to it (SpeechService.TERMS) with each new subject.
+
+## A choice of examiner voices (2026-12-27)
+- 29 free Kokoro voices and four Aura-2 voices the owner liked (Thalia, Helena, Hermes, Draco), listed in backend/src/main/resources/voices.json. Fable stays the default. The choice is kept on the device, like the theme.
+- Left out: bm_george and hm_psi (misread "ON DELETE CASCADE"), am_santa (a novelty).
+- Three Hindi voices speak English with an Indian accent. kokoro-js does not allow this itself, so voice/server.mjs replaces its private voice check. Look at this again when kokoro-js is updated.
+- Aura-2 has a daily limit. When it is used up, a free voice of the same gender takes over. Questions are kept, so mostly replies use the limit.
+- The voice service sends MP3 made with lamejs (LGPL-3.0), which stays in that service. Each voice keeps its own copy of a question: at most a few hundred MB in the database if every voice is used for every question.
