@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { parts, spoken } from './spoken.mjs';
+
+const cases = {
+  "Hmm, I'm not so sure.": "I'm not so sure.",
+  'Is every BCNF table also in 3NF?': 'Is every B C N F table also in third normal form?',
+  'How do you convert a 1:N relationship?': 'How do you convert a one to many relationship?',
+  'What does ON DELETE CASCADE do?': 'What does on delete cascade do?',
+  'Is TRUNCATE DDL or DML?': 'Is truncate D D L or D M L?',
+  'Relation R(A,B,C) has key AB.': 'Relation R of A, B, C has key A B.',
+  'What does COUNT(column) do?': 'What does count of column do?',
+  'What is multiversion concurrency control (MVCC)?': 'What is multiversion concurrency control, M V C C?',
+  'RANK and DENSE_RANK': 'Rank and dense rank',
+  'Can a key be non‑null?': 'Can a key be non-null?',
+};
+for (const [written, said] of Object.entries(cases)) test(written, () => assert.equal(spoken(written), said));
+
+test('splits long text at sentences and loses nothing', () => {
+  const text = 'This is a sentence. '.repeat(30).trim();
+  const split = parts(text);
+  assert.ok(split.length > 1 && split.every((p) => p.length <= 250));
+  assert.equal(split.join(' '), text);
+});

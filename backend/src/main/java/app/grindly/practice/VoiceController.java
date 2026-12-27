@@ -37,8 +37,10 @@ public class VoiceController {
         limiter.check("voice:" + user.id(), 150, Duration.ofHours(1));
     }
 
-    private static ResponseEntity<byte[]> audio(byte[] mp3) {
-        return ResponseEntity.ok().contentType(MediaType.valueOf("audio/mpeg"))
-                .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePrivate()).body(mp3);
+    private static ResponseEntity<byte[]> audio(byte[] sound) {
+        // Our own voice sends WAV ("RIFF..."), Cloudflare MP3.
+        String type = sound[0] == 'R' ? "audio/wav" : "audio/mpeg";
+        return ResponseEntity.ok().contentType(MediaType.valueOf(type))
+                .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePrivate()).body(sound);
     }
 }

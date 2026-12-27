@@ -25,6 +25,15 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm audit --audit-level=high
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      # Text rules only; they need no packages and no voice model.
+      - run: npm test
+        working-directory: voice
   e2e:
     runs-on: ubuntu-latest
     needs: [backend, frontend]

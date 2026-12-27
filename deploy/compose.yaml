@@ -43,7 +43,15 @@ services:
       CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      VOICE_URL: http://voice:8880
       MINORS_ENABLED: ${MINORS_ENABLED:-false}
+    logging: *logging
+  # No published port: only the backend may use it.
+  voice:
+    build: { context: .., dockerfile: deploy/voice.Dockerfile }
+    restart: unless-stopped
+    volumes:
+      - voice-model:/models
     logging: *logging
   web:
     build: { context: .., dockerfile: deploy/web.Dockerfile }
@@ -59,4 +67,5 @@ services:
     logging: *logging
 volumes:
   db-data:
+  voice-model:
   caddy-data:

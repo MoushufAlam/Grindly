@@ -75,6 +75,7 @@ app:
     daily-limit: 40
     timeout: 8s
     cloudflare-base-url: https://api.cloudflare.com/client/v4
+    voice-url: ${VOICE_URL:}
     voice-model: ${VOICE_MODEL:@cf/deepgram/aura-1}
     voice-speaker: ${VOICE_SPEAKER:orion}
     cloudflare-account-id: ${CLOUDFLARE_ACCOUNT_ID:}

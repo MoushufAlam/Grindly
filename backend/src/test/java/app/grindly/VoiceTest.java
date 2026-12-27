@@ -21,6 +21,7 @@ class VoiceTest extends ApiTest {
     static final HttpServer SERVER;
     static final AtomicInteger CALLS = new AtomicInteger();
     static volatile int status = 200;
+    static volatile int ownStatus = 500;
 
     static {
         try {
@@ -36,11 +37,19 @@ class VoiceTest extends ApiTest {
             exchange.getResponseBody().write(new byte[] {1, 2, 3});
             exchange.close();
         });
+        SERVER.createContext("/speech", exchange -> {
+            exchange.getRequestBody().readAllBytes();
+            exchange.getResponseHeaders().add("Content-Type", "audio/wav");
+            exchange.sendResponseHeaders(ownStatus, 4);
+            exchange.getResponseBody().write(new byte[] {'R', 'I', 'F', 'F'});
+            exchange.close();
+        });
         SERVER.start();
     }
 
     @DynamicPropertySource
     static void url(DynamicPropertyRegistry registry) {
+        registry.add("app.ai.voice-url", () -> "http://127.0.0.1:" + SERVER.getAddress().getPort());
         registry.add("app.ai.cloudflare-base-url", () -> "http://127.0.0.1:" + SERVER.getAddress().getPort());
     }
 
@@ -58,14 +67,18 @@ class VoiceTest extends ApiTest {
         JsonNode item = body(doGet("/api/v1/sessions/" + session + "/next", user)).path("item");
         String url = "/api/v1/sessions/" + session + "/items/" + item.path("itemId").asLong() + "/voice";
 
+        // Both voices down, then only our own down: the stand-in answers but is not kept.
         status = 500;
         doGet(url, user).andExpect(status().isServiceUnavailable());
         status = 200;
+        assertThat(sound(url, user)).containsExactly(1, 2, 3);
+        // Ours is back, and from now on the question is kept.
+        ownStatus = 200;
+        assertThat(sound(url, user)).containsExactly('R', 'I', 'F', 'F');
+        ownStatus = 500;
         CALLS.set(0);
-        byte[] audio = doGet(url, user).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
-        assertThat(audio).containsExactly(1, 2, 3);
-        doGet(url, user).andExpect(status().isOk());
-        assertThat(CALLS.get()).isEqualTo(1);
+        assertThat(sound(url, user)).containsExactly('R', 'I', 'F', 'F');
+        assertThat(CALLS.get()).isZero();
 
         doGet(url, newUser()).andExpect(status().isNotFound());
         doGet(url, null).andExpect(status().isUnauthorized());
@@ -73,5 +86,9 @@ class VoiceTest extends ApiTest {
         doGet("/api/v1/sessions/" + session + "/items/" + (item.path("itemId").asLong() + 1) + "/voice", user)
                 .andExpect(status().isNotFound());
         doGet("/api/v1/attempts/999999/voice", user).andExpect(status().isNotFound());
+    }
+
+    private byte[] sound(String url, Client user) throws Exception {
+        return doGet(url, user).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
     }
 }

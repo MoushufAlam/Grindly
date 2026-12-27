@@ -9,6 +9,7 @@ Needs JDK 21+, Maven, Node.js LTS and Docker.
 2. `docker compose up -d` (PostgreSQL on port 5433)
 3. Backend, from `backend/`: `mvn spring-boot:run "-Dspring-boot.run.profiles=dev"`
 4. Frontend, from `frontend/`: `npm install` then `npm run dev`
+5. Optional, the examiner's natural voice, from `voice/`: `npm install` then `npm start` (downloads about 330 MB once)
 5. Open http://localhost:5173
 
 In the dev profile, emailed links are printed in the backend log and **draft questions are visible**.

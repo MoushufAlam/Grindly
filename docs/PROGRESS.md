@@ -6,6 +6,7 @@ Blocked by: question approval, AI key, hosting choice, legal advice
 ## Log (newest first)
 Entry format: date | step | what was done | how it was checked | what is next
 
+2026-12-27 | Human-sounding voice (owner chose from samples) | Kokoro in its own service; text rewritten for speaking | Unit and backend tests; eight lines transcribed back; spoken quick try in Edge; container run once | owner tries it; hosting needs about 1 GB more memory
 2026-12-27 | AI follow-ups, slower rhythm (owner request) | One follow-up made from the answer, varied pauses | Backend and unit tests; six sample answers on the real AI; one full spoken quick try in Edge with recorded audio | choose a more natural voice
 2026-12-27 | voice, pacing, quick try (owner request) | Natural voice, nudges, cutting in, two-question try | Backend and unit tests; three spoken calls in Edge with recorded audio (normal, silent, rambling) | owner tries it with a real microphone
 2026-12-27 | redesign (owner request) | Warm theme; viva is now a lobby, a call and marks afterwards | Unit tests, phone browser test, one spoken answer in Edge with recorded audio; no real microphone yet | owner tries it with a real microphone

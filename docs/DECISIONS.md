@@ -79,3 +79,10 @@
 - Prompt lesson: calling the field "answer" made the model copy the student's answer; it is now "correct".
 - Pacing slowed after feedback: 2.8 to 3.5 seconds of quiet ends an answer, short varied beats before replies and new questions, cutting in after 50 seconds.
 - Not built: cutting in when the student goes off topic, which needs marking while they speak.
+
+## The examiner's voice is Kokoro (2026-12-27)
+- The owner listened to eight samples and liked Aura-2 Apollo, Aura-2 Thalia and Kokoro Michael. Kokoro "am_michael" was chosen: free, no daily limit, no other company involved. This replaces Cloudflare Aura-1 as the first choice; Aura-1 stays as the stand-in.
+- It runs as its own small service (voice/), reachable only by the backend. About 0.7 GB of memory and 1 second a line on the owner's PC. A small server will be slower: measure before choosing hosting (step 8.1).
+- voice/spoken.mjs rewrites text for speaking: "Hmm" is dropped (read as "ham"), 1:N becomes "one to many", 3NF "third normal form".
+- kokoro-js 1.2.1 was last updated in May 2025. npm audit reports high-severity issues in sharp (images) and tar (install only), with no fix for sharp. The service handles neither images nor archives and is not public. Check again before launch.
+- Licence: the pronunciation part contains GPL-3.0 code. It stays in the separate service and is not given to users. Confirm in the legal review.

@@ -23,7 +23,7 @@ export function lineText(name: LineName): string {
 
 /** Says one of the examiner's fixed lines. */
 export function speakLine(name: LineName, signal?: AbortSignal): Promise<void> {
-  return speak(lines[name], signal, `/voice/${name}.mp3`);
+  return speak(lines[name], signal, `/voice/${name}.wav`);
 }
 
 export function canSpeak(): boolean {

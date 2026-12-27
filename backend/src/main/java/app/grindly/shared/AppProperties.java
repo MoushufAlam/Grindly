@@ -21,7 +21,7 @@ public record AppProperties(
 
     public record Ai(String provider, String apiKey, String model, String baseUrl, int dailyLimit, Duration timeout,
             String cloudflareBaseUrl, String cloudflareAccountId, String cloudflareToken, String cloudflareModel,
-            String voiceModel, String voiceSpeaker, String openrouterKey, String openrouterModel) {}
+            String voiceUrl, String voiceModel, String voiceSpeaker, String openrouterKey, String openrouterModel) {}
 
     public record Retention(int unverifiedDays, int consentDays, int inactiveMonths) {}
 }
