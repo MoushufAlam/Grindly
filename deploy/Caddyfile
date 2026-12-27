@@ -6,7 +6,7 @@
 		Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
 		X-Content-Type-Options nosniff
 		Referrer-Policy same-origin
-		Permissions-Policy "camera=(), microphone=(self), geolocation=()"
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
 		-Server
 	}
 	@audio path /api/v1/speech

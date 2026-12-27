@@ -8,20 +8,33 @@ export function SummaryView({ sessionId }: { sessionId: number }) {
   const { data, error, loading, reload } = useLoad(() => api.summary(sessionId), [sessionId]);
   if (loading) return <Loading />;
   if (error || !data) return <ErrorBox error={error} onRetry={reload} />;
+  if (data.rows.length === 0) {
+    return (
+      <Page title="Call ended">
+        <p>You left before answering, so there is nothing to mark yet.</p>
+        <Link className="button" to="/home">Back to home</Link>
+      </Page>
+    );
+  }
   return (
     <Page title="Well done for practising">
-      <p>{data.title}: knew {data.knew}, partly {data.partly}, still to learn {data.didnt}.</p>
+      <p>{data.title}</p>
+      <dl className="tally">
+        <div className="knew"><dt>Knew it</dt><dd>{data.knew}</dd></div>
+        <div className="partly"><dt>Partly</dt><dd>{data.partly}</dd></div>
+        <div className="didnt"><dt>To learn</dt><dd>{data.didnt}</dd></div>
+      </dl>
       {data.partly + data.didnt > 0 && <p>Missed ones return tomorrow.</p>}
       <ul className="list">
         {data.rows.map((r, i) => (
           <li key={i} className="stack">
             <strong>{r.followUp ? '↳ ' : ''}{r.question}</strong>
-            <span className="muted">{RATING_TEXT[r.rating]}</span>
+            <span className={`tag ${r.rating.toLowerCase()}`}>{RATING_TEXT[r.rating]}</span>
             {r.missed.length > 0 && <span>Look again at: {r.missed.join('; ')}</span>}
             <details>
-              <summary>Answer</summary>
-              <p className="muted">You: {r.yourAnswer || 'Skipped'}</p>
-              <p>{r.modelAnswer}</p>
+              <summary>Your answer and the model answer</summary>
+              <p><strong>You said:</strong> {r.yourAnswer || 'Skipped'}</p>
+              <p><strong>Model answer:</strong> {r.modelAnswer}</p>
             </details>
           </li>
         ))}

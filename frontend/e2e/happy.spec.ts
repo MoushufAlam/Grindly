@@ -38,10 +38,10 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ready for your viva?' })).toBeVisible();
   await noSidewaysScroll(page);
 
-  await page.getByRole('link', { name: 'DBMS' }).click();
+  await page.getByRole('link', { name: 'DBMS topics' }).click();
   await page.getByRole('button', { name: 'Practise Normalization' }).click();
   await expect(page.getByText('1 of 5')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Model answer' })).toHaveCount(0);
@@ -61,8 +61,12 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Well done for practising' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Home', exact: true }).click();
-  await page.getByRole('button', { name: 'Viva tomorrow' }).click();
-  await expect(page.getByText(/1 of 10/)).toBeVisible();
+  await page.getByRole('button', { name: 'Start DBMS viva' }).click();
+  await page.getByRole('radio', { name: /Type/ }).check();
+  await noSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Join' }).click();
+  await expect(page.getByText('1 / 10')).toBeVisible();
+  await noSidewaysScroll(page);
 
   // Answer the whole viva. With AI it flows by itself; without, the student marks each one.
   const done = page.getByRole('heading', { name: 'Well done for practising' });
@@ -76,9 +80,9 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
       await mark.click();
       await expect(mark).toHaveCount(0);
     } else {
-      const before = await page.locator('.chat li.you').count();
+      const asked = await page.locator('.asked').innerText();
       await skip.click();
-      await expect(page.locator('.chat li.you').nth(before).or(done)).toBeVisible();
+      await expect(page.locator('.asked', { hasText: asked })).toHaveCount(0, { timeout: 30_000 });
       answered++;
     }
   }

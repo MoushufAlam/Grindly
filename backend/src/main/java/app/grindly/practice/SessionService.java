@@ -68,7 +68,7 @@ public class SessionService {
             case CRAM -> {
                 Subject subject = subject(subjectId);
                 picked = pick(user, subject.getId(), null, null, true, size);
-                title = "Viva tomorrow: " + subject.getName();
+                title = "Viva: " + subject.getName();
             }
             default -> {
                 if (topicId != null) {

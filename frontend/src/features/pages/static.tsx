@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router';
 import { Page } from '../../shared/ui';
+import { Examiner } from '../viva/Examiner';
 import { useAuth } from '../auth/AuthContext';
 
 export function LandingPage() {
@@ -8,16 +9,16 @@ export function LandingPage() {
   return (
     <div className="landing">
       <section className="hero">
-        <h1>Practise your viva <em>tonight.</em></h1>
+        <h1>Practise your viva before the real one.</h1>
+        <p>An examiner asks, you answer aloud, and you see what you missed.</p>
         <div className="row">
-          <Link className="button" to="/signup">Start</Link>
+          <Link className="button" to="/signup">Start practising</Link>
           <Link className="button secondary" to="/login">Log in</Link>
         </div>
       </section>
-      <div className="demo" aria-hidden="true">
-        <p>What is a primary key?</p>
-        <span className="hit">✓ Unique</span>
-        <span className="miss">✗ Not null</span>
+      <div className="preview" aria-hidden="true">
+        <div className="tile main"><Examiner /><span className="tile-name">Examiner</span></div>
+        <p>“What is a primary key?”</p>
       </div>
     </div>
   );
@@ -38,6 +39,8 @@ export function PrivacyPage() {
       <p>If you use the microphone, your browser turns speech into text. Some browsers send the audio to their maker
         (for example Google or Microsoft) to do this. Where the browser cannot, the recording is sent through our server to
         an AI provider (Groq or Cloudflare) to be written down. We never store audio. You can always type.</p>
+      <h2>Camera</h2>
+      <p>The camera is optional. Its picture is only shown back to you on your own screen. It is never recorded or sent anywhere.</p>
       <h2>AI feedback</h2>
       <p>When AI feedback is on, the question and your typed answer are sent to an AI provider to check which key points you covered.
         Your email is not sent. Do not type personal details in an answer.</p>

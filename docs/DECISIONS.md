@@ -52,3 +52,10 @@
 - Providers: Groq (openai/gpt-oss-120b), then Cloudflare Workers AI (llama-3.3-70b), then OpenRouter if a key and model are set. A rate-limited one is skipped for a minute. If all fail, the student marks that answer themselves.
 - Open: Cloudflare's use of inputs for training was not confirmed; check before real users. Grading accuracy (step 5.3) is untested.
 - Edge's own recognition often fails, so the app then records and sends the audio to Groq Whisper (Cloudflare backup). Nothing is stored. Refused for under-18 accounts until consent for audio is decided.
+
+## Viva as a call (2026-12-27)
+- Owner approved: warm colours, choose Speak or Type once before joining, a call screen with no transcript, marks only after the call. Captions exist but are off, for students who cannot hear the examiner.
+- Three quiet seconds end a spoken answer. "Repeat the question" and "I don't know" are understood as requests, not marked as answers.
+- The camera is optional and stays on the device. It is never recorded or sent.
+- If AI marking is unavailable, the student marks the answer inside the call.
+- Later: use the same call for job interviews once there are interview questions.

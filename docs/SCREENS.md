@@ -11,7 +11,9 @@ self-rating and spaced review (Anki), difficulty filter (leetcode.com). The site
 | Log in / forgot / reset | Fields, links | One button each |
 | Verify email | | Confirm my email |
 | Parent consent | What is stored | Approve, or refuse and delete |
-| Home | Continue, revision due, subjects with "Viva tomorrow", weak topics | Continue |
+| Home | Continue, revision due, one viva card per subject, weak topics | Start viva |
+| Lobby | Speak or Type, microphone check, optional camera | Join |
+| Call | Examiner tile, You tile, timer, progress; no transcript, optional captions | Answer, then pause |
 | Topics | Difficulty, topics | Practise or Viva |
 | Question | Progress, question, answer box | Submit / show me |
 | Feedback | Your answer, key points, model answer, report | Rate yourself |

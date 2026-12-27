@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client';
 import { ErrorBox, Loading, Page, useLoad } from '../../shared/ui';
+import { Examiner } from '../viva/Examiner';
 import { useStartSession } from '../practice/start';
 import { RATING_TEXT } from '../practice/SummaryView';
 
@@ -16,25 +17,34 @@ export function HomePage() {
   }
   const { continueSession, revisionDue, weakTopics } = progress.data;
   return (
-    <Page title="Home">
+    <Page title="Ready for your viva?">
       <ErrorBox error={starter.error} />
-      {continueSession && (
-        <Link className="button" to={`/session/${continueSession.sessionId}`}>Continue: {continueSession.title}</Link>
+      {(continueSession || revisionDue > 0) && (
+        <div className="row today">
+          {continueSession && (
+            <Link className="button secondary" to={`/session/${continueSession.sessionId}`}>Continue: {continueSession.title}</Link>
+          )}
+          {revisionDue > 0 && (
+            <button type="button" className="secondary" disabled={starter.busy} onClick={() => starter.start({ mode: 'REVISION' })}>
+              Revise {revisionDue} due
+            </button>
+          )}
+        </div>
       )}
-      {revisionDue > 0 && (
-        <button type="button" disabled={starter.busy} onClick={() => starter.start({ mode: 'REVISION' })}>
-          Revise {revisionDue} due
-        </button>
-      )}
-      <h2>Subjects</h2>
       {subjects.data.length === 0 && <p>No questions are available yet.</p>}
-      <ul className="cards">
+      <ul className="rooms">
         {subjects.data.map((s) => (
           <li key={s.id}>
-            <Link className="card-title" to={`/subjects/${s.id}`}>{s.name}</Link>
-            <small className="muted">{s.topics.length} topics · {s.topics.reduce((n, t) => n + t.questions, 0)} questions</small>
-            <button type="button" className="secondary" disabled={starter.busy}
-              onClick={() => starter.start({ mode: 'CRAM', subjectId: s.id })}>Viva tomorrow</button>
+            <Examiner />
+            <div>
+              <h2>{s.name} viva</h2>
+              <p className="muted">10 questions with an examiner, spoken or typed.</p>
+              <div className="row">
+                <button type="button" disabled={starter.busy} aria-label={`Start ${s.name} viva`}
+                  onClick={() => starter.start({ mode: 'CRAM', subjectId: s.id })}>Start viva</button>
+                <Link className="button secondary" to={`/subjects/${s.id}`} aria-label={`${s.name} topics`}>Choose a topic</Link>
+              </div>
+            </div>
           </li>
         ))}
       </ul>
