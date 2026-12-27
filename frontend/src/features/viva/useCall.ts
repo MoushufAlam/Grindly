@@ -4,12 +4,26 @@ import { drafts } from '../../shared/drafts';
 import { message } from '../../shared/ui';
 import { commandIn, type Command } from './commands';
 import type { Microphone } from './microphone';
-import { hush, speak } from './speaker';
+import { hush, type LineName, lineText, resetVoice, speak, speakLine } from './speaker';
 
 export type Phase = 'speaking' | 'listening' | 'thinking';
 
 /** What the examiner is saying now, for captions. */
 export interface Line { reply: string; question: string }
+
+const ACKS: LineName[] = ['ok1', 'ok2', 'ok3', 'ok4'];
+const STOPS: LineName[] = ['stop1', 'stop2'];
+const NUDGE_LINES: LineName[] = ['time', 'stuck'];
+
+function oneOf(names: LineName[]): LineName {
+  return names[Math.floor(Math.random() * names.length)] as LineName;
+}
+
+/** Starts fetching speech early. A failure is dealt with when it is played. */
+function early(clip: Promise<Blob>): Promise<Blob> {
+  clip.catch(() => {});
+  return clip;
+}
 
 interface Options {
   first: Next;
@@ -45,6 +59,9 @@ export function useCall({ first, mic, sound, onOver }: Options) {
   useEffect(() => {
     const leaving = new AbortController();
     const { signal } = leaving;
+    resetVoice();
+    /** The short "okay" said while the answer is being marked. */
+    let acknowledged = Promise.resolve();
 
     const untilStudentActs = () =>
       new Promise<void>((resolve, reject) => {
@@ -68,19 +85,25 @@ export function useCall({ first, mic, sound, onOver }: Options) {
       }
     };
 
-    const say = async (text: string, next: Line) => {
+    const say = async (text: string, clip: Promise<Blob>, next: Line) => {
+      await acknowledged;
+      signal.throwIfAborted();
       setLine(next);
-      // When typing there is no need to wait for the voice.
-      if (!mic) {
-        if (soundOn.current) void speak(text, signal);
-        return;
-      }
       setPhase('speaking');
-      await speak(text, signal);
+      await speak(text, signal, clip);
       signal.throwIfAborted();
     };
 
-    const hear = async (): Promise<string | Command> => {
+    const sayLine = async (name: LineName, question = '') => {
+      await acknowledged;
+      signal.throwIfAborted();
+      setLine({ reply: lineText(name), question });
+      setPhase('speaking');
+      await speakLine(name, signal);
+      signal.throwIfAborted();
+    };
+
+    const hear = async (question: string): Promise<string | Command> => {
       setPhase('listening');
       const pressed = new Promise<string | Command>((resolve, reject) => {
         answerNow.current = resolve;
@@ -89,7 +112,25 @@ export function useCall({ first, mic, sound, onOver }: Options) {
       if (!mic) return pressed;
       const stopListening = new AbortController();
       try {
-        const spoken = mic.listen({ onPause: setPause, onHeard: () => setPhase('thinking'), signal: AbortSignal.any([signal, stopListening.signal]) });
+        const quiet = AbortSignal.any([signal, stopListening.signal]);
+        const spoken = mic.listen({
+          signal: quiet,
+          onPause: setPause,
+          onHeard: (cutIn) => {
+            setPhase('thinking');
+            // Not every time, or it sounds like a machine.
+            if (cutIn) acknowledged = speakLine(oneOf(STOPS), signal);
+            else if (Math.random() < 0.7) acknowledged = speakLine(oneOf(ACKS), signal);
+          },
+          onSilence: async (nudge) => {
+            const name = NUDGE_LINES[nudge];
+            if (!name) return;
+            setPhase('speaking');
+            setLine({ reply: lineText(name), question });
+            await speakLine(name, quiet);
+            if (!quiet.aborted) setPhase('listening');
+          },
+        });
         const said = await Promise.race([pressed, spoken]);
         return commandIn(said) ?? said;
       } finally {
@@ -106,9 +147,9 @@ export function useCall({ first, mic, sound, onOver }: Options) {
 
     const converse = async () => {
       let next = first;
-      let reply = !mic ? '' : first.answered > 0
-        ? 'Welcome back. Let us continue.'
-        : 'Hello, and welcome. I will ask you some questions. Take your time, and answer in your own words.';
+      let reply = '';
+      let replyClip: Promise<Blob> | null = null;
+      let greeting: LineName | null = first.answered > 0 ? 'back' : 'welcome';
       while (!next.done && next.item) {
         const { itemId, question } = next.item;
         setTurn(next);
@@ -117,14 +158,24 @@ export function useCall({ first, mic, sound, onOver }: Options) {
           next = await reliably(() => api.next(first.sessionId));
           continue;
         }
-        if (mic && reply) await say(reply, { reply, question: '' });
-        await say(mic ? question : `${reply} ${question}`, { reply, question });
+        const wantsVoice = mic !== null || soundOn.current;
+        const questionClip = wantsVoice ? early(api.questionVoice(first.sessionId, itemId)) : null;
+        if (mic) {
+          if (greeting) await sayLine(greeting);
+          if (reply && replyClip) await say(reply, replyClip, { reply, question: '' });
+          if (questionClip) await say(question, questionClip, { reply, question });
+        } else {
+          setLine({ reply, question });
+          // When typing there is no need to wait for the voice.
+          if (questionClip) void speak(question, signal, questionClip);
+        }
+        greeting = null;
 
         let answer: string | null = null;
         while (answer === null) {
           let said: string | Command;
           try {
-            said = await hear();
+            said = await hear(question);
           } catch (e) {
             signal.throwIfAborted();
             setError(message(e));
@@ -132,24 +183,24 @@ export function useCall({ first, mic, sound, onOver }: Options) {
             setError('');
             continue;
           }
-          if (said === 'repeat') await say(question, { reply: '', question });
+          if (said === 'repeat') await say(question, early(api.questionVoice(first.sessionId, itemId)), { reply: '', question });
           else if (said === 'skip') answer = '';
           else if (said.trim()) answer = said.trim().slice(0, 2000);
-          else await say('Sorry, I did not catch that. Could you say it again?', { reply: 'Sorry, I did not catch that.', question });
+          else await sayLine('again', question);
         }
 
         setPhase('thinking');
         const spokenAnswer = answer;
         const feedback = await reliably(() => api.answer(first.sessionId, itemId, spokenAnswer));
         drafts.save(itemId, '');
-        reply = feedback.reply ?? (feedback.rating ? 'Okay.' : '');
+        reply = feedback.reply ?? '';
+        replyClip = mic && reply ? early(api.replyVoice(feedback.attemptId)) : null;
         if (!feedback.rating) await markYourself(feedback); // no AI available
         next = await reliably(() => api.next(first.sessionId));
       }
       if (mic) {
-        if (reply) await say(reply, { reply, question: '' });
-        const bye = 'That was the last question. Thank you, and well done.';
-        await say(bye, { reply: bye, question: '' });
+        if (reply && replyClip) await say(reply, replyClip, { reply, question: '' });
+        await sayLine('bye');
       }
       over.current();
     };

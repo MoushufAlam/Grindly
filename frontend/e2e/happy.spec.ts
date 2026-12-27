@@ -61,6 +61,15 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Well done for practising' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Home', exact: true }).click();
+  // A quick try ends after exactly two questions.
+  await page.getByRole('button', { name: 'Quick try of DBMS' }).click();
+  await page.getByRole('radio', { name: /Type/ }).check();
+  await page.getByRole('button', { name: 'Join' }).click();
+  await expect(page.getByText('1 / 2')).toBeVisible();
+  await page.getByRole('button', { name: 'End call' }).click();
+  await expect(page.getByRole('heading', { name: 'Call ended' })).toBeVisible();
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+
   await page.getByRole('button', { name: 'Start DBMS viva' }).click();
   await page.getByRole('radio', { name: /Type/ }).check();
   await noSidewaysScroll(page);

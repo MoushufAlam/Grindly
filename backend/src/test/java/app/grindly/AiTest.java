@@ -132,6 +132,20 @@ class AiTest extends ApiTest {
     }
 
     @Test
+    void quickTryHasNoFollowUps() throws Exception {
+        Client user = newUser();
+        long subject = body(doGet("/api/v1/subjects", user)).get(0).path("id").asLong();
+        long session = body(doPost("/api/v1/sessions", user,
+                Map.of("mode", "CRAM", "subjectId", subject, "size", 1))).path("id").asLong();
+        String next = "/api/v1/sessions/" + session + "/next";
+        long item = body(doGet(next, user)).path("item").path("itemId").asLong();
+        reply("{\"covered\":[],\"reply\":\"Not quite.\"}");
+        doPost("/api/v1/sessions/" + session + "/attempts", user,
+                Map.of("itemId", item, "answer", "no idea really " + System.nanoTime()));
+        assertThat(body(doGet(next, user)).path("done").asBoolean()).isTrue();
+    }
+
+    @Test
     void transcribesARecordingForASignedInAdultOnly() throws Exception {
         Client user = newUser();
         var audio = new org.springframework.mock.web.MockMultipartFile("audio", "a.webm", "audio/webm", new byte[] {1, 2});

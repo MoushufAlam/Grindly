@@ -1,20 +1,20 @@
 // One open microphone for the whole call: shows the level, notices when the student has
 // finished, and turns the answer into text. Audio is never stored.
 import { api } from '../../api/client';
+import { NUDGES, pauseNeeded, shouldCutIn } from './pacing';
 import { browserRecognition } from './recognition';
 
 const TICK_MS = 100;
-/** Quiet time that means "I have finished". */
-export const PAUSE_MS = 3000;
 /** Shorter noises are coughs and clicks, not speech. */
 const MIN_VOICE_MS = 300;
-const MAX_ANSWER_MS = 120_000;
 
 export interface Listening {
   /** 0 to 1: how close the current silence is to ending the answer. */
   onPause?: (progress: number) => void;
-  /** The answer has ended and is being turned into text. */
-  onHeard?: () => void;
+  /** The answer has ended and is being turned into text. cutIn: it was going on too long. */
+  onHeard?: (cutIn: boolean) => void;
+  /** The student has not started talking. Listening goes on once this resolves. */
+  onSilence?: (nudge: number) => Promise<void>;
   signal: AbortSignal;
 }
 
@@ -72,30 +72,51 @@ export class Microphone {
   }
 
   /** Listens to one answer and returns its text; empty if nothing was understood. */
-  async listen({ onPause, onHeard, signal }: Listening): Promise<string> {
+  async listen({ onPause, onHeard, onSilence, signal }: Listening): Promise<string> {
     signal.throwIfAborted();
     const recorder = new MediaRecorder(this.stream, { audioBitsPerSecond: 32_000 });
     const chunks: Blob[] = [];
     recorder.ondataavailable = (e) => chunks.push(e.data);
     const stopped = new Promise<void>((resolve) => (recorder.onstop = () => resolve()));
     // Runs alongside the recording. If it hears nothing, the recording is transcribed instead.
-    const recognition = browserRecognition();
+    let recognition = browserRecognition();
     recorder.start();
 
     let voiceMs = 0;
+    let cutIn = false;
     try {
       await new Promise<void>((resolve, reject) => {
-        const started = Date.now();
-        let lastTick = started;
-        let lastVoice = started;
+        let lastTick = Date.now();
+        let lastVoice = lastTick;
+        /** When the student began to talk. */
+        let began = 0;
+        let nudges = 0;
+        let nudging = false;
         signal.addEventListener('abort', () => reject(signal.reason as Error), { once: true });
         this.finishNow = resolve;
+
+        // The recording waits meanwhile, so the examiner does not hear their own voice.
+        const nudge = async () => {
+          nudging = true;
+          recognition?.abort();
+          recorder.pause();
+          await onSilence?.(nudges++);
+          if (signal.aborted) return;
+          recorder.resume();
+          recognition = browserRecognition();
+          voiceMs = 0;
+          lastTick = lastVoice = Date.now();
+          nudging = false;
+        };
+
         this.onTick = (loud) => {
+          if (nudging) return;
           const now = Date.now();
           const passed = now - lastTick;
           lastTick = now;
           if (this.muted) {
             lastVoice += passed;
+            if (began) began += passed;
             return;
           }
           if (loud) {
@@ -104,13 +125,22 @@ export class Microphone {
           }
           this.talking = voiceMs >= MIN_VOICE_MS;
           const quiet = now - lastVoice;
-          onPause?.(this.talking ? Math.min(1, Math.max(0, (quiet - 800) / (PAUSE_MS - 800))) : 0);
-          if ((this.talking && quiet > PAUSE_MS) || now - started > MAX_ANSWER_MS) resolve();
+          if (!this.talking) {
+            onPause?.(0);
+            const patience = NUDGES[nudges];
+            if (onSilence && patience !== undefined && quiet > patience) void nudge();
+            return;
+          }
+          began ||= now;
+          const needed = pauseNeeded(voiceMs, recognition?.soFar() ?? '');
+          onPause?.(Math.min(1, Math.max(0, (quiet - 800) / (needed - 800))));
+          cutIn = shouldCutIn(now - began, quiet);
+          if (cutIn || quiet > needed) resolve();
         };
       });
     } catch (e) {
       recognition?.abort();
-      recorder.stop();
+      if (recorder.state !== 'inactive') recorder.stop();
       throw e;
     } finally {
       this.onTick = null;
@@ -119,7 +149,7 @@ export class Microphone {
       onPause?.(0);
     }
     recorder.stop();
-    onHeard?.();
+    if (voiceMs >= MIN_VOICE_MS) onHeard?.(cutIn);
     const [heard] = await Promise.all([recognition?.finish() ?? '', stopped]);
     signal.throwIfAborted();
     if (heard) return heard;

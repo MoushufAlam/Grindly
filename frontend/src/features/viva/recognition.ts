@@ -13,6 +13,8 @@ interface Recognition {
 let broken = false;
 
 export interface Recogniser {
+  /** What has been heard up to now. */
+  soFar(): string;
   /** Stops and returns what was heard, or '' if it did not work. */
   finish(): Promise<string>;
   abort(): void;
@@ -64,6 +66,7 @@ export function browserRecognition(): Recogniser | null {
     return null;
   }
   return {
+    soFar: text,
     finish: async () => {
       if (!running) return text();
       running = false;

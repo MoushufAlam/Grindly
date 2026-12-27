@@ -31,7 +31,7 @@ function Step({ next, onRated }: { next: Next; onRated: () => void }) {
       </p>
       <p className="question">{item.question}</p>
       {canSpeak() && !feedback && (
-        <button type="button" className="link" onClick={() => void speak(item.question)}>Hear it</button>
+        <button type="button" className="link" onClick={() => void speak(item.question, undefined, api.questionVoice(next.sessionId, item.itemId))}>Hear it</button>
       )}
       {feedback
         ? <FeedbackView item={item} feedback={feedback} onRated={onRated} />

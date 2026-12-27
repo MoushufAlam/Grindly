@@ -40,6 +40,8 @@ public class SessionService {
             StudySession.Mode.CRAM, 10,
             StudySession.Mode.REVISION, 10);
 
+    private static final int QUICK_SIZE = 2;
+
     private final StudySessionRepository sessions;
     private final SessionItemRepository items;
     private final AttemptRepository attempts;
@@ -56,6 +58,7 @@ public class SessionService {
     public SessionCreated create(CurrentUser user, NewSession request) {
         requireReady(user);
         int size = request.size() != null ? request.size() : DEFAULT_SIZE.get(request.mode());
+        boolean quick = request.mode() == StudySession.Mode.CRAM && size <= QUICK_SIZE;
         Long subjectId = request.subjectId();
         Long topicId = request.topicId();
         String title;
@@ -68,7 +71,7 @@ public class SessionService {
             case CRAM -> {
                 Subject subject = subject(subjectId);
                 picked = pick(user, subject.getId(), null, null, true, size);
-                title = "Viva: " + subject.getName();
+                title = (quick ? "Quick try: " : "Viva: ") + subject.getName();
             }
             default -> {
                 if (topicId != null) {
@@ -90,6 +93,7 @@ public class SessionService {
         session.setUserId(user.id());
         session.setMode(request.mode());
         session.setTitle(title);
+        session.setQuick(quick);
         session.setCreatedAt(clock.instant());
         sessions.save(session);
         for (int i = 0; i < picked.size(); i++) {
@@ -248,7 +252,29 @@ public class SessionService {
         return new SummaryDto(session.getMode().name(), session.getTitle(), counts[0], counts[1], counts[2], rows);
     }
 
+    /** Text of the question being asked now, for reading aloud. Later questions are not given away. */
+    @Transactional(readOnly = true)
+    public String currentQuestion(CurrentUser user, Long sessionId, Long itemId) {
+        NextDto next = next(user, sessionId);
+        if (next.item() == null || !next.item().itemId().equals(itemId)) {
+            throw ApiException.notFound();
+        }
+        return next.item().question();
+    }
+
+    /** The examiner's reply to an answer, for reading aloud. */
+    @Transactional(readOnly = true)
+    public String reply(CurrentUser user, Long attemptId) {
+        requireReady(user);
+        return attempts.findByIdAndUserId(attemptId, user.id()).map(Attempt::getReply)
+                .orElseThrow(ApiException::notFound);
+    }
+
     private void addFollowUps(SessionItem parent, Set<Long> known, Set<Long> covered) {
+        // A quick try stays as short as promised.
+        if (parent.getSession().isQuick()) {
+            return;
+        }
         Set<Long> missed = known.stream().filter(id -> !covered.contains(id)).collect(Collectors.toSet());
         var planned = FollowUpPlanner.plan(
                 followUps.findByQuestionIdOrderByPosition(parent.getQuestion().getId()), missed);

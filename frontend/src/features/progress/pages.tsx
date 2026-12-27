@@ -42,6 +42,8 @@ export function HomePage() {
               <div className="row">
                 <button type="button" disabled={starter.busy} aria-label={`Start ${s.name} viva`}
                   onClick={() => starter.start({ mode: 'CRAM', subjectId: s.id })}>Start viva</button>
+                <button type="button" className="secondary" disabled={starter.busy} aria-label={`Quick try of ${s.name}`}
+                  onClick={() => starter.start({ mode: 'CRAM', subjectId: s.id, size: 2 })}>Quick try: 2 questions</button>
                 <Link className="button secondary" to={`/subjects/${s.id}`} aria-label={`${s.name} topics`}>Choose a topic</Link>
               </div>
             </div>

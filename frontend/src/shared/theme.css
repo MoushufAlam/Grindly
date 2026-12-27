@@ -185,7 +185,7 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
   .rooms li { flex-direction: column; }
   .rooms .examiner { width: 100%; max-width: none; height: 9.5rem; }
   .rooms li > div { align-self: stretch; padding: 1.1rem; }
-  .rooms .button, .rooms button { flex: 1; padding-inline: 0.75rem; }
+  .rooms .button, .rooms button { flex: 1 1 100%; }
 }
 
 /* Video tiles, shared by the landing page, lobby and call. */

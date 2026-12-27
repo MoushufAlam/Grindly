@@ -6,6 +6,7 @@ Blocked by: question approval, AI key, hosting choice, legal advice
 ## Log (newest first)
 Entry format: date | step | what was done | how it was checked | what is next
 
+2026-12-27 | voice, pacing, quick try (owner request) | Natural voice, nudges, cutting in, two-question try | Backend and unit tests; three spoken calls in Edge with recorded audio (normal, silent, rambling) | owner tries it with a real microphone
 2026-12-27 | redesign (owner request) | Warm theme; viva is now a lobby, a call and marks afterwards | Unit tests, phone browser test, one spoken answer in Edge with recorded audio; no real microphone yet | owner tries it with a real microphone
 2026-12-25 | 8.2-8.5 | Production images, Caddy HTTPS, backup, restore, health alert, admin command, export, retention | Ran the production stack locally; restored a backup with matching counts; alert reached a local webhook (not yet a real channel); promoted an admin; deletion tests | hosting (8.1)
 2026-12-25 | 7.1 | Self security review | docs/SECURITY_REVIEW.md | outside review before launch

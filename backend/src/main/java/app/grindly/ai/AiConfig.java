@@ -44,7 +44,7 @@ public class AiConfig {
         }
         if (!ai.cloudflareToken().isBlank() && !ai.cloudflareAccountId().isBlank()) {
             providers.add(new FallbackEvaluator.Named("cloudflare", new ChatEvaluator(builder, ai.timeout(),
-                    "https://api.cloudflare.com/client/v4/accounts/" + ai.cloudflareAccountId() + "/ai/v1",
+                    ai.cloudflareBaseUrl() + "/accounts/" + ai.cloudflareAccountId() + "/ai/v1",
                     ai.cloudflareToken(), ai.cloudflareModel(), Map.of())));
         }
         if (!ai.openrouterKey().isBlank() && !ai.openrouterModel().isBlank()) {

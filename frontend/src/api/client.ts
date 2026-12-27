@@ -15,7 +15,7 @@ export interface Subject { id: number; name: string; topics: Topic[] }
 export type Mode = 'PRACTICE' | 'VIVA' | 'CRAM' | 'REVISION';
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 export type Rating = 'KNEW' | 'PARTLY' | 'DIDNT';
-export interface NewSession { mode: Mode; subjectId?: number; topicId?: number; difficulty?: Difficulty }
+export interface NewSession { mode: Mode; subjectId?: number; topicId?: number; difficulty?: Difficulty; size?: number }
 export interface Item { itemId: number; questionId: number; topic: string; difficulty: Difficulty; question: string; followUp: boolean }
 export interface Point { id: number; text: string; covered: boolean | null }
 export interface Feedback {
@@ -79,16 +79,26 @@ function refresh(): Promise<boolean> {
   return refreshing;
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  let response: Response;
+async function sendSignedIn(method: string, path: string, body?: unknown): Promise<Response> {
   try {
-    response = await send(method, path, body);
+    const response = await send(method, path, body);
     if (response.status === 401 && !path.startsWith('/auth/') && (await refresh())) {
-      response = await send(method, path, body);
+      return await send(method, path, body);
     }
+    return response;
   } catch {
     throw new ApiError(0, 'You seem to be offline. Check your connection and try again.');
   }
+}
+
+async function requestAudio(path: string): Promise<Blob> {
+  const response = await sendSignedIn('GET', path);
+  if (!response.ok) throw new ApiError(response.status, 'The voice is not available right now.');
+  return response.blob();
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const response = await sendSignedIn(method, path, body);
   const text = await response.text();
   let data: unknown;
   try {
@@ -122,6 +132,9 @@ export const api = {
     form.append('audio', audio, 'answer');
     return request<{ text: string }>('POST', '/speech', form);
   },
+  /** The question asked now, read by the natural voice. */
+  questionVoice: (sessionId: number, itemId: number) => requestAudio(`/sessions/${sessionId}/items/${itemId}/voice`),
+  replyVoice: (attemptId: number) => requestAudio(`/attempts/${attemptId}/voice`),
   subjects: () => request<Subject[]>('GET', '/subjects'),
   createSession: (b: NewSession) => request<{ id: number }>('POST', '/sessions', b),
   next: (sessionId: number) => request<Next>('GET', `/sessions/${sessionId}/next`),

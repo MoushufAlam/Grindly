@@ -18,6 +18,7 @@ public class StudySession {
     @Enumerated(EnumType.STRING)
     private Mode mode;
     private String title;
+    private boolean quick;
     private Instant createdAt;
     private Instant completedAt;
 }

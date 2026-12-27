@@ -40,7 +40,7 @@ public class SpeechService {
         }
         if (auto && !ai.cloudflareToken().isBlank() && !ai.cloudflareAccountId().isBlank()) {
             RestClient client = client(builder, ai,
-                    "https://api.cloudflare.com/client/v4/accounts/" + ai.cloudflareAccountId() + "/ai/run",
+                    ai.cloudflareBaseUrl() + "/accounts/" + ai.cloudflareAccountId() + "/ai/run",
                     ai.cloudflareToken());
             providers.add(audio -> cloudflare(client, audio));
         }

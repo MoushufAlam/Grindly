@@ -1,6 +1,85 @@
-// The examiner's voice, using the voices already on the device.
+// The examiner's voice: a natural recorded one, or the device's own voice when that is not available.
+import lines from './lines.json';
 
+export type LineName = keyof typeof lines;
+/** Recorded speech: a file address, or audio still on its way from the server. */
+type Clip = string | Promise<Blob>;
+
+const CLIP_WAIT_MS = 7000;
 const PREFERRED = [/neerja.*natural/i, /en.IN.*natural/i, /neerja|heera|kajal|veena/i];
+
+const player = typeof Audio === 'undefined' ? null : new Audio();
+/** Set when the natural voice failed, so the examiner does not change voice at every line. */
+let deviceOnly = false;
+
+/** Called when a call starts: gives the natural voice another chance. */
+export function resetVoice(): void {
+  deviceOnly = false;
+}
+
+export function lineText(name: LineName): string {
+  return lines[name];
+}
+
+/** Says one of the examiner's fixed lines. */
+export function speakLine(name: LineName, signal?: AbortSignal): Promise<void> {
+  return speak(lines[name], signal, `/voice/${name}.mp3`);
+}
+
+export function canSpeak(): boolean {
+  return 'speechSynthesis' in window;
+}
+
+export function hush(): void {
+  player?.pause();
+  if (canSpeak()) window.speechSynthesis.cancel();
+}
+
+/** Says something and resolves when it has been said, or at once if stopped. */
+export async function speak(text: string, signal?: AbortSignal, clip?: Clip): Promise<void> {
+  if (signal?.aborted) return;
+  if (clip && player && !deviceOnly) {
+    let made = '';
+    try {
+      const address = typeof clip === 'string' ? clip : (made = URL.createObjectURL(await soon(clip)));
+      if (signal?.aborted) return;
+      await play(player, address, signal);
+      return;
+    } catch {
+      deviceOnly = true;
+    } finally {
+      if (made) URL.revokeObjectURL(made);
+    }
+  }
+  await speakOnDevice(text, signal);
+}
+
+function soon<T>(work: Promise<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error('Too slow')), CLIP_WAIT_MS);
+    work.then(resolve, reject).finally(() => window.clearTimeout(timer));
+  });
+}
+
+function play(audio: HTMLAudioElement, address: string, signal?: AbortSignal): Promise<void> {
+  hush();
+  return new Promise((resolve, reject) => {
+    const over = new AbortController();
+    const settle = (finish: () => void) => () => {
+      over.abort();
+      finish();
+    };
+    // "pause" also covers being stopped by hush().
+    audio.src = address;
+    audio.addEventListener('ended', settle(resolve), { signal: over.signal });
+    audio.addEventListener('error', settle(() => reject(new Error('Cannot play'))), { signal: over.signal });
+    signal?.addEventListener('abort', () => audio.pause(), { signal: over.signal });
+    audio.play().then(
+      () => audio.addEventListener('pause', settle(resolve), { signal: over.signal }),
+      settle(() => (signal?.aborted ? resolve() : reject(new Error('Cannot play')))),
+    );
+  });
+}
 
 function pickVoice(): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis.getVoices();
@@ -15,16 +94,7 @@ function pickVoice(): SpeechSynthesisVoice | null {
     ?? null;
 }
 
-export function canSpeak(): boolean {
-  return 'speechSynthesis' in window;
-}
-
-export function hush(): void {
-  if (canSpeak()) window.speechSynthesis.cancel();
-}
-
-/** Says something and resolves when it has been said, or at once if stopped. */
-export function speak(text: string, signal?: AbortSignal): Promise<void> {
+function speakOnDevice(text: string, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     if (!canSpeak() || signal?.aborted) {
       resolve();

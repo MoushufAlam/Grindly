@@ -5,7 +5,7 @@ import { ErrorBox, Page } from '../../shared/ui';
 import { Examiner } from './Examiner';
 import { Microphone } from './microphone';
 import { Level, SelfTile } from './SelfTile';
-import { hush, speak } from './speaker';
+import { hush, speakLine } from './speaker';
 import type { useCamera } from './useCamera';
 
 export type Way = 'speak' | 'type';
@@ -93,7 +93,7 @@ export function Lobby({ turn, camera, onJoin }: {
             : <button type="button" className="wide" onClick={join}>{turn.answered > 0 ? 'Rejoin' : 'Join'}</button>}
           {way === 'speak' && (
             <p className="aside">
-              <button type="button" className="link" onClick={() => void speak('Hello. This is how I will sound.')}>Test your speaker</button>
+              <button type="button" className="link" onClick={() => void speakLine('check')}>Test your speaker</button>
             </p>
           )}
           <p className="aside"><Link to="/home">Not now</Link></p>

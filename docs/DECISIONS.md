@@ -62,3 +62,12 @@
 - Colours: the owner rejected the warm cream theme and picked, from four samples, white pages with a dark grey call and blue buttons.
 - Pages are light by default and ignore the device dark mode unless the student picks Dark or Device in Settings: the owner uses dark mode and had been judging an automatic dark version nobody had chosen.
 - The owner liked all four colour samples, so all are offered in Settings. Grey stays the default.
+
+## Natural voice, pacing and quick try (2026-12-27)
+- The examiner speaks with Deepgram Aura-1 (voice "orion") through the existing Cloudflare account. Aura-2 took 4 to 6 seconds in one test and costs twice as much. If it fails, the device voice takes over.
+- Fixed lines are files in frontend/public/voice, made by frontend/scripts/voice.mjs. Questions are generated once and kept in voice_clip. Only replies are generated each time.
+- Cost: 1,364 neurons per 1,000 characters (Cloudflare price list) from the shared free 10,000 a day, about 7,300 characters. Not enough for many real users: before launch, pay or host a free voice model.
+- Open: check Cloudflare's and Deepgram's terms on keeping generated audio before launch.
+- Pacing: 2 seconds of quiet ends a full answer, 2.8 a short one, longer if the sentence is unfinished. The examiner says "okay" while marking, nudges a silent student twice, and cuts in after about 40 seconds of talking.
+- The student cannot talk over the examiner: through loudspeakers the examiner would interrupt itself.
+- "Quick try" is a two-question viva with no follow-ups, for testing without using up the AI limits.

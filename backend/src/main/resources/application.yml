@@ -74,6 +74,9 @@ app:
     base-url: ${AI_BASE_URL:}
     daily-limit: 40
     timeout: 8s
+    cloudflare-base-url: https://api.cloudflare.com/client/v4
+    voice-model: ${VOICE_MODEL:@cf/deepgram/aura-1}
+    voice-speaker: ${VOICE_SPEAKER:orion}
     cloudflare-account-id: ${CLOUDFLARE_ACCOUNT_ID:}
     cloudflare-token: ${CLOUDFLARE_API_TOKEN:}
     cloudflare-model: ${CLOUDFLARE_MODEL:@cf/meta/llama-3.3-70b-instruct-fp8-fast}
