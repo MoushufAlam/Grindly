@@ -54,8 +54,10 @@
 - Edge's own recognition often fails, so the app then records and sends the audio to Groq Whisper (Cloudflare backup). Nothing is stored. Refused for under-18 accounts until consent for audio is decided.
 
 ## Viva as a call (2026-12-27)
-- Owner approved: warm colours, choose Speak or Type once before joining, a call screen with no transcript, marks only after the call. Captions exist but are off, for students who cannot hear the examiner.
+- Owner approved: choose Speak or Type once before joining, a call screen with no transcript, marks only after the call. Captions exist but are off, for students who cannot hear the examiner.
 - Three quiet seconds end a spoken answer. "Repeat the question" and "I don't know" are understood as requests, not marked as answers.
 - The camera is optional and stays on the device. It is never recorded or sent.
 - If AI marking is unavailable, the student marks the answer inside the call.
 - Later: use the same call for job interviews once there are interview questions.
+- Colours: the owner rejected the warm cream theme and picked, from four samples, white pages with a dark grey call and blue buttons.
+- Pages ignore the device dark mode: the owner uses dark mode and had been judging an automatic dark version nobody had chosen.

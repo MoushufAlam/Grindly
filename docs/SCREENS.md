@@ -23,4 +23,4 @@ self-rating and spaced review (Anki), difficulty filter (leetcode.com). The site
 | Admin | Reports, questions, re-import | Hide, resolve |
 | Privacy, terms | Draft text | |
 
-Still to check by hand: a real phone, dark mode, keyboard only, a screen reader.
+Still to check by hand: a real phone, keyboard only, a screen reader.

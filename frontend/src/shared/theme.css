@@ -1,23 +1,22 @@
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#faf4ea, #1f1814);
-  --surface: light-dark(#fffdf8, #2a211b);
-  --text: light-dark(#3a2a20, #f3e9dc);
-  --muted: light-dark(#765f50, #bfa995);
-  --accent: light-dark(#a94c2b, #e79a76);
-  --accent-soft: light-dark(#f6e3d6, #43291d);
-  --on-accent: light-dark(#fffaf3, #2a150b);
-  --border: light-dark(#e6d8c6, #46382e);
-  --danger: light-dark(#a3262a, #ffa39a);
-  --good: light-dark(#e3ecd2, #33401f);
-  --mid: light-dark(#fbeac0, #4a3a14);
-  --bad: light-dark(#f9dcd5, #4d2620);
-  --desk: light-dark(#ecdcc5, #35291f);
-  --shadow: 0 1px 2px rgb(80 50 30 / 0.06);
+  color-scheme: light; /* The pages stay light even when the device is in dark mode. */
+  --bg: light-dark(#f4f5f6, #202427);
+  --surface: light-dark(#ffffff, #2b3035);
+  --text: light-dark(#202326, #eceef0);
+  --muted: light-dark(#5a6168, #adb4bb);
+  --accent: light-dark(#3b5bab, #a3b8ee);
+  --accent-soft: light-dark(#e6ebf6, #35415c);
+  --on-accent: light-dark(#ffffff, #18233f);
+  --border: light-dark(#dfe2e6, #444b52);
+  --danger: light-dark(#b3282d, #ffa39a);
+  --good: light-dark(#dff0e3, #27432f);
+  --mid: light-dark(#faeec8, #4a3d17);
+  --bad: light-dark(#f9dfdd, #502a29);
+  --desk: #3b4147;
+  --shadow: 0 1px 2px rgb(20 25 30 / 0.05);
   --space: 1rem;
   --radius: 8px;
   --font: "Source Sans 3 Variable", system-ui, sans-serif;
-  --serif: "Literata Variable", Georgia, serif;
 }
 * { box-sizing: border-box; }
 body {
@@ -39,8 +38,7 @@ footer { justify-content: center; gap: 1.5rem; border-top: 1px solid var(--borde
 footer a { color: var(--muted); }
 .brand { gap: 0.6rem; font-weight: 600; font-size: 1.25rem; color: var(--text); letter-spacing: -0.02em; }
 .brand span { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 10px; background: var(--accent); color: var(--on-accent); }
-h1, h2, .brand, .card-title, .question { font-family: var(--serif); }
-h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); line-height: 1.2; letter-spacing: -0.015em; font-weight: 600; margin: 0 0 1.25rem; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); line-height: 1.2; letter-spacing: -0.015em; font-weight: 700; margin: 0 0 1.25rem; }
 h2 { font-size: 1.25rem; font-weight: 600; margin: 2rem 0 0.75rem; }
 
 form, .field { display: flex; flex-direction: column; gap: 0.4rem; }
@@ -146,10 +144,10 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
 .tile { position: relative; display: grid; place-items: end center; min-height: 0; overflow: hidden; background: var(--desk); border-radius: 12px; }
 .tile .examiner { display: block; width: 100%; height: 100%; max-height: 24rem; padding-top: 1.25rem; }
 .tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-.tile-name, .tile-state { position: absolute; bottom: 0.6rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.15rem 0.65rem; border-radius: 6px; background: rgb(45 30 22 / 0.82); color: #fff8ee; font-size: 0.9rem; }
+.tile-name, .tile-state { position: absolute; bottom: 0.6rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.15rem 0.65rem; border-radius: 6px; background: rgb(22 25 28 / 0.85); color: #fff; font-size: 0.9rem; }
 .tile-name { left: 0.6rem; }
 .tile-state { right: 0.6rem; }
-.initial { place-self: center; display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 600 1.25rem var(--serif); }
+.initial { place-self: center; display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 600 1.25rem var(--font); }
 .level { display: inline-flex; align-items: center; gap: 3px; }
 .level i { width: 4px; height: 7px; border-radius: 2px; background: currentColor; opacity: 0.35; }
 .level i.on { height: 14px; opacity: 1; }
@@ -161,7 +159,7 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
 @keyframes blink { 0%, 96%, 100% { transform: none; } 98% { transform: scaleY(0.1); } }
 
 .preview .tile { height: 17rem; }
-.preview p { margin: 0.9rem 0 0; font: 500 1.2rem var(--serif); text-align: center; }
+.preview p { margin: 0.9rem 0 0; font: 500 1.2rem var(--font); text-align: center; }
 
 .lobby { display: grid; gap: 1.5rem; }
 .lobby-preview { display: grid; gap: 0.6rem; justify-items: center; align-content: start; text-align: center; }
@@ -184,8 +182,8 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
 .mic-check { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0; }
 .mic-check.ok { font-weight: 600; }
 
-/* The call fills the screen, like any video call. */
-.call { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem max(0.75rem, calc(50vw - 34rem)) calc(0.75rem + env(safe-area-inset-bottom)); background: var(--bg); overflow-y: auto; }
+/* The call fills the screen, like any video call. It is always dark, whatever the pages use. */
+.call { color-scheme: dark; color: var(--text); position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem max(0.75rem, calc(50vw - 34rem)) calc(0.75rem + env(safe-area-inset-bottom)); background: var(--bg); overflow-y: auto; }
 .call header { max-width: none; padding: 0; flex-wrap: nowrap; gap: 1rem; font-variant-numeric: tabular-nums; }
 .call h1 { flex: 1; margin: 0; font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stage { flex: 1; min-height: 14rem; position: relative; display: grid; gap: 0.75rem; }
@@ -198,7 +196,7 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
 .stage.typing { grid-template-rows: minmax(9rem, 1fr) auto; }
 .caption { text-align: center; min-height: 5.5rem; }
 .caption p { margin: 0 auto 0.35rem; max-width: 40rem; }
-.asked { font: 500 clamp(1.2rem, 3.5vw, 1.5rem)/1.4 var(--serif); }
+.asked { font: 500 clamp(1.2rem, 3.5vw, 1.5rem)/1.4 var(--font); }
 .captions { margin: 0; padding: 0.6rem 1rem; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .hint { position: relative; margin: 0 auto; padding-bottom: 0.4rem; min-width: 16rem; min-height: 2rem; text-align: center; color: var(--muted); }
 .hint i { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--accent); transform-origin: left; }
@@ -214,13 +212,13 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
 .control svg { width: 1.5rem; height: 1.5rem; }
 .control.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
 @media (max-width: 30rem) { .control { font-size: 0.72rem; } .stage .self .initial { visibility: hidden; } }
-.control.end { background: var(--danger); border-color: var(--danger); color: var(--on-accent); }
+.controls .control.end { background: #c23136; border-color: #c23136; color: #fff; }
 @media (prefers-reduced-motion: reduce) { .examiner * { animation: none !important; } }
 
 /* Marks after a session. */
 .tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0 0 1.25rem; }
 .tally div { display: flex; flex-direction: column-reverse; padding: 0.8rem 1rem; border-radius: 10px; }
-.tally dd { margin: 0; font: 600 2rem/1.1 var(--serif); }
+.tally dd { margin: 0; font: 600 2rem/1.1 var(--font); }
 .knew { background: var(--good); }
 .partly { background: var(--mid); }
 .didnt { background: var(--bad); }

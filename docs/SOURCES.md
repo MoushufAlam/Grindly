@@ -20,7 +20,7 @@ Libraries are used unmodified; their licence files ship inside their packages.
 | TypeScript | typescriptlang.org | Apache-2.0 | Type checking | No |
 | Testing Library, jsdom, type packages | testing-library.com | MIT | Tests only | No |
 | Playwright | playwright.dev | Apache-2.0 | Browser test | No |
-| Literata, Source Sans 3 (via Fontsource) | fontsource.org | OFL-1.1 | Fonts | Keep licence |
+| Source Sans 3 (via Fontsource) | fontsource.org | OFL-1.1 | Font | Keep licence |
 | Caddy | caddyserver.com | Apache-2.0 | HTTPS and static files | Keep notice |
 | Eclipse Temurin | adoptium.net | GPL-2.0 with Classpath Exception | Java runtime image | No |
 
