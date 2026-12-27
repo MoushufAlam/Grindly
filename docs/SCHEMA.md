@@ -17,5 +17,6 @@ Defined in backend/src/main/resources/db/migration/V1__init.sql.
 - Deleting a user cascades to everything they own. That is how account deletion works.
 - Tokens are stored only as SHA-256 hashes; passwords as BCrypt.
 - `adult_on` (day the user turns 18) is stored only for under-18s. No name or full birth date record for adults.
+- `session_item.asked_text/asked_answer`: a follow-up written by the AI from the student's answer.
 - Added beyond the ARCHITECTURE.md list: refresh_token, session_item, ai_usage, ai_cache, voice_clip.
 - `user` and `session` are named app_user and study_session because the short names are reserved words.

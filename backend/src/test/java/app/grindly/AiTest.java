@@ -132,14 +132,42 @@ class AiTest extends ApiTest {
     }
 
     @Test
-    void quickTryHasNoFollowUps() throws Exception {
+    void asksAFollowUpAboutWhatTheStudentSaid() throws Exception {
+        Client user = newUser();
+        long subject = body(doGet("/api/v1/subjects", user)).get(0).path("id").asLong();
+        long session = body(doPost("/api/v1/sessions", user,
+                Map.of("mode", "CRAM", "subjectId", subject, "size", 1))).path("id").asLong();
+        String next = "/api/v1/sessions/" + session + "/next";
+        String attempts = "/api/v1/sessions/" + session + "/attempts";
+        long item = body(doGet(next, user)).path("item").path("itemId").asLong();
+        reply("{\"covered\":[],\"reply\":\"Hmm.\",\"ask\":{\"question\":\"You said unique. Why?\",\"correct\":\"Secret.\"}}");
+        doPost(attempts, user, Map.of("itemId", item, "answer", "it is unique " + System.nanoTime()));
+
+        var asked = doGet(next, user);
+        assertThat(asked.andReturn().getResponse().getContentAsString()).doesNotContain("Secret.");
+        assertThat(body(asked).path("item").path("question").asString("")).isEqualTo("You said unique. Why?");
+        assertThat(body(asked).path("item").path("followUp").asBoolean()).isTrue();
+
+        // Its answer is marked, but it never leads to another follow-up.
+        doPost(attempts, user, Map.of("itemId", body(asked).path("item").path("itemId").asLong(),
+                "answer", "because " + System.nanoTime()));
+        assertThat(RECEIVED.get()).contains("Secret.").doesNotContain("Also add");
+        assertThat(body(doGet(next, user)).path("done").asBoolean()).isTrue();
+        JsonNode rows = body(doGet("/api/v1/sessions/" + session + "/summary", user)).path("rows");
+        assertThat(rows.size()).isEqualTo(2);
+        assertThat(rows.get(1).path("fromAi").asBoolean()).isTrue();
+        assertThat(rows.get(1).path("modelAnswer").asString("")).isEqualTo("Secret.");
+    }
+
+    @Test
+    void dropsAnUnsafeFollowUpAndGoesOn() throws Exception {
         Client user = newUser();
         long subject = body(doGet("/api/v1/subjects", user)).get(0).path("id").asLong();
         long session = body(doPost("/api/v1/sessions", user,
                 Map.of("mode", "CRAM", "subjectId", subject, "size", 1))).path("id").asLong();
         String next = "/api/v1/sessions/" + session + "/next";
         long item = body(doGet(next, user)).path("item").path("itemId").asLong();
-        reply("{\"covered\":[],\"reply\":\"Not quite.\"}");
+        reply("{\"covered\":[],\"reply\":\"Not quite.\",\"ask\":{\"question\":\"See www.bad.example?\",\"correct\":\"x\"}}");
         doPost("/api/v1/sessions/" + session + "/attempts", user,
                 Map.of("itemId", item, "answer", "no idea really " + System.nanoTime()));
         assertThat(body(doGet(next, user)).path("done").asBoolean()).isTrue();

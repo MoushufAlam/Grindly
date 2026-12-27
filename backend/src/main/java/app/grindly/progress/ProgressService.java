@@ -59,7 +59,7 @@ public class ProgressService {
         var item = a.getItem();
         var question = item.getQuestion();
         return new HistoryRow(a.getId(), question.getTopic().getName(),
-                item.getFollowUp() == null ? question.getText() : item.getFollowUp().getText(),
+                item.text(),
                 a.getRating() == null ? null : a.getRating().name(), a.getCreatedAt());
     }
 }

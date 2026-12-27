@@ -148,20 +148,20 @@ public class SessionService {
         boolean viva = session.getMode() == StudySession.Mode.VIVA || session.getMode() == StudySession.Mode.CRAM;
         Optional<AnswerEvaluator.Result> marked = Optional.empty();
         var keyPoints = question.getKeyPoints();
-        if (item.getFollowUp() == null) {
+        if (!item.isFollowUp()) {
             marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(question.getText(),
                     keyPoints.stream().map(k -> new AnswerEvaluator.Point(k.getId(), k.getText())).toList(),
-                    attempt.getAnswer()));
+                    attempt.getAnswer(), viva && mayAsk(session, all)));
         } else if (viva) {
             // A follow-up has one expected answer, so it is marked as a single point.
-            marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(item.getFollowUp().getText(),
-                    List.of(new AnswerEvaluator.Point(1, item.getFollowUp().getAnswer())), attempt.getAnswer()));
+            marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(item.text(),
+                    List.of(new AnswerEvaluator.Point(1, item.expectedAnswer())), attempt.getAnswer(), false));
         }
         marked.ifPresent(result -> {
             attempt.setEvaluator("ai");
             attempt.setReply(result.reply());
             attempt.setTip(result.tip());
-            if (item.getFollowUp() == null) {
+            if (!item.isFollowUp()) {
                 keyPoints.forEach(k -> attempt.getPoints()
                         .add(new Attempt.Point(k.getId(), result.coveredIds().contains(k.getId()))));
             }
@@ -170,10 +170,10 @@ public class SessionService {
         // In a viva the conversation flows on: the marking counts as the rating. Java decides it, not the model.
         if (viva && marked.isPresent()) {
             Set<Long> covered = marked.get().coveredIds();
-            int total = item.getFollowUp() == null ? keyPoints.size() : 1;
+            int total = !item.isFollowUp() ? keyPoints.size() : 1;
             Attempt.Rating rating = covered.size() >= total ? Attempt.Rating.KNEW
                     : covered.isEmpty() ? Attempt.Rating.DIDNT : Attempt.Rating.PARTLY;
-            apply(session, attempt, rating, item.getFollowUp() == null ? covered : Set.of());
+            apply(session, attempt, rating, item.isFollowUp() ? Set.of() : covered, marked.get().ask());
         }
         return toFeedback(attempt, item);
     }
@@ -191,20 +191,21 @@ public class SessionService {
             return;
         }
         Set<Long> covered = request.coveredPointIds();
-        if (item.getFollowUp() == null && covered == null) {
+        if (!item.isFollowUp() && covered == null) {
             covered = attempt.getPoints().isEmpty() && request.rating() == Attempt.Rating.KNEW
                     ? item.getQuestion().getKeyPoints().stream().map(KeyPoint::getId).collect(Collectors.toSet())
                     : attempt.getPoints().stream().filter(Attempt.Point::covered)
                             .map(Attempt.Point::keyPointId).collect(Collectors.toSet());
         }
-        apply(session, attempt, request.rating(), covered);
+        apply(session, attempt, request.rating(), covered, null);
     }
 
     /** Records the verdict: key points, revision, viva follow-ups and whether the session is over. */
-    private void apply(StudySession session, Attempt attempt, Attempt.Rating rating, Set<Long> covered) {
+    private void apply(StudySession session, Attempt attempt, Attempt.Rating rating, Set<Long> covered,
+            AnswerEvaluator.Ask ask) {
         SessionItem item = attempt.getItem();
         attempt.setRating(rating);
-        if (item.getFollowUp() == null) {
+        if (!item.isFollowUp()) {
             List<KeyPoint> keyPoints = item.getQuestion().getKeyPoints();
             Set<Long> known = keyPoints.stream().map(KeyPoint::getId).collect(Collectors.toSet());
             if (!known.containsAll(covered)) {
@@ -216,7 +217,7 @@ public class SessionService {
             }
             revision.record(attempt.getUserId(), attempt.getQuestionId(), rating == Attempt.Rating.KNEW);
             if (session.getMode() == StudySession.Mode.VIVA || session.getMode() == StudySession.Mode.CRAM) {
-                addFollowUps(item, known, covered);
+                addFollowUps(item, known, covered, ask);
             }
         }
         attempts.flush();
@@ -242,12 +243,12 @@ public class SessionService {
             counts[attempt.getRating().ordinal()]++;
             Set<Long> missed = attempt.getPoints().stream().filter(p -> !p.covered())
                     .map(Attempt.Point::keyPointId).collect(Collectors.toSet());
-            rows.add(new SummaryRow(item.getQuestion().getId(), toItem(item).question(), item.getFollowUp() != null,
+            rows.add(new SummaryRow(item.getQuestion().getId(), item.text(), item.isFollowUp(),
+                    item.getAskedText() != null,
                     attempt.getRating(),
                     item.getQuestion().getKeyPoints().stream().filter(k -> missed.contains(k.getId()))
                             .map(KeyPoint::getText).toList(),
-                    attempt.getAnswer(), item.getFollowUp() == null
-                            ? item.getQuestion().getModelAnswer() : item.getFollowUp().getAnswer()));
+                    attempt.getAnswer(), item.expectedAnswer()));
         }
         return new SummaryDto(session.getMode().name(), session.getTitle(), counts[0], counts[1], counts[2], rows);
     }
@@ -270,22 +271,41 @@ public class SessionService {
                 .orElseThrow(ApiException::notFound);
     }
 
-    private void addFollowUps(SessionItem parent, Set<Long> known, Set<Long> covered) {
-        // A quick try stays as short as promised.
+    /** A quick try has room for one follow-up in all, so it stays quick. */
+    private static boolean mayAsk(StudySession session, List<SessionItem> all) {
+        return !session.isQuick() || all.stream().noneMatch(SessionItem::isFollowUp);
+    }
+
+    /** First the one made from the student's own words, then the written ones, two at most. */
+    private void addFollowUps(SessionItem parent, Set<Long> known, Set<Long> covered, AnswerEvaluator.Ask ask) {
+        int position = parent.getPosition();
+        int room = FollowUpPlanner.MAX;
+        if (ask != null) {
+            SessionItem item = followUpTo(parent, ++position);
+            item.setAskedText(ask.question());
+            item.setAskedAnswer(ask.answer());
+            items.save(item);
+            room--;
+        }
         if (parent.getSession().isQuick()) {
             return;
         }
         Set<Long> missed = known.stream().filter(id -> !covered.contains(id)).collect(Collectors.toSet());
         var planned = FollowUpPlanner.plan(
                 followUps.findByQuestionIdOrderByPosition(parent.getQuestion().getId()), missed);
-        for (int i = 0; i < planned.size(); i++) {
-            SessionItem item = new SessionItem();
-            item.setSession(parent.getSession());
-            item.setQuestion(parent.getQuestion());
-            item.setFollowUp(planned.get(i));
-            item.setPosition(parent.getPosition() + i + 1);
+        for (var followUp : planned.stream().limit(room).toList()) {
+            SessionItem item = followUpTo(parent, ++position);
+            item.setFollowUp(followUp);
             items.save(item);
         }
+    }
+
+    private static SessionItem followUpTo(SessionItem parent, int position) {
+        SessionItem item = new SessionItem();
+        item.setSession(parent.getSession());
+        item.setQuestion(parent.getQuestion());
+        item.setPosition(position);
+        return item;
     }
 
     private List<Long> pick(CurrentUser user, Long subjectId, Long topicId, Question.Difficulty difficulty,
@@ -313,13 +333,13 @@ public class SessionService {
     static ItemDto toItem(SessionItem item) {
         Question q = item.getQuestion();
         return new ItemDto(item.getId(), q.getId(), q.getTopic().getName(), q.getDifficulty().name(),
-                item.getFollowUp() == null ? q.getText() : item.getFollowUp().getText(), item.getFollowUp() != null);
+                item.text(), item.isFollowUp());
     }
 
     private static FeedbackDto toFeedback(Attempt attempt, SessionItem item) {
         Map<Long, Boolean> marks = attempt.getPoints().stream()
                 .collect(Collectors.toMap(Attempt.Point::keyPointId, Attempt.Point::covered));
-        List<PointDto> points = item.getFollowUp() != null ? List.of() : item.getQuestion().getKeyPoints().stream()
+        List<PointDto> points = item.isFollowUp() ? List.of() : item.getQuestion().getKeyPoints().stream()
                 .sorted(Comparator.comparingInt(KeyPoint::getPosition))
                 .map(k -> new PointDto(k.getId(), k.getText(), marks.get(k.getId())))
                 .toList();
@@ -328,7 +348,7 @@ public class SessionService {
                 ? (int) Math.round(100.0 * marks.values().stream().filter(Boolean::booleanValue).count() / points.size())
                 : null;
         return new FeedbackDto(attempt.getId(), attempt.getAnswer(),
-                item.getFollowUp() == null ? item.getQuestion().getModelAnswer() : item.getFollowUp().getAnswer(),
+                item.expectedAnswer(),
                 points, attempt.getReply(), attempt.getTip(), ai, score, attempt.getRating());
     }
 

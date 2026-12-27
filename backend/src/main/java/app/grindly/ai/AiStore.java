@@ -26,7 +26,7 @@ class AiStore {
     }
 
     Optional<AnswerEvaluator.Result> cached(String key) {
-        return db.sql("select covered_ids, reply, tip from ai_cache where cache_key = ?")
+        return db.sql("select covered_ids, reply, tip, ask_text, ask_answer from ai_cache where cache_key = ?")
                 .param(key)
                 .query((rs, i) -> new AnswerEvaluator.Result(
                         Arrays.stream(rs.getString(1).split(","))
@@ -34,14 +34,18 @@ class AiStore {
                                 .map(Long::valueOf)
                                 .collect(Collectors.toSet()),
                         rs.getString(2),
-                        rs.getString(3)))
+                        rs.getString(3),
+                        rs.getString(4) == null ? null : new AnswerEvaluator.Ask(rs.getString(4), rs.getString(5))))
                 .optional();
     }
 
     void cache(String key, AnswerEvaluator.Result result, Instant now) {
-        db.sql("insert into ai_cache (cache_key, covered_ids, reply, tip, created_at) values (?, ?, ?, ?, ?) on conflict do nothing")
+        db.sql("insert into ai_cache (cache_key, covered_ids, reply, tip, ask_text, ask_answer, created_at) "
+                + "values (?, ?, ?, ?, ?, ?, ?) on conflict do nothing")
                 .params(key, result.coveredIds().stream().map(String::valueOf).collect(Collectors.joining(",")),
-                        result.reply(), result.tip(), Timestamp.from(now))
+                        result.reply(), result.tip(),
+                        result.ask() == null ? null : result.ask().question(),
+                        result.ask() == null ? null : result.ask().answer(), Timestamp.from(now))
                 .update();
     }
 }

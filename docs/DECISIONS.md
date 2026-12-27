@@ -71,3 +71,11 @@
 - Pacing: 2 seconds of quiet ends a full answer, 2.8 a short one, longer if the sentence is unfinished. The examiner says "okay" while marking, nudges a silent student twice, and cuts in after about 40 seconds of talking.
 - The student cannot talk over the examiner: through loudspeakers the examiner would interrupt itself.
 - "Quick try" is a two-question viva with no follow-ups, for testing without using up the AI limits.
+
+## Follow-ups from the student's own answer (2026-12-27)
+- Owner's request. The marking call also returns one follow-up and the answer the AI expects (`ask`). It costs no extra call. Unsafe, empty or repeated ones are dropped in code and the viva goes on without them.
+- Order: the AI's follow-up first, then a written one, at most two per question. A quick try has one in all. No follow-up to a follow-up.
+- The expected answer is AI-written and unreviewed, so the summary says it can be wrong. It never counts towards weak topics or revision.
+- Prompt lesson: calling the field "answer" made the model copy the student's answer; it is now "correct".
+- Pacing slowed after feedback: 2.8 to 3.5 seconds of quiet ends an answer, short varied beats before replies and new questions, cutting in after 50 seconds.
+- Not built: cutting in when the student goes off topic, which needs marking while they speak.

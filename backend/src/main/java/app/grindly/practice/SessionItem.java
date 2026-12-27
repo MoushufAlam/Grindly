@@ -23,5 +23,21 @@ public class SessionItem {
     private Question question;
     @ManyToOne(fetch = FetchType.LAZY)
     private FollowUp followUp;
+    /** Set when the AI examiner made this follow-up from the student's own answer. */
+    private String askedText;
+    private String askedAnswer;
     private int position;
+
+    public boolean isFollowUp() {
+        return followUp != null || askedText != null;
+    }
+
+    /** The question as put to the student. */
+    public String text() {
+        return askedText != null ? askedText : followUp != null ? followUp.getText() : question.getText();
+    }
+
+    public String expectedAnswer() {
+        return askedText != null ? askedAnswer : followUp != null ? followUp.getAnswer() : question.getModelAnswer();
+    }
 }

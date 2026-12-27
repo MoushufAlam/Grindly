@@ -12,8 +12,8 @@ describe('pacing', () => {
 
   it('cuts in on a long answer at a breath, or in the end without one', () => {
     expect(shouldCutIn(20_000, 1000)).toBe(false);
-    expect(shouldCutIn(45_000, 0)).toBe(false);
-    expect(shouldCutIn(45_000, 300)).toBe(true);
-    expect(shouldCutIn(56_000, 0)).toBe(true);
+    expect(shouldCutIn(55_000, 0)).toBe(false);
+    expect(shouldCutIn(55_000, 300)).toBe(true);
+    expect(shouldCutIn(66_000, 0)).toBe(true);
   });
 });

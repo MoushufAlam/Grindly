@@ -37,8 +37,9 @@ public final class PracticeDtos {
     public record NextDto(Long sessionId, String mode, String title, boolean done, int answered, int total,
             ItemDto item, FeedbackDto feedback) {}
 
-    public record SummaryRow(Long questionId, String question, boolean followUp, Attempt.Rating rating,
-            List<String> missed, String yourAnswer, String modelAnswer) {}
+    /** fromAi: the question and its answer were written by the AI, not by us. */
+    public record SummaryRow(Long questionId, String question, boolean followUp, boolean fromAi, Attempt.Rating rating, List<String> missed,
+            String yourAnswer, String modelAnswer) {}
 
     public record SummaryDto(String mode, String title, int knew, int partly, int didnt, List<SummaryRow> rows) {}
 }

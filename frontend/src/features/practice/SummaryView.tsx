@@ -34,7 +34,8 @@ export function SummaryView({ sessionId }: { sessionId: number }) {
             <details>
               <summary>Your answer and the model answer</summary>
               <p><strong>You said:</strong> {r.yourAnswer || 'Skipped'}</p>
-              <p><strong>Model answer:</strong> {r.modelAnswer}</p>
+              <p><strong>{r.fromAi ? 'Expected answer:' : 'Model answer:'}</strong> {r.modelAnswer}</p>
+              {r.fromAi && <p className="muted">The AI asked this from your answer. It can be wrong, so check your textbook.</p>}
             </details>
           </li>
         ))}

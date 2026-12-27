@@ -3,6 +3,7 @@ import { api, type Feedback, type Next } from '../../api/client';
 import { drafts } from '../../shared/drafts';
 import { message } from '../../shared/ui';
 import { commandIn, type Command } from './commands';
+import { beat } from './pacing';
 import type { Microphone } from './microphone';
 import { hush, type LineName, lineText, resetVoice, speak, speakLine } from './speaker';
 
@@ -94,6 +95,12 @@ export function useCall({ first, mic, sound, onOver }: Options) {
       signal.throwIfAborted();
     };
 
+    const sayReply = async (reply: string, clip: Promise<Blob>) => {
+      await acknowledged;
+      await beat('reply', signal);
+      await say(reply, clip, { reply, question: '' });
+    };
+
     const sayLine = async (name: LineName, question = '') => {
       await acknowledged;
       signal.throwIfAborted();
@@ -120,7 +127,9 @@ export function useCall({ first, mic, sound, onOver }: Options) {
             setPhase('thinking');
             // Not every time, or it sounds like a machine.
             if (cutIn) acknowledged = speakLine(oneOf(STOPS), signal);
-            else if (Math.random() < 0.7) acknowledged = speakLine(oneOf(ACKS), signal);
+            else if (Math.random() < 0.6) {
+              acknowledged = beat('react', signal).then(() => speakLine(oneOf(ACKS), signal));
+            }
           },
           onSilence: async (nudge) => {
             const name = NUDGE_LINES[nudge];
@@ -162,7 +171,8 @@ export function useCall({ first, mic, sound, onOver }: Options) {
         const questionClip = wantsVoice ? early(api.questionVoice(first.sessionId, itemId)) : null;
         if (mic) {
           if (greeting) await sayLine(greeting);
-          if (reply && replyClip) await say(reply, replyClip, { reply, question: '' });
+          if (reply && replyClip) await sayReply(reply, replyClip);
+          if (!greeting) await beat(next.item.followUp ? 'followUp' : 'question', signal);
           if (questionClip) await say(question, questionClip, { reply, question });
         } else {
           setLine({ reply, question });
@@ -199,7 +209,8 @@ export function useCall({ first, mic, sound, onOver }: Options) {
         next = await reliably(() => api.next(first.sessionId));
       }
       if (mic) {
-        if (reply && replyClip) await say(reply, replyClip, { reply, question: '' });
+        if (reply && replyClip) await sayReply(reply, replyClip);
+        await beat('question', signal);
         await sayLine('bye');
       }
       over.current();

@@ -26,7 +26,7 @@ export interface Next {
   sessionId: number; mode: Mode; title: string; done: boolean; answered: number; total: number;
   item: Item | null; feedback: Feedback | null;
 }
-export interface SummaryRow { questionId: number; question: string; followUp: boolean; rating: Rating; missed: string[]; yourAnswer: string; modelAnswer: string }
+export interface SummaryRow { questionId: number; question: string; followUp: boolean; fromAi: boolean; rating: Rating; missed: string[]; yourAnswer: string; modelAnswer: string }
 export interface Summary { mode: Mode; title: string; knew: number; partly: number; didnt: number; rows: SummaryRow[] }
 export interface Overview {
   continueSession: { sessionId: number; title: string; mode: Mode } | null;

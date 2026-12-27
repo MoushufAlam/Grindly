@@ -29,9 +29,9 @@ public class EvaluationService {
         }
         // "I don't know" needs no AI call.
         if (request.answer().isBlank()) {
-            return Optional.of(new AnswerEvaluator.Result(Set.of(), "No problem, let's move on.", null));
+            return Optional.of(new AnswerEvaluator.Result(Set.of(), "No problem, let's move on.", null, null));
         }
-        String key = Tokens.sha256(props.ai().model() + "\n" + request.question() + "\n" + request.keyPoints() + "\n"
+        String key = Tokens.sha256(props.ai().model() + "\n" + request.question() + "\n" + request.keyPoints() + "\n" + request.ask() + "\n"
                 + request.answer().strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " "));
         var cached = store.cached(key);
         if (cached.isPresent()) {

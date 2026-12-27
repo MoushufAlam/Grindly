@@ -28,7 +28,7 @@ public interface AttemptRepository extends JpaRepository<Attempt, Long> {
                    avg(case l.rating when 'KNEW' then 1.0 when 'PARTLY' then 0.5 else 0.0 end) as "score"
             from (select distinct on (a.question_id) a.question_id, a.rating
                   from attempt a join session_item i on i.id = a.item_id
-                  where a.user_id = :userId and a.rating is not null and i.follow_up_id is null
+                  where a.user_id = :userId and a.rating is not null and i.follow_up_id is null and i.asked_text is null
                   order by a.question_id, a.created_at desc, a.id desc) l
             join question q on q.id = l.question_id
             join topic t on t.id = q.topic_id
