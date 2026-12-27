@@ -99,3 +99,8 @@
 - Loudspeakers can feed the examiner back into the microphone. The browser removes most of it, the bar is higher while the examiner talks, and a transcript that matches the question is taken as echo: the question is asked again and interrupting is off for that call. It also goes off after two false alarms.
 - An interruption always uses the server for speech-to-text, which counts towards the shared limit of 10 a minute.
 - Pace, because it sounded read from a page: speed 0.95 to 1.12, silence around each clip cut, an answer ends after 1.7 to 2.2 seconds of quiet (was 2.8 to 3.5), shorter pauses before replies and questions. This replaces the slower rhythm above.
+
+## Fairer viva marking (2026-12-27)
+- Before, one missed point out of three made a good answer "Partly". Now in a viva two thirds or more is "Knew it", less is "Partly", none is "To learn". Missed points are still shown and still asked as follow-ups. This replaces "all points = knew" above.
+- The AI is told to be generous with wording but never to count a point that is not touched or is wrong.
+- Whisper gets a fixed list of database terms as a hint. Add to it (SpeechService.TERMS) with each new subject.

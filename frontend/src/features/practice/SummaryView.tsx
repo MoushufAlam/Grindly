@@ -30,7 +30,12 @@ export function SummaryView({ sessionId }: { sessionId: number }) {
           <li key={i} className="stack">
             <strong>{r.followUp ? '↳ ' : ''}{r.question}</strong>
             <span className={`tag ${r.rating.toLowerCase()}`}>{RATING_TEXT[r.rating]}</span>
-            {r.missed.length > 0 && <span>Look again at: {r.missed.join('; ')}</span>}
+            {r.missed.length > 0 && (
+              <span>
+                {r.missed.length < r.points && `You covered ${r.points - r.missed.length} of ${r.points} points. `}
+                {r.rating === 'KNEW' ? 'You could add: ' : 'Look again at: '}{r.missed.join('; ')}
+              </span>
+            )}
             <details>
               <summary>Your answer and the model answer</summary>
               <p><strong>You said:</strong> {r.yourAnswer || 'Skipped'}</p>

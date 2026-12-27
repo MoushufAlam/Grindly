@@ -4,7 +4,7 @@
 const SHORT_ANSWER_PAUSE = 2200;
 /** Quiet time after a proper answer. */
 const LONG_ANSWER_PAUSE = 1700;
-const LONG_ANSWER = 4000;
+export const LONG_ANSWER = 4000;
 /** Extra patience when the last word shows that more is coming. */
 const UNFINISHED_EXTRA = 1500;
 const UNFINISHED = /\b(and|but|or|so|because|since|that|which|the|a|an|is|are|was|to|of|in|for|with|like|um|uh|then|if|when)$/i;

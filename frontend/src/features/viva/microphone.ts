@@ -1,7 +1,7 @@
 // One open microphone for the whole call: shows the level, notices when the student has
 // finished, and turns the answer into text. Audio is never stored.
 import { api } from '../../api/client';
-import { Interruption, NUDGES, pauseNeeded, shouldCutIn } from './pacing';
+import { Interruption, LONG_ANSWER, NUDGES, pauseNeeded, shouldCutIn } from './pacing';
 import { browserRecognition } from './recognition';
 
 const TICK_MS = 100;
@@ -28,8 +28,8 @@ function discard({ recorder }: Recording): void {
 }
 
 export interface Listening {
-  /** The answer has ended and is being turned into text. cutIn: it was going on too long. */
-  onHeard?: (cutIn: boolean) => void;
+  /** The answer has ended and is being turned into text. cutIn: it was going on too long. long: more than a few words. */
+  onHeard?: (cutIn: boolean, long: boolean) => void;
   /** The student has not started talking. Listening goes on once this resolves. */
   onSilence?: (nudge: number) => Promise<void>;
   /** What was already caught of this answer. */
@@ -231,7 +231,7 @@ export class Microphone {
       this.talking = false;
     }
     recorder.stop();
-    if (voiceMs >= MIN_VOICE_MS) onHeard?.(cutIn);
+    if (voiceMs >= MIN_VOICE_MS) onHeard?.(cutIn, voiceMs >= LONG_ANSWER);
     const [heard] = await Promise.all([recognition?.finish() ?? '', stopped]);
     signal.throwIfAborted();
     if (heard) return heard;

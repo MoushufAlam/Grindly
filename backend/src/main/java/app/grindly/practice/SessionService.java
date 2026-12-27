@@ -171,11 +171,16 @@ public class SessionService {
         if (viva && marked.isPresent()) {
             Set<Long> covered = marked.get().coveredIds();
             int total = !item.isFollowUp() ? keyPoints.size() : 1;
-            Attempt.Rating rating = covered.size() >= total ? Attempt.Rating.KNEW
-                    : covered.isEmpty() ? Attempt.Rating.DIDNT : Attempt.Rating.PARTLY;
+            Attempt.Rating rating = verdict(covered.size(), total);
             apply(session, attempt, rating, item.isFollowUp() ? Set.of() : covered, marked.get().ask());
         }
         return toFeedback(attempt, item);
+    }
+
+    /** Two thirds of the points is knowing it: nobody says every point aloud. The missed ones are still shown. */
+    static Attempt.Rating verdict(int covered, int total) {
+        return covered == 0 ? Attempt.Rating.DIDNT
+                : covered * 3 >= total * 2 ? Attempt.Rating.KNEW : Attempt.Rating.PARTLY;
     }
 
     /** The student's own verdict. It drives spaced revision and, in a viva, the follow-ups. */
@@ -248,7 +253,7 @@ public class SessionService {
                     attempt.getRating(),
                     item.getQuestion().getKeyPoints().stream().filter(k -> missed.contains(k.getId()))
                             .map(KeyPoint::getText).toList(),
-                    attempt.getAnswer(), item.expectedAnswer()));
+                    attempt.getPoints().size(), attempt.getAnswer(), item.expectedAnswer()));
         }
         return new SummaryDto(session.getMode().name(), session.getTitle(), counts[0], counts[1], counts[2], rows);
     }

@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 public class EvaluationService {
     private static final Logger log = LoggerFactory.getLogger(EvaluationService.class);
     /** Change it with the prompt, so replies made by the old one are not reused. */
-    private static final String PROMPT_VERSION = "2\n";
+    private static final String PROMPT_VERSION = "3\n";
 
     private final AiConfig.Provider provider;
     private final AiStore store;

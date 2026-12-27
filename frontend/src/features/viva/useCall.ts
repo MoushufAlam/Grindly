@@ -12,7 +12,7 @@ export type Phase = 'speaking' | 'listening' | 'thinking';
 /** What the examiner is saying now, for captions. */
 export interface Line { reply: string; question: string }
 
-const ACKS: LineName[] = ['ok1', 'ok2', 'ok3', 'ok4'];
+const ACKS: LineName[] = ['ok1', 'ok2', 'ok3'];
 const STOPS: LineName[] = ['stop1', 'stop2'];
 const LINKS: LineName[] = ['next1', 'next2', 'next3'];
 const NUDGE_LINES: LineName[] = ['time', 'stuck'];
@@ -151,11 +151,11 @@ export function useCall({ first, mic, sound, onOver }: Options) {
         const spoken = mic.listen({
           signal: quiet,
           head,
-          onHeard: (cutIn) => {
+          onHeard: (cutIn, long) => {
             setPhase('thinking');
-            // Not every time, or it sounds like a machine.
+            // Only after a real answer, and not every time. After "I don't know" it would just get in the way.
             if (cutIn) acknowledged = speakLine(oneOf(STOPS), signal);
-            else if (Math.random() < 0.6) {
+            else if (long && Math.random() < 0.6) {
               acknowledged = beat('react', signal).then(() => speakLine(oneOf(ACKS), signal));
             }
           },

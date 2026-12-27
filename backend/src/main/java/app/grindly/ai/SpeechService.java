@@ -26,6 +26,11 @@ import tools.jackson.databind.JsonNode;
 public class SpeechService {
     private static final Logger log = LoggerFactory.getLogger(SpeechService.class);
 
+    /** Helps it hear technical words. They are only hints: nothing here is about the student. */
+    private static final String TERMS = "A student answers a database viva: DBMS, SQL, DENSE_RANK, GROUP BY, HAVING, foreign key, "
+            + "candidate key, super key, tuple, 3NF, BCNF, functional dependency, lossless join, ACID, serializability, "
+            + "two-phase locking, deadlock, MVCC, WAL, B+ tree, clustered index, DDL, DML, TRUNCATE.";
+
     private final UserRepository users;
     private final List<Function<byte[], String>> providers = new ArrayList<>();
 
@@ -75,6 +80,7 @@ public class SpeechService {
         var body = new LinkedMultiValueMap<String, Object>();
         body.add("model", "whisper-large-v3-turbo");
         body.add("language", "en");
+        body.add("prompt", TERMS);
         body.add("file", new ByteArrayResource(audio) {
             @Override
             public String getFilename() {
@@ -88,7 +94,7 @@ public class SpeechService {
 
     private static String cloudflare(RestClient client, byte[] audio) {
         JsonNode reply = client.post().uri("/@cf/openai/whisper-large-v3-turbo")
-                .body(Map.of("audio", Base64.getEncoder().encodeToString(audio), "language", "en"))
+                .body(Map.of("audio", Base64.getEncoder().encodeToString(audio), "language", "en", "initial_prompt", TERMS))
                 .retrieve().body(JsonNode.class);
         return text(reply.path("result"), "text");
     }
