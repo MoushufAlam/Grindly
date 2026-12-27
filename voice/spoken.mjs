@@ -18,6 +18,8 @@ export function spoken(text) {
     .replace(/\b(\w+)\(([^)]*)\)/g, (_, name, inside) => `${name} of ${inside.replace(/\*/g, 'star').replace(/\s*,\s*/g, ', ')}`)
     .replace(/\(([^)]*)\)/g, ', $1,')
     .replace(/_/g, ' ')
+    // As people say it.
+    .replace(/\b(what|how|where) is (?=\w)/gi, "$1's ")
     .replace(/\s*->\s*/g, ' to ')
     .replace(/\b[A-Z]{2,}\b/g, (word) => (LETTERS.has(word) || word.length === 2 ? wordOrLetters(word) : word.toLowerCase()))
     .replace(/\s*,\s*(?=[,.?!])/g, '')
@@ -31,6 +33,18 @@ const SHORT_WORDS = new Set(['IN', 'ON', 'BY', 'OR', 'AS', 'IS', 'TO', 'NO', 'OF
 
 function wordOrLetters(word) {
   return SHORT_WORDS.has(word) ? word.toLowerCase() : word.split('').join(' ');
+}
+
+/** Cuts the dead air the model leaves around speech, which makes a conversation drag. */
+export function trimmed(audio, rate) {
+  const QUIET = 0.01;
+  let start = 0;
+  let end = audio.length;
+  while (start < end && Math.abs(audio[start]) < QUIET) start++;
+  while (end > start && Math.abs(audio[end - 1]) < QUIET) end--;
+  if (start === end) return audio;
+  // A little is kept, or the first and last sounds are clipped.
+  return audio.slice(Math.max(0, start - Math.round(rate * 0.05)), Math.min(audio.length, end + Math.round(rate * 0.12)));
 }
 
 /** Long text goes sentence by sentence, because the model cuts off long input. */

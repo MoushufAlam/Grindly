@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parts, spoken } from './spoken.mjs';
+import { parts, spoken, trimmed } from './spoken.mjs';
 
 const cases = {
   "Hmm, I'm not so sure.": "I'm not so sure.",
@@ -10,7 +10,7 @@ const cases = {
   'Is TRUNCATE DDL or DML?': 'Is truncate D D L or D M L?',
   'Relation R(A,B,C) has key AB.': 'Relation R of A, B, C has key A B.',
   'What does COUNT(column) do?': 'What does count of column do?',
-  'What is multiversion concurrency control (MVCC)?': 'What is multiversion concurrency control, M V C C?',
+  'What is multiversion concurrency control (MVCC)?': "What's multiversion concurrency control, M V C C?",
   'RANK and DENSE_RANK': 'Rank and dense rank',
   'Can a key be non‑null?': 'Can a key be non-null?',
 };
@@ -21,4 +21,11 @@ test('splits long text at sentences and loses nothing', () => {
   const split = parts(text);
   assert.ok(split.length > 1 && split.every((p) => p.length <= 250));
   assert.equal(split.join(' '), text);
+});
+
+test('cuts dead air but keeps the speech', () => {
+  const audio = new Float32Array(3000);
+  audio.fill(0.5, 1000, 2000);
+  assert.equal(trimmed(audio, 1000).length, 1000 + 50 + 120);
+  assert.equal(trimmed(new Float32Array(10), 1000).length, 10);
 });

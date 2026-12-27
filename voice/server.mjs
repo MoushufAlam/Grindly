@@ -3,12 +3,12 @@
 import { createServer } from 'node:http';
 import { env } from '@huggingface/transformers';
 import { KokoroTTS } from 'kokoro-js';
-import { parts, spoken } from './spoken.mjs';
+import { parts, spoken, trimmed } from './spoken.mjs';
 
 const PORT = Number(process.env.PORT ?? 8880);
 const HOST = process.env.HOST ?? '127.0.0.1';
 const VOICE = process.env.VOICE ?? 'bm_fable';
-const SPEED = Number(process.env.SPEED ?? 0.95);
+const SPEED = Number(process.env.SPEED ?? 1.12);
 const MAX_BODY = 8_000;
 const MAX_WAITING = 20;
 
@@ -24,7 +24,7 @@ async function speech(text) {
   const clips = [];
   for (const part of parts(spoken(text))) {
     const { audio, sampling_rate: rate } = await tts.generate(part, { voice: VOICE, speed: SPEED });
-    clips.push({ audio, rate });
+    clips.push({ audio: trimmed(audio, rate), rate });
   }
   return wav(clips.map((c) => c.audio), clips[0].rate);
 }

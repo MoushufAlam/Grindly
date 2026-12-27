@@ -92,3 +92,10 @@
 - Supertonic M3 was tried first (faster, lighter) but dropped or garbled words: "ON DELETE CASCADE" lost a word, and DML and BCNF came out wrong. More steps, slower speed and other spellings did not fix it. An examiner must be understood, so it was rejected.
 - Fable ("bm_fable", British) read ten test lines correctly. It replaces Michael; same service and licence. The Aura-2 voices have a daily limit.
 - VOICE_NAME is part of the key for kept questions, so a new voice never plays old recordings. Change it together with the voice in voice/server.mjs, then rerun frontend/scripts/voice.mjs.
+
+## Interrupting the examiner and a faster pace (2026-12-27)
+- Half a second of talking over the examiner stops it. Over a question, the words are the answer (or "repeat" or "skip"). Over a greeting or a reply, it lets the student finish and carries on; those words are not used.
+- The last 0.8 to 1.6 seconds of sound are kept while the examiner talks, so the first words are not lost.
+- Loudspeakers can feed the examiner back into the microphone. The browser removes most of it, the bar is higher while the examiner talks, and a transcript that matches the question is taken as echo: the question is asked again and interrupting is off for that call. It also goes off after two false alarms.
+- An interruption always uses the server for speech-to-text, which counts towards the shared limit of 10 a minute.
+- Pace, because it sounded read from a page: speed 0.95 to 1.12, silence around each clip cut, an answer ends after 1.7 to 2.2 seconds of quiet (was 2.8 to 3.5), shorter pauses before replies and questions. This replaces the slower rhythm above.

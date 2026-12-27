@@ -6,6 +6,7 @@ Blocked by: question approval, AI key, hosting choice, legal advice
 ## Log (newest first)
 Entry format: date | step | what was done | how it was checked | what is next
 
+2026-12-27 | Interrupting the examiner, conversational pace (owner request) | Talking over the examiner stops it and the words count as the answer; faster speech, shorter pauses, plainer lines | Backend, unit, voice and phone tests; four calls in Edge with made audio (interrupting a question, the greeting, a cough, echo); all lines transcribed back | owner tries it with a real microphone and with loudspeakers
 2026-12-27 | "I don't know" and countdown (owner feedback) | More ways of saying "I don't know" are understood; examiner no longer sounds unsure itself; pause countdown and hints removed from the call | Backend, unit and phone tests; six answers on the real AI; spoken quick try in Edge | owner decides on interrupting the examiner
 2026-12-27 | Examiner voice is now Fable (owner request) | Supertonic tried and rejected for garbled words; fixed lines re-recorded | Backend, unit and phone tests; ten lines and a full spoken quick try transcribed correctly | owner tries it with a real microphone
 2026-12-27 | Human-sounding voice (owner chose from samples) | Kokoro in its own service; text rewritten for speaking | Unit and backend tests; eight lines transcribed back; spoken quick try in Edge; container run once | owner tries it; hosting needs about 1 GB more memory

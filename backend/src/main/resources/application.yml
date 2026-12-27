@@ -76,8 +76,8 @@ app:
     timeout: 8s
     cloudflare-base-url: https://api.cloudflare.com/client/v4
     voice-url: ${VOICE_URL:}
-    # Change this with the voice service's voice, so kept questions are spoken again.
-    voice-name: ${VOICE_NAME:kokoro-bm_fable}
+    # Change this with the voice service's voice or speed, so kept questions are spoken again.
+    voice-name: ${VOICE_NAME:kokoro-bm_fable-1.12}
     voice-model: ${VOICE_MODEL:@cf/deepgram/aura-1}
     voice-speaker: ${VOICE_SPEAKER:orion}
     cloudflare-account-id: ${CLOUDFLARE_ACCOUNT_ID:}

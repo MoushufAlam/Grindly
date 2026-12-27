@@ -3,8 +3,8 @@ import { api, type Feedback, type Next } from '../../api/client';
 import { drafts } from '../../shared/drafts';
 import { message } from '../../shared/ui';
 import { commandIn, type Command } from './commands';
-import { beat } from './pacing';
-import type { Microphone } from './microphone';
+import { beat, isEcho, saysNothing } from './pacing';
+import type { Head, Microphone } from './microphone';
 import { hush, type LineName, lineText, resetVoice, speak, speakLine } from './speaker';
 
 export type Phase = 'speaking' | 'listening' | 'thinking';
@@ -14,6 +14,7 @@ export interface Line { reply: string; question: string }
 
 const ACKS: LineName[] = ['ok1', 'ok2', 'ok3', 'ok4'];
 const STOPS: LineName[] = ['stop1', 'stop2'];
+const LINKS: LineName[] = ['next1', 'next2', 'next3'];
 const NUDGE_LINES: LineName[] = ['time', 'stuck'];
 
 function oneOf(names: LineName[]): LineName {
@@ -62,6 +63,36 @@ export function useCall({ first, mic, sound, onOver }: Options) {
     resetVoice();
     /** The short "okay" said while the answer is being marked. */
     let acknowledged = Promise.resolve();
+    /** Interruptions that turned out to be noise. After two, the examiner stops reacting to them. */
+    let falseAlarms = 0;
+
+    /** Talks until done or until the student talks over it. Returns what was caught of the student. */
+    const talk = async (speech: (signal: AbortSignal) => Promise<void>): Promise<Head | null> => {
+      if (!mic || falseAlarms >= 2) {
+        await speech(signal);
+        signal.throwIfAborted();
+        return null;
+      }
+      const cut = new AbortController();
+      const student = mic.overhear();
+      const head = await Promise.race([
+        speech(AbortSignal.any([signal, cut.signal])).then(() => student.stop()),
+        student.interrupted,
+      ]);
+      cut.abort();
+      if (signal.aborted && head) void mic.letFinish(head, signal).catch(() => {});
+      signal.throwIfAborted();
+      return head;
+    };
+
+    /** For anything but a question: stop, let the student finish, and carry on. */
+    const giveWay = async (head: Head | null) => {
+      if (!mic || !head) return;
+      setPhase('listening');
+      await mic.letFinish(head, signal);
+      if (head.interrupted) await speakLine('ok1', signal);
+      signal.throwIfAborted();
+    };
 
     const untilStudentActs = () =>
       new Promise<void>((resolve, reject) => {
@@ -85,31 +116,29 @@ export function useCall({ first, mic, sound, onOver }: Options) {
       }
     };
 
-    const say = async (text: string, clip: Promise<Blob>, next: Line) => {
+    const say = async (text: string, clip: Promise<Blob>, next: Line): Promise<Head | null> => {
       await acknowledged;
       signal.throwIfAborted();
       setLine(next);
       setPhase('speaking');
-      await speak(text, signal, clip);
-      signal.throwIfAborted();
+      return talk((until) => speak(text, until, clip));
     };
 
     const sayReply = async (reply: string, clip: Promise<Blob>) => {
       await acknowledged;
       await beat('reply', signal);
-      await say(reply, clip, { reply, question: '' });
+      await giveWay(await say(reply, clip, { reply, question: '' }));
     };
 
-    const sayLine = async (name: LineName, question = '') => {
+    const sayLine = async (name: LineName, question = ''): Promise<Head | null> => {
       await acknowledged;
       signal.throwIfAborted();
       setLine({ reply: lineText(name), question });
       setPhase('speaking');
-      await speakLine(name, signal);
-      signal.throwIfAborted();
+      return talk((until) => speakLine(name, until));
     };
 
-    const hear = async (question: string): Promise<string | Command> => {
+    const hear = async (question: string, head: Head | null): Promise<string | Command> => {
       setPhase('listening');
       const pressed = new Promise<string | Command>((resolve, reject) => {
         answerNow.current = resolve;
@@ -121,6 +150,7 @@ export function useCall({ first, mic, sound, onOver }: Options) {
         const quiet = AbortSignal.any([signal, stopListening.signal]);
         const spoken = mic.listen({
           signal: quiet,
+          head,
           onHeard: (cutIn) => {
             setPhase('thinking');
             // Not every time, or it sounds like a machine.
@@ -166,12 +196,14 @@ export function useCall({ first, mic, sound, onOver }: Options) {
           continue;
         }
         const wantsVoice = mic !== null || soundOn.current;
+        let head: Head | null = null;
         const questionClip = wantsVoice ? early(api.questionVoice(first.sessionId, itemId)) : null;
         if (mic) {
-          if (greeting) await sayLine(greeting);
+          if (greeting) await giveWay(await sayLine(greeting));
           if (reply && replyClip) await sayReply(reply, replyClip);
           if (!greeting) await beat(next.item.followUp ? 'followUp' : 'question', signal);
-          if (questionClip) await say(question, questionClip, { reply, question });
+          if (!greeting && !next.item.followUp && Math.random() < 0.6) await giveWay(await sayLine(oneOf(LINKS)));
+          if (questionClip) head = await say(question, questionClip, { reply, question });
         } else {
           setLine({ reply, question });
           // When typing there is no need to wait for the voice.
@@ -183,18 +215,24 @@ export function useCall({ first, mic, sound, onOver }: Options) {
         while (answer === null) {
           let said: string | Command;
           try {
-            said = await hear(question);
+            said = await hear(question, head);
           } catch (e) {
             signal.throwIfAborted();
+            head = null;
             setError(message(e));
             await untilStudentActs();
             setError('');
             continue;
           }
-          if (said === 'repeat') await say(question, early(api.questionVoice(first.sessionId, itemId)), { reply: '', question });
+          // Cut off by a noise, "okay sir" or the examiner's own echo: ask again.
+          const echo = isEcho(said, question);
+          const falseAlarm = head?.interrupted === true && (echo || saysNothing(said));
+          if (falseAlarm) falseAlarms += echo ? 2 : 1;
+          head = null;
+          if (said === 'repeat' || falseAlarm) head = await say(question, early(api.questionVoice(first.sessionId, itemId)), { reply: '', question });
           else if (said === 'skip') answer = '';
           else if (said.trim()) answer = said.trim().slice(0, 2000);
-          else await sayLine('again', question);
+          else head = await sayLine('again', question);
         }
 
         setPhase('thinking');

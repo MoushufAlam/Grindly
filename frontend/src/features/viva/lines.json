@@ -1,15 +1,18 @@
 {
-  "welcome": "Hello, and welcome. I will ask you a few questions. Take your time, and answer in your own words.",
-  "back": "Welcome back. Let us continue.",
-  "again": "Sorry, I did not catch that. Could you say it again?",
+  "welcome": "Hi, welcome. I'll ask you a few questions. Just answer in your own words.",
+  "back": "Welcome back. Let's carry on.",
+  "again": "Sorry, I didn't catch that. Could you say it again?",
   "time": "Take your time.",
-  "stuck": "Have a go. Or say skip, and we will move on.",
+  "stuck": "Have a go, or say skip and we'll move on.",
   "stop1": "Okay, let me stop you there.",
-  "stop2": "Right, I will stop you there. That is enough.",
+  "stop2": "Right, I'll stop you there. That's enough.",
   "ok1": "Okay.",
   "ok2": "Right.",
   "ok3": "Alright.",
   "ok4": "Okay, thank you.",
-  "bye": "That was the last question. Thank you, and well done.",
-  "check": "Hello. This is how I will sound."
+  "next1": "Next one.",
+  "next2": "Let's try another one.",
+  "next3": "Okay, here's another.",
+  "bye": "That was the last one. Thanks, and well done.",
+  "check": "Hi. This is how I'll sound."
 }

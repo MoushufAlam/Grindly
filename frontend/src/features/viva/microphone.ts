@@ -1,18 +1,39 @@
 // One open microphone for the whole call: shows the level, notices when the student has
 // finished, and turns the answer into text. Audio is never stored.
 import { api } from '../../api/client';
-import { NUDGES, pauseNeeded, shouldCutIn } from './pacing';
+import { Interruption, NUDGES, pauseNeeded, shouldCutIn } from './pacing';
 import { browserRecognition } from './recognition';
 
 const TICK_MS = 100;
 /** Shorter noises are coughs and clicks, not speech. */
 const MIN_VOICE_MS = 300;
+/** While the examiner talks, at least this much sound is kept, so the student's first word is not lost. */
+const LEAD_MS = 800;
+/** Speech this close to the end of the question belongs to the answer. */
+const EARLY_VOICE_MS = 200;
+const FINISHED_MS = 900;
+
+interface Recording { recorder: MediaRecorder; chunks: Blob[]; stopped: Promise<void> }
+
+/** The start of an answer, caught while the examiner was still talking. */
+export interface Head {
+  recording: Recording;
+  voiceMs: number;
+  /** True if the examiner had to stop; false if the student just began a moment early. */
+  interrupted: boolean;
+}
+
+function discard({ recorder }: Recording): void {
+  if (recorder.state !== 'inactive') recorder.stop();
+}
 
 export interface Listening {
   /** The answer has ended and is being turned into text. cutIn: it was going on too long. */
   onHeard?: (cutIn: boolean) => void;
   /** The student has not started talking. Listening goes on once this resolves. */
   onSilence?: (nudge: number) => Promise<void>;
+  /** What was already caught of this answer. */
+  head?: Head | null;
   signal: AbortSignal;
 }
 
@@ -36,7 +57,7 @@ export class Microphone {
   /** Background noise, such as a fan. Learned whenever the student is not talking. */
   private noise = 0.005;
   private talking = false;
-  private onTick: ((loud: boolean) => void) | null = null;
+  private onTick: ((loud: boolean, strong: boolean) => void) | null = null;
   private finishNow: (() => void) | null = null;
   muted = false;
 
@@ -69,18 +90,84 @@ export class Microphone {
     void this.context.close();
   }
 
-  /** Listens to one answer and returns its text; empty if nothing was understood. */
-  async listen({ onHeard, onSilence, signal }: Listening): Promise<string> {
-    signal.throwIfAborted();
+  private record(): Recording {
     const recorder = new MediaRecorder(this.stream, { audioBitsPerSecond: 32_000 });
     const chunks: Blob[] = [];
     recorder.ondataavailable = (e) => chunks.push(e.data);
     const stopped = new Promise<void>((resolve) => (recorder.onstop = () => resolve()));
-    // Runs alongside the recording. If it hears nothing, the recording is transcribed instead.
-    let recognition = browserRecognition();
     recorder.start();
+    return { recorder, chunks, stopped };
+  }
 
-    let voiceMs = 0;
+  /** Listens for the student talking over the examiner. Call stop() when the examiner has finished. */
+  overhear(): { interrupted: Promise<Head>; stop: () => Head | null } {
+    const talk = new Interruption();
+    // Two overlapping recordings, renewed in turn, so nothing older than needed is kept.
+    let older = this.record();
+    let newer = this.record();
+    let renewed = Date.now();
+    let lastTick = renewed;
+    let over = false;
+    const handOver = (interrupted: boolean): Head => {
+      discard(newer);
+      return { recording: older, voiceMs: talk.voiceMs, interrupted };
+    };
+    const interrupted = new Promise<Head>((resolve) => {
+      this.onTick = (_, strong) => {
+        const now = Date.now();
+        const cut = talk.heard(strong, now - lastTick);
+        lastTick = now;
+        if (cut) {
+          over = true;
+          this.onTick = null;
+          resolve(handOver(true));
+        } else if (talk.voiceMs === 0 && now - renewed > LEAD_MS) {
+          discard(older);
+          older = newer;
+          newer = this.record();
+          renewed = now;
+        }
+      };
+    });
+    const stop = () => {
+      if (over) return null;
+      over = true;
+      this.onTick = null;
+      if (talk.voiceMs >= EARLY_VOICE_MS) return handOver(false);
+      discard(older);
+      discard(newer);
+      return null;
+    };
+    return { interrupted, stop };
+  }
+
+  /** Lets the student finish something that is not an answer. */
+  async letFinish(head: Head, signal: AbortSignal): Promise<void> {
+    discard(head.recording);
+    try {
+      await new Promise<void>((resolve, reject) => {
+        if (signal.aborted) return reject(signal.reason as Error);
+        signal.addEventListener('abort', () => reject(signal.reason as Error), { once: true });
+        let lastVoice = Date.now();
+        this.onTick = (loud) => {
+          if (loud) lastVoice = Date.now();
+          else if (Date.now() - lastVoice > FINISHED_MS) resolve();
+        };
+      });
+    } finally {
+      this.onTick = null;
+    }
+  }
+
+  /** Listens to one answer and returns its text; empty if nothing was understood. */
+  async listen({ onHeard, onSilence, head, signal }: Listening): Promise<string> {
+    signal.throwIfAborted();
+    const { recorder, chunks, stopped } = head?.recording ?? this.record();
+    // Runs alongside the recording. If it hears nothing, the recording is transcribed instead.
+    // It would miss words said before now, so an answer that has already begun does without it.
+    let recognition = head ? null : browserRecognition();
+
+    let voiceMs = head?.voiceMs ?? 0;
     let cutIn = false;
     try {
       await new Promise<void>((resolve, reject) => {
@@ -159,7 +246,8 @@ export class Microphone {
     if (volume < this.noise) this.noise += (volume - this.noise) * 0.2;
     else if (!this.talking) this.noise = Math.min(0.04, this.noise + (volume - this.noise) * 0.02);
     const threshold = Math.max(0.01, this.noise * 2.2);
-    this.onTick?.(volume > threshold);
+    // Stricter while the examiner talks: an echo of them is usually quieter than the student.
+    this.onTick?.(volume > threshold, volume > Math.max(0.02, this.noise * 3.5));
     const level = this.muted ? 0 : Math.min(1, Math.max(0, (volume - threshold * 0.6) * 9));
     this.watchers.forEach((w) => w(level));
   }
