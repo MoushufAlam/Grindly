@@ -9,8 +9,6 @@ const TICK_MS = 100;
 const MIN_VOICE_MS = 300;
 
 export interface Listening {
-  /** 0 to 1: how close the current silence is to ending the answer. */
-  onPause?: (progress: number) => void;
   /** The answer has ended and is being turned into text. cutIn: it was going on too long. */
   onHeard?: (cutIn: boolean) => void;
   /** The student has not started talking. Listening goes on once this resolves. */
@@ -72,7 +70,7 @@ export class Microphone {
   }
 
   /** Listens to one answer and returns its text; empty if nothing was understood. */
-  async listen({ onPause, onHeard, onSilence, signal }: Listening): Promise<string> {
+  async listen({ onHeard, onSilence, signal }: Listening): Promise<string> {
     signal.throwIfAborted();
     const recorder = new MediaRecorder(this.stream, { audioBitsPerSecond: 32_000 });
     const chunks: Blob[] = [];
@@ -126,14 +124,12 @@ export class Microphone {
           this.talking = voiceMs >= MIN_VOICE_MS;
           const quiet = now - lastVoice;
           if (!this.talking) {
-            onPause?.(0);
             const patience = NUDGES[nudges];
             if (onSilence && patience !== undefined && quiet > patience) void nudge();
             return;
           }
           began ||= now;
           const needed = pauseNeeded(voiceMs, recognition?.soFar() ?? '');
-          onPause?.(Math.min(1, Math.max(0, (quiet - 800) / (needed - 800))));
           cutIn = shouldCutIn(now - began, quiet);
           if (cutIn || quiet > needed) resolve();
         };
@@ -146,7 +142,6 @@ export class Microphone {
       this.onTick = null;
       this.finishNow = null;
       this.talking = false;
-      onPause?.(0);
     }
     recorder.stop();
     if (voiceMs >= MIN_VOICE_MS) onHeard?.(cutIn);

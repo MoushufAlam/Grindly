@@ -24,7 +24,7 @@ export function DictateButton({ onText }: { onText: (text: string) => void }) {
     }
     try {
       const text = await mic.current.listen({
-        signal, onPause: () => {}, onHeard: () => setState('writing'),
+        signal, onHeard: () => setState('writing'),
       });
       if (text) onText(text);
     } catch (e) {

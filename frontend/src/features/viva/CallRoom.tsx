@@ -28,7 +28,7 @@ export function CallRoom({ first, mic, camera, onOver, onLobby }: {
   const [muted, setMuted] = useState(false);
   const [sound, setSound] = useState(mic !== null);
   const [captions, setCaptions] = useState(!canSpeak());
-  const { turn, phase, line, pause, error, selfMark, answer, resume } = useCall({ first, mic, sound, onOver });
+  const { turn, phase, line, error, selfMark, answer, resume } = useCall({ first, mic, sound, onOver });
   const clock = useClock();
   const listening = phase === 'listening' && !error;
 
@@ -81,10 +81,7 @@ export function CallRoom({ first, mic, camera, onOver, onLobby }: {
         <TypeBox key={turn.item.itemId} itemId={turn.item.itemId} ready={listening} onAnswer={answer} />
       )}
       {mic && !selfMark && (
-        <p className="hint" aria-live="polite">
-          {!listening ? ' ' : muted ? 'You are muted.' : pause > 0 ? 'Finished? Keep talking to add more.' : 'Your turn. Just answer, then pause.'}
-          <i style={{ transform: `scaleX(${pause})` }} />
-        </p>
+        <p className="hint" aria-live="polite">{listening && muted ? 'You are muted.' : ' '}</p>
       )}
       <ErrorBox error={camera.error} />
 

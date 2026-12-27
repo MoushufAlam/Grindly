@@ -42,7 +42,6 @@ export function useCall({ first, mic, sound, onOver }: Options) {
   const [turn, setTurn] = useState(first);
   const [phase, setPhase] = useState<Phase>('speaking');
   const [line, setLine] = useState<Line>({ reply: '', question: '' });
-  const [pause, setPause] = useState(0);
   const [error, setError] = useState('');
   const [selfMark, setSelfMark] = useState<Feedback | null>(null);
   // Whatever the loop is waiting for the student to do.
@@ -116,13 +115,12 @@ export function useCall({ first, mic, sound, onOver }: Options) {
         answerNow.current = resolve;
         signal.addEventListener('abort', () => reject(signal.reason as Error), { once: true });
       });
-      if (!mic) return pressed;
+      if (!mic) return pressed.then((said) => commandIn(said) ?? said);
       const stopListening = new AbortController();
       try {
         const quiet = AbortSignal.any([signal, stopListening.signal]);
         const spoken = mic.listen({
           signal: quiet,
-          onPause: setPause,
           onHeard: (cutIn) => {
             setPhase('thinking');
             // Not every time, or it sounds like a machine.
@@ -226,5 +224,5 @@ export function useCall({ first, mic, sound, onOver }: Options) {
 
   const answer = useCallback((said: string | Command) => answerNow.current?.(said), []);
   const resume = useCallback(() => carryOn.current?.(), []);
-  return { turn, phase, line, pause, error, selfMark, answer, resume };
+  return { turn, phase, line, error, selfMark, answer, resume };
 }

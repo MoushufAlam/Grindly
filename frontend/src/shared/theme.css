@@ -258,8 +258,7 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
 .caption p { margin: 0 auto 0.35rem; max-width: 40rem; }
 .asked { font: 500 clamp(1.2rem, 3.5vw, 1.5rem)/1.4 var(--font); }
 .captions { margin: 0; padding: 0.6rem 1rem; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
-.hint { position: relative; margin: 0 auto; padding-bottom: 0.4rem; min-width: 16rem; min-height: 2rem; text-align: center; color: var(--muted); }
-.hint i { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--accent); transform-origin: left; }
+.hint { margin: 0 auto; min-width: 16rem; min-height: 2rem; text-align: center; color: var(--muted); }
 .typebox { gap: 0.6rem; width: 100%; max-width: 40rem; margin: 0 auto; }
 .typebox .row button { flex: 1; }
 .call-mark { width: 100%; max-width: 40rem; margin: 0 auto; flex: 1; }

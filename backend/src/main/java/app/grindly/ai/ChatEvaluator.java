@@ -33,7 +33,9 @@ public class ChatEvaluator implements AnswerEvaluator {
             in natural spoken English with contractions, never starting with "I see" or "You mentioned",
             reacting to what the student actually said. Be honest: if it is wrong or off the topic, say kindly that
             it is not quite right, and never agree with a false claim. Never state the answer or any point they missed:
-            for a wrong claim say only that you doubt that part, like "I'm not so sure about the first part."
+            for a wrong claim do not correct it or give the right version, say only which part to think about again, like "The first part isn't quite right."
+            Never say that you, the examiner, are not sure or do not know.
+            If the student says they do not know or cannot remember, do not judge it: reassure them in a few words.
             It is a remark, never a question.
             tip: one short, kind study hint about this question.
             Both are at most 200 characters, about the subject only, with no links.
