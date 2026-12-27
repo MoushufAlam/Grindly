@@ -7,7 +7,7 @@ import { parts, spoken } from './spoken.mjs';
 
 const PORT = Number(process.env.PORT ?? 8880);
 const HOST = process.env.HOST ?? '127.0.0.1';
-const VOICE = process.env.VOICE ?? 'am_michael';
+const VOICE = process.env.VOICE ?? 'bm_fable';
 const SPEED = Number(process.env.SPEED ?? 0.95);
 const MAX_BODY = 8_000;
 const MAX_WAITING = 20;

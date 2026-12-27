@@ -86,3 +86,9 @@
 - voice/spoken.mjs rewrites text for speaking: "Hmm" is dropped (read as "ham"), 1:N becomes "one to many", 3NF "third normal form".
 - kokoro-js 1.2.1 was last updated in May 2025. npm audit reports high-severity issues in sharp (images) and tar (install only), with no fix for sharp. The service handles neither images nor archives and is not public. Check again before launch.
 - Licence: the pronunciation part contains GPL-3.0 code. It stays in the separate service and is not given to users. Confirm in the legal review.
+
+## The Kokoro voice is now Fable (2026-12-27)
+- After 16 more samples the owner picked, in this order: Supertonic M3, Aura-2 Thalia, Aura-2 Hermes, Kokoro Fable, Aura-2 Draco, Aura-2 Helena.
+- Supertonic M3 was tried first (faster, lighter) but dropped or garbled words: "ON DELETE CASCADE" lost a word, and DML and BCNF came out wrong. More steps, slower speed and other spellings did not fix it. An examiner must be understood, so it was rejected.
+- Fable ("bm_fable", British) read ten test lines correctly. It replaces Michael; same service and licence. The Aura-2 voices have a daily limit.
+- VOICE_NAME is part of the key for kept questions, so a new voice never plays old recordings. Change it together with the voice in voice/server.mjs, then rerun frontend/scripts/voice.mjs.

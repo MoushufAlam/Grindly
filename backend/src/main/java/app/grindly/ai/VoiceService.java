@@ -105,7 +105,7 @@ public class VoiceService {
 
     private String key(String text) {
         try {
-            String voice = own != null ? "own" : ai.voiceModel() + '\n' + ai.voiceSpeaker();
+            String voice = own != null ? "own\n" + ai.voiceName() : ai.voiceModel() + '\n' + ai.voiceSpeaker();
             String all = voice + '\n' + text;
             return HexFormat.of().formatHex(
                     MessageDigest.getInstance("SHA-256").digest(all.getBytes(StandardCharsets.UTF_8)));
