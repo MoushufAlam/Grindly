@@ -13,10 +13,52 @@
   --mid: light-dark(#faeec8, #4a3d17);
   --bad: light-dark(#f9dfdd, #502a29);
   --desk: #3b4147;
+  --coat: #6b7c99;
+  --lapel: #4d5d79;
   --shadow: 0 1px 2px rgb(20 25 30 / 0.05);
   --space: 1rem;
   --radius: 8px;
   --font: "Source Sans 3 Variable", system-ui, sans-serif;
+}
+/* Colour choices from Settings. The values above are the default, grey. */
+:root[data-colour="blue"] {
+  --bg: light-dark(#f5f7fa, #19212b);
+  --surface: light-dark(#ffffff, #232d39);
+  --text: light-dark(#1d2733, #e9eef4);
+  --muted: light-dark(#566272, #a9b6c5);
+  --accent: light-dark(#2459a9, #93bcf2);
+  --accent-soft: light-dark(#e3ecf8, #27405f);
+  --on-accent: light-dark(#ffffff, #0f2440);
+  --border: light-dark(#dfe5ec, #3b4857);
+  --desk: light-dark(#dce6f2, #304256);
+  --coat: light-dark(#34495e, #5f7c9b);
+  --lapel: light-dark(#24364a, #46607c);
+}
+:root[data-colour="green"] {
+  --bg: light-dark(#f5f7f4, #19211c);
+  --surface: light-dark(#ffffff, #232d27);
+  --text: light-dark(#1f2a24, #e8efea);
+  --muted: light-dark(#56665d, #a8b8ae);
+  --accent: light-dark(#23654a, #8fd0b0);
+  --accent-soft: light-dark(#e1eee6, #28483a);
+  --on-accent: light-dark(#ffffff, #0d2b1e);
+  --border: light-dark(#dde4de, #3b4a41);
+  --desk: light-dark(#dbe7de, #30443a);
+  --coat: light-dark(#3d5347, #64836f);
+  --lapel: light-dark(#2c4036, #4a6656);
+}
+:root[data-colour="amber"] {
+  --bg: light-dark(#f7f7f6, #211f1c);
+  --surface: light-dark(#ffffff, #2d2a26);
+  --text: light-dark(#262422, #f0ece6);
+  --muted: light-dark(#66615c, #b9b1a7);
+  --accent: light-dark(#935600, #efbd6c);
+  --accent-soft: light-dark(#f8ecd4, #4d3b1c);
+  --on-accent: light-dark(#ffffff, #2f1e03);
+  --border: light-dark(#e4e2df, #494540);
+  --desk: light-dark(#f6e7c8, #4a4031);
+  --coat: light-dark(#4a4540, #827869);
+  --lapel: light-dark(#35312d, #625a4e);
 }
 :root[data-theme="dark"] { color-scheme: dark; }
 :root[data-theme="device"] { color-scheme: light dark; }
@@ -174,6 +216,16 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
 @media (max-width: 45.99rem) { .lobby-preview { order: 1; } }
 @media (min-width: 46rem) { .lobby { grid-template-columns: 1.2fr 1fr; gap: 2rem; } .lobby-preview .tile { height: 19rem; } }
 .ways { border: 0; background: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.coat { fill: var(--coat); }
+.lapel { fill: var(--lapel); }
+.ways.colours { margin: 1.25rem 0; }
+@media (min-width: 34rem) { .ways.colours { grid-template-columns: repeat(4, 1fr); } }
+.ways .swatch { display: flex; align-items: center; justify-content: space-between; flex: 1; }
+.swatch i { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 5px solid; }
+.swatch .grey { background: #3b5bab; border-color: #3b4147; }
+.swatch .blue { background: #2459a9; border-color: #c3d6ec; }
+.swatch .green { background: #23654a; border-color: #bcd6c4; }
+.swatch .amber { background: #935600; border-color: #f2d798; }
 .ways.three { grid-template-columns: repeat(3, 1fr); }
 .ways legend { float: none; padding: 0 0 0.5rem; }
 .ways label { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.8rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; }
@@ -185,8 +237,9 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
 .mic-check { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0; }
 .mic-check.ok { font-weight: 600; }
 
-/* The call fills the screen, like any video call. It is always dark, whatever the pages use. */
-.call { color-scheme: dark; color: var(--text); position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem max(0.75rem, calc(50vw - 34rem)) calc(0.75rem + env(safe-area-inset-bottom)); background: var(--bg); overflow-y: auto; }
+/* The call fills the screen, like any video call. With grey it is always dark, like Teams or Zoom. */
+:root:not([data-colour]) .call, :root[data-colour="grey"] .call { color-scheme: dark; }
+.call { color: var(--text); position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem max(0.75rem, calc(50vw - 34rem)) calc(0.75rem + env(safe-area-inset-bottom)); background: var(--bg); overflow-y: auto; }
 .call header { max-width: none; padding: 0; flex-wrap: nowrap; gap: 1rem; font-variant-numeric: tabular-nums; }
 .call h1 { flex: 1; margin: 0; font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stage { flex: 1; min-height: 14rem; position: relative; display: grid; gap: 0.75rem; }

@@ -101,7 +101,13 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   expect(await background()).not.toBe(light);
   await page.reload();
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
-  expect(await background()).not.toBe(light);
+  const darkGrey = await background();
+  expect(darkGrey).not.toBe(light);
+  await page.getByRole('radio', { name: 'Green' }).check();
+  expect(await background()).not.toBe(darkGrey);
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Green' })).toBeChecked();
+  expect(await background()).not.toBe(darkGrey);
   await noSidewaysScroll(page);
 
   await page.getByLabel('Your password').fill(password);

@@ -2,9 +2,9 @@
 export function Examiner({ talking = false }: { talking?: boolean }) {
   return (
     <svg className={talking ? 'examiner talking' : 'examiner'} viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <path d="M22 200c2-40 30-54 78-54s76 14 78 54z" fill="#6b7c99" />
+      <path d="M22 200c2-40 30-54 78-54s76 14 78 54z" className="coat" />
       <path d="M78 146l22 34 22-34-8-8H86z" fill="#ffffff" />
-      <path d="M78 144l-14 12 30 44h6v-20zM122 144l14 12-30 44h-6v-20z" fill="#4d5d79" />
+      <path d="M78 144l-14 12 30 44h6v-20zM122 144l14 12-30 44h-6v-20z" className="lapel" />
       <path d="M84 118h32v26c0 9-32 9-32 0z" fill="#b97f5a" />
       <ellipse cx="100" cy="86" rx="35" ry="42" fill="#cd9570" />
       <path d="M63 92c-6-42 12-62 38-62s43 20 36 62c-3-20-10-31-20-36-14 8-34 10-46 8-4 6-7 15-8 28z" fill="#1d1614" />

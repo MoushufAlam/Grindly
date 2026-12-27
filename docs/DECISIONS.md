@@ -61,3 +61,4 @@
 - Later: use the same call for job interviews once there are interview questions.
 - Colours: the owner rejected the warm cream theme and picked, from four samples, white pages with a dark grey call and blue buttons.
 - Pages are light by default and ignore the device dark mode unless the student picks Dark or Device in Settings: the owner uses dark mode and had been judging an automatic dark version nobody had chosen.
+- The owner liked all four colour samples, so all are offered in Settings. Grey stays the default.

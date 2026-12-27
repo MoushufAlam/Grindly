@@ -2,7 +2,7 @@
 
 - Phone first: design at 360px width, then scale up.
 - One main action per screen. Practice and viva screens show only the question, answer box and that action.
-- Colours, spacing, radius and fonts are CSS variables. Pages are light by default, with Light, Dark and Device in Settings; the call is always dark.
+- Colours, spacing, radius and fonts are CSS variables. Pages are light by default, with Light, Dark and Device in Settings, in four colours: grey (default), blue, green, amber. With grey, the call is always dark. A new colour must keep AA contrast.
 - Base text 16px or more, touch targets 44px or more, WCAG AA contrast, full keyboard use, visible focus.
 - Every screen has loading, empty, error and offline states.
 - Never lose a typed answer on refresh or failed request.
