@@ -1,0 +1,587 @@
+[
+  {
+    "id": "os-021",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "easy",
+    "important": true,
+    "question": "Why does an operating system need CPU scheduling?",
+    "modelAnswer": "Scheduling decides which ready process runs next, so that the CPU stays busy while others wait for I/O and work is shared fairly with good response.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Chooses the next ready process"
+      },
+      {
+        "id": "k2",
+        "text": "Keeps the CPU busy"
+      },
+      {
+        "id": "k3",
+        "text": "Balances fairness and response"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What is the dispatcher?",
+        "answer": "The part that actually gives the CPU to the chosen process: it switches context and returns to user mode."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-022",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is the difference between preemptive and non-preemptive scheduling?",
+    "modelAnswer": "In non-preemptive scheduling a process keeps the CPU until it blocks or finishes. In preemptive scheduling the operating system can take the CPU away, for example when a time slice ends.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Non-preemptive: runs until it blocks or finishes"
+      },
+      {
+        "id": "k2",
+        "text": "Preemptive: the OS can take the CPU away"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What problem can preemption introduce?",
+        "answer": "Race conditions on shared data, if a process is interrupted while updating it."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-023",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "easy",
+    "important": true,
+    "question": "Define turnaround time, waiting time and response time.",
+    "modelAnswer": "Turnaround time is from submission to completion. Waiting time is the total time spent in the ready queue. Response time is from submission to the first response.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Turnaround: submission to completion"
+      },
+      {
+        "id": "k2",
+        "text": "Waiting: time in the ready queue"
+      },
+      {
+        "id": "k3",
+        "text": "Response: time to first response"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What is throughput?",
+        "answer": "The number of processes completed per unit of time."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-024",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "easy",
+    "important": true,
+    "question": "How does first come, first served scheduling work, and what is its weakness?",
+    "modelAnswer": "Processes run in the order they arrive, without preemption. A long process can make many short ones wait behind it, called the convoy effect.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Runs in arrival order, non-preemptive"
+      },
+      {
+        "id": "k2",
+        "text": "Convoy effect: short jobs stuck behind long ones"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Can it cause starvation?",
+        "answer": "No, every process eventually reaches the front, assuming each one finishes or blocks."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-025",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is shortest job first scheduling, and why is it hard to use?",
+    "modelAnswer": "It runs the process with the smallest next CPU burst, which gives the minimum average waiting time for a given set of processes. The burst length is not known in advance, so it has to be predicted.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Picks the shortest next CPU burst"
+      },
+      {
+        "id": "k2",
+        "text": "Gives minimum average waiting time"
+      },
+      {
+        "id": "k3",
+        "text": "Burst length must be estimated"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "How is the next burst commonly predicted?",
+        "answer": "By an exponential average of previous burst lengths."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-026",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is shortest remaining time first?",
+    "modelAnswer": "It is the preemptive version of shortest job first. When a new process arrives with a shorter burst than what is left of the running one, the CPU switches to it.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Preemptive form of shortest job first"
+      },
+      {
+        "id": "k2",
+        "text": "Switches when a shorter job arrives"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What can happen to long processes?",
+        "answer": "They may starve if short ones keep arriving."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-027",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "easy",
+    "important": true,
+    "question": "How does round robin scheduling work?",
+    "modelAnswer": "Each ready process gets the CPU for a fixed time quantum in a circular queue. If it does not finish, it is preempted and moved to the back.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Fixed time quantum"
+      },
+      {
+        "id": "k2",
+        "text": "Circular ready queue"
+      },
+      {
+        "id": "k3",
+        "text": "Preempted process goes to the back"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "What happens if the quantum is very large?",
+        "answer": "Round robin behaves like first come, first served."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-028",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "medium",
+    "important": true,
+    "question": "How does the size of the time quantum affect round robin?",
+    "modelAnswer": "A very small quantum gives quick response but wastes time on context switches. A very large one reduces overhead but response becomes slow, like first come, first served.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Small quantum: much switching overhead"
+      },
+      {
+        "id": "k2",
+        "text": "Large quantum: poor response, like FCFS"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What is a sensible choice?",
+        "answer": "Large compared with the context switch time, but long enough that most CPU bursts finish within it."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-029",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is priority scheduling, and what problem can it cause?",
+    "modelAnswer": "The CPU goes to the highest priority ready process. Low priority processes may starve. Aging, which gradually raises the priority of waiting processes, solves this.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Highest priority runs first"
+      },
+      {
+        "id": "k2",
+        "text": "Low priority processes can starve"
+      },
+      {
+        "id": "k3",
+        "text": "Aging prevents starvation"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Is shortest job first a kind of priority scheduling?",
+        "answer": "Yes, where the priority is the predicted burst length: shorter means higher."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-030",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "hard",
+    "important": false,
+    "question": "How does a multilevel feedback queue work?",
+    "modelAnswer": "There are several ready queues with different priorities. A process that uses its whole quantum moves down, while one that gives up the CPU early stays high. Lower queues can be given longer quanta, and aging moves waiting processes up.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Several queues with different priorities"
+      },
+      {
+        "id": "k2",
+        "text": "Processes move between queues by behaviour"
+      },
+      {
+        "id": "k3",
+        "text": "Favours I/O-bound and short jobs"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "How does it differ from a multilevel queue?",
+        "answer": "In a multilevel queue a process stays in its queue permanently."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-031",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between CPU-bound and I/O-bound processes?",
+    "modelAnswer": "A CPU-bound process spends most of its time computing, with long CPU bursts. An I/O-bound process has short bursts and often waits for I/O.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "CPU-bound: long CPU bursts"
+      },
+      {
+        "id": "k2",
+        "text": "I/O-bound: short bursts and frequent waiting"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why should a scheduler keep a mix of both?",
+        "answer": "So that both the CPU and the devices stay busy."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-032",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is priority inversion, and how is it handled?",
+    "modelAnswer": "A high priority task waits for a lock held by a low priority task, while a medium priority task preempts the low one and delays both. Priority inheritance temporarily raises the holder to the waiter priority.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "High priority task blocked by a lock held by a low one"
+      },
+      {
+        "id": "k2",
+        "text": "A medium task prolongs the delay"
+      },
+      {
+        "id": "k3",
+        "text": "Priority inheritance fixes it"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "What is another protocol for this?",
+        "answer": "Priority ceiling, where holding a lock raises a task to a preset ceiling priority."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-033",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "medium",
+    "important": false,
+    "question": "Three processes arrive together with bursts 24, 3 and 3, in that order. What is the average waiting time under first come, first served?",
+    "modelAnswer": "They wait 0, 24 and 27, so the average is 17. Running the two short ones first would give 0, 3 and 6, an average of 3.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Waiting times 0, 24 and 27"
+      },
+      {
+        "id": "k2",
+        "text": "Average is 17"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What would shortest job first give here?",
+        "answer": "Waiting times 0, 3 and 6, an average of 3."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-034",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the response ratio in highest response ratio next scheduling?",
+    "modelAnswer": "The response ratio is (waiting time + burst time) divided by burst time, and the highest runs next. It favours short jobs but long waiting raises a job ratio, so none starve.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "(Waiting + burst) / burst"
+      },
+      {
+        "id": "k2",
+        "text": "Favours short jobs"
+      },
+      {
+        "id": "k3",
+        "text": "Waiting raises priority, preventing starvation"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Is it preemptive?",
+        "answer": "No, it is normally non-preemptive."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-035",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is processor affinity?",
+    "modelAnswer": "It is the tendency to keep a process on the same core, so it can reuse data already in that core cache. Soft affinity is a preference; hard affinity is a restriction.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Keeping a process on the same processor"
+      },
+      {
+        "id": "k2",
+        "text": "Benefits from a warm cache"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What can work against it?",
+        "answer": "Load balancing, which moves processes to less busy cores."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-036",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is load balancing on a multiprocessor?",
+    "modelAnswer": "It spreads ready processes across processors so none is idle while others are overloaded. In push migration a task moves work away from busy processors; in pull migration an idle processor takes work.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Spreads work across processors"
+      },
+      {
+        "id": "k2",
+        "text": "Push and pull migration"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What is its cost?",
+        "answer": "A moved process loses the data it had cached on the old processor."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-037",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "hard",
+    "important": false,
+    "question": "How do hard and soft real-time systems differ in scheduling?",
+    "modelAnswer": "In a hard real-time system missing a deadline is a failure, so scheduling must guarantee deadlines. In a soft real-time system occasional misses only lower quality, so priority is enough.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Hard: deadlines must be guaranteed"
+      },
+      {
+        "id": "k2",
+        "text": "Soft: occasional misses are tolerated"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Name a real-time scheduling algorithm.",
+        "answer": "Rate monotonic with fixed priorities, or earliest deadline first."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-038",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "hard",
+    "important": false,
+    "question": "Compare rate monotonic and earliest deadline first scheduling.",
+    "modelAnswer": "Rate monotonic gives fixed priorities, higher for shorter periods. Earliest deadline first changes priorities so the nearest deadline runs, and on one processor it can meet all deadlines up to 100 percent utilisation for independent periodic tasks.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Rate monotonic: fixed priority by period"
+      },
+      {
+        "id": "k2",
+        "text": "EDF: dynamic priority by deadline"
+      },
+      {
+        "id": "k3",
+        "text": "EDF can use up to full utilisation on one processor"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "What utilisation does rate monotonic guarantee for many tasks?",
+        "answer": "About 69 percent, the limit of n(2^(1/n) - 1)."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-039",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What is the ready queue?",
+    "modelAnswer": "It is the set of processes in memory that are ready to run and waiting for the CPU. The scheduler picks from it, and it need not be first in, first out.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Processes ready and waiting for the CPU"
+      },
+      {
+        "id": "k2",
+        "text": "The scheduler chooses from it"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Where does a process wait for a disk request?",
+        "answer": "In the queue for that device, not the ready queue."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-040",
+    "subject": "Operating Systems",
+    "topic": "CPU Scheduling",
+    "difficulty": "medium",
+    "important": false,
+    "question": "When can a scheduling decision take place?",
+    "modelAnswer": "When a process switches from running to waiting, from running to ready, from waiting to ready, or terminates. If it happens only on waiting or termination, scheduling is non-preemptive.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "When a process blocks or terminates"
+      },
+      {
+        "id": "k2",
+        "text": "When it is interrupted or another becomes ready"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Which of these cases need preemption?",
+        "answer": "Running to ready, and waiting to ready."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  }
+]

@@ -1,0 +1,609 @@
+[
+  {
+    "id": "os-001",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is an operating system, and what are its main jobs?",
+    "modelAnswer": "An operating system is the software that manages the hardware and gives programs a simpler interface to it. It manages processes, memory, files and devices, and enforces protection between users and programs.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Software between programs and hardware"
+      },
+      {
+        "id": "k2",
+        "text": "Manages processes, memory, files and devices"
+      },
+      {
+        "id": "k3",
+        "text": "Provides protection and security"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Is a web browser part of the operating system?",
+        "answer": "No. It is an application that runs on top of the operating system, even when it ships with it."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-002",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is the difference between a program and a process?",
+    "modelAnswer": "A program is a passive set of instructions stored on disk. A process is a program in execution, with its own program counter, registers, memory and resources.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A program is passive code on disk"
+      },
+      {
+        "id": "k2",
+        "text": "A process is a program in execution"
+      },
+      {
+        "id": "k3",
+        "text": "A process has its own state and resources"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Can one program give rise to several processes?",
+        "answer": "Yes. Running it several times creates separate processes, each with its own state."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-003",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What are the states of a process?",
+    "modelAnswer": "A process is new when being created, ready when waiting for the CPU, running when executing, waiting when blocked for an event such as I/O, and terminated when finished.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "New, ready, running, waiting, terminated"
+      },
+      {
+        "id": "k2",
+        "text": "Ready waits for the CPU; waiting waits for an event"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Can a waiting process move straight to running?",
+        "answer": "No. When its event happens it becomes ready, and the scheduler later picks it to run."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-004",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is a process control block?",
+    "modelAnswer": "A process control block is the data structure the kernel keeps for each process. It holds the process id, state, program counter, registers, scheduling and memory information, and open files.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Kernel data structure, one per process"
+      },
+      {
+        "id": "k2",
+        "text": "Stores state, program counter and registers"
+      },
+      {
+        "id": "k3",
+        "text": "Also holds memory, scheduling and file information"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Why must registers be saved in it?",
+        "answer": "So the process can later resume exactly where it stopped."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-005",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What happens during a context switch?",
+    "modelAnswer": "The kernel saves the running process state into its process control block and loads the saved state of another process. It is overhead, because no user work is done meanwhile.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Save the state of the current process"
+      },
+      {
+        "id": "k2",
+        "text": "Load the state of the next process"
+      },
+      {
+        "id": "k3",
+        "text": "It is pure overhead"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why is switching between threads of one process usually cheaper?",
+        "answer": "They share the address space, so memory mappings need not change."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-006",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a thread, and how is it different from a process?",
+    "modelAnswer": "A thread is a unit of execution inside a process. Threads of one process share its code, data and open files but each has its own program counter, registers and stack. Processes are isolated from each other.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A thread is a unit of execution within a process"
+      },
+      {
+        "id": "k2",
+        "text": "Threads share memory and files"
+      },
+      {
+        "id": "k3",
+        "text": "Each thread has its own stack and registers"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What is a risk of threads sharing memory?",
+        "answer": "Race conditions, and a fault in one thread can bring down the whole process."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-007",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": false,
+    "question": "Compare user-level and kernel-level threads.",
+    "modelAnswer": "User-level threads are managed by a library without the kernel knowing, so switching is fast, but one blocking system call can block them all. Kernel-level threads are scheduled by the kernel, can run on different cores and block separately, but cost more to manage.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "User threads are managed by a library and are fast"
+      },
+      {
+        "id": "k2",
+        "text": "A blocking call can block all user threads"
+      },
+      {
+        "id": "k3",
+        "text": "Kernel threads are scheduled by the kernel and can run in parallel"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What is the many-to-one model?",
+        "answer": "Many user threads are mapped onto a single kernel thread."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-008",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What does the fork system call do in Unix?",
+    "modelAnswer": "fork creates a child process that is a copy of the parent. It returns zero in the child and the child process id in the parent, and returns -1 if it fails.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Creates a child that copies the parent"
+      },
+      {
+        "id": "k2",
+        "text": "Returns 0 in the child"
+      },
+      {
+        "id": "k3",
+        "text": "Returns the child id in the parent"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "What does exec usually do after fork?",
+        "answer": "It replaces the child process image with a new program."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-009",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "hard",
+    "important": true,
+    "question": "What are zombie and orphan processes?",
+    "modelAnswer": "A zombie has finished but still has an entry in the process table because its parent has not read its exit status. An orphan is still running after its parent has ended, and is adopted by init or a similar process.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Zombie: finished but not yet waited for"
+      },
+      {
+        "id": "k2",
+        "text": "Orphan: parent ended while it still runs"
+      },
+      {
+        "id": "k3",
+        "text": "Orphans are adopted by init or a subreaper"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "How is a zombie removed?",
+        "answer": "The parent calls wait, or the parent ends and init reaps it."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-010",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What are the ways processes can communicate?",
+    "modelAnswer": "Processes communicate through shared memory, where they read and write a common region and must synchronize, or through message passing, such as pipes, message queues and sockets, where the kernel moves the data.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Shared memory"
+      },
+      {
+        "id": "k2",
+        "text": "Message passing such as pipes, queues or sockets"
+      },
+      {
+        "id": "k3",
+        "text": "Shared memory needs synchronization"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Which is usually faster for large amounts of data?",
+        "answer": "Shared memory, because data is not copied through the kernel each time."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-011",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a system call?",
+    "modelAnswer": "A system call is how a user program asks the kernel for a service, such as reading a file or creating a process. It switches the CPU from user mode to kernel mode in a controlled way.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A request from a program to the kernel"
+      },
+      {
+        "id": "k2",
+        "text": "Switches from user mode to kernel mode"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Why not let programs access hardware directly?",
+        "answer": "A faulty or hostile program could damage data or other programs."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-012",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is the difference between user mode and kernel mode?",
+    "modelAnswer": "In user mode code cannot run privileged instructions or touch protected memory. In kernel mode it has full access to the hardware. A mode bit in the CPU records which is active.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "User mode is restricted"
+      },
+      {
+        "id": "k2",
+        "text": "Kernel mode can run privileged instructions"
+      },
+      {
+        "id": "k3",
+        "text": "The CPU tracks the mode in hardware"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Give an example of a privileged instruction.",
+        "answer": "Disabling interrupts, or halting the processor."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-013",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is an interrupt, and how is it different from a trap?",
+    "modelAnswer": "An interrupt is a signal, usually from hardware, that makes the CPU pause and run a handler. A trap is raised by the running program itself, either deliberately as in a system call or through an error such as divide by zero.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "An interrupt makes the CPU run a handler"
+      },
+      {
+        "id": "k2",
+        "text": "Interrupts come from hardware and are asynchronous"
+      },
+      {
+        "id": "k3",
+        "text": "Traps come from the running instruction and are synchronous"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What is the interrupt vector?",
+        "answer": "A table of addresses of the handlers, indexed by interrupt number."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-014",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": false,
+    "question": "Compare monolithic kernels and microkernels.",
+    "modelAnswer": "A monolithic kernel runs most services, such as file systems and drivers, in kernel space, which is fast but a bug can crash everything. A microkernel keeps only essentials in the kernel and runs services in user space, which is safer but needs more message passing.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Monolithic: services run in kernel space"
+      },
+      {
+        "id": "k2",
+        "text": "Microkernel: minimal kernel, services in user space"
+      },
+      {
+        "id": "k3",
+        "text": "Speed against isolation and reliability"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "What usually stays inside a microkernel?",
+        "answer": "Low-level address space management, scheduling and inter-process communication."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-015",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What is multiprogramming, and how does it differ from multitasking?",
+    "modelAnswer": "Multiprogramming keeps several programs in memory so the CPU can switch to another when one waits for I/O. Multitasking, or time sharing, also switches on a short time slice so users get quick responses.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Multiprogramming keeps several programs in memory to use the CPU well"
+      },
+      {
+        "id": "k2",
+        "text": "Multitasking switches on time slices for responsiveness"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "How is multiprocessing different?",
+        "answer": "It uses more than one processor or core, so work truly runs at the same time."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-016",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between concurrency and parallelism?",
+    "modelAnswer": "Concurrency means several tasks make progress over the same period, possibly by taking turns on one core. Parallelism means tasks actually execute at the same instant on different cores.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Concurrency: overlapping progress"
+      },
+      {
+        "id": "k2",
+        "text": "Parallelism: simultaneous execution on multiple cores"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Can a single-core machine be concurrent?",
+        "answer": "Yes, by interleaving tasks, though it cannot run them in parallel."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-017",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the degree of multiprogramming, and which scheduler controls it?",
+    "modelAnswer": "It is the number of processes in memory. The long-term, or job, scheduler controls it by deciding which jobs are admitted.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Number of processes in memory"
+      },
+      {
+        "id": "k2",
+        "text": "Controlled by the long-term scheduler"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What does the short-term scheduler do?",
+        "answer": "It picks which ready process gets the CPU next."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-018",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is swapping, and what does the medium-term scheduler do?",
+    "modelAnswer": "Swapping moves a whole process from memory to disk and brings it back later. The medium-term scheduler decides what to swap out, lowering the degree of multiprogramming when memory is short.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Moving a process between memory and disk"
+      },
+      {
+        "id": "k2",
+        "text": "Medium-term scheduler reduces memory pressure"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why is swapping expensive?",
+        "answer": "Disk transfer is far slower than memory access."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-019",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is copy-on-write in the context of fork?",
+    "modelAnswer": "After fork, parent and child share the same physical pages marked read-only. A page is copied only when either one writes to it, which makes fork cheap, especially when exec follows.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Parent and child share pages at first"
+      },
+      {
+        "id": "k2",
+        "text": "A page is copied only on write"
+      },
+      {
+        "id": "k3",
+        "text": "Makes process creation cheaper"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What hardware event triggers the copy?",
+        "answer": "A page fault caused by writing to a read-only page."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-020",
+    "subject": "Operating Systems",
+    "topic": "Processes and Threads",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a thread pool, and why use one?",
+    "modelAnswer": "A thread pool is a set of threads created in advance that take tasks from a queue. It avoids the cost of creating a thread per request and limits how many run at once.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Pre-created threads that take queued tasks"
+      },
+      {
+        "id": "k2",
+        "text": "Saves creation cost"
+      },
+      {
+        "id": "k3",
+        "text": "Limits resource use"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What happens if the pool is too small?",
+        "answer": "Tasks wait in the queue and response time rises."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  }
+]

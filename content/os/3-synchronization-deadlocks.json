@@ -1,0 +1,602 @@
+[
+  {
+    "id": "os-041",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a race condition?",
+    "modelAnswer": "A race condition happens when several threads or processes use shared data at the same time and the result depends on the order in which they run.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Concurrent access to shared data"
+      },
+      {
+        "id": "k2",
+        "text": "Result depends on timing or order"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "How can two increments of a counter lose one update?",
+        "answer": "Both read the old value, each adds one, and both write the same result."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-042",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a critical section, and what must a solution to it guarantee?",
+    "modelAnswer": "It is the part of code that accesses shared data. A solution must give mutual exclusion, progress and bounded waiting.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Code that accesses shared data"
+      },
+      {
+        "id": "k2",
+        "text": "Mutual exclusion"
+      },
+      {
+        "id": "k3",
+        "text": "Progress and bounded waiting"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "What does bounded waiting mean?",
+        "answer": "There is a limit on how many times others may enter before a waiting process gets its turn."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-043",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a mutex?",
+    "modelAnswer": "A mutex is a lock that only one thread can hold at a time. A thread locks it before the critical section and the same thread unlocks it after.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A lock held by one thread at a time"
+      },
+      {
+        "id": "k2",
+        "text": "Gives mutual exclusion"
+      },
+      {
+        "id": "k3",
+        "text": "Released by the thread that locked it"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What happens to a second thread that tries to lock it?",
+        "answer": "It waits until the lock is released."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-044",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a semaphore?",
+    "modelAnswer": "A semaphore is an integer changed only by two atomic operations, wait and signal. Wait lowers it and blocks if none is available; signal raises it or wakes a waiter.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "An integer with atomic wait and signal"
+      },
+      {
+        "id": "k2",
+        "text": "Wait may block the caller"
+      },
+      {
+        "id": "k3",
+        "text": "Signal releases or wakes a waiter"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What is the difference between binary and counting semaphores?",
+        "answer": "A binary one is 0 or 1; a counting one can allow several units of a resource."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-045",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is the difference between a mutex and a binary semaphore?",
+    "modelAnswer": "A mutex has ownership: only the thread that locked it should unlock it, and it is used for mutual exclusion. A semaphore has no owner, so one thread can signal what another waits for, which suits signalling.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A mutex has an owner"
+      },
+      {
+        "id": "k2",
+        "text": "A semaphore can be signalled by any thread"
+      },
+      {
+        "id": "k3",
+        "text": "Mutex for exclusion, semaphore for signalling"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Why does ownership help with priority inversion?",
+        "answer": "The system knows which thread to boost."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-046",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a spinlock, and when is it useful?",
+    "modelAnswer": "A spinlock makes a waiting thread loop until the lock is free. It wastes CPU, but on a multiprocessor it is useful when the lock is held very briefly, as it avoids two context switches.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Waits by busy looping"
+      },
+      {
+        "id": "k2",
+        "text": "Good for very short critical sections on multiprocessors"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why is it a poor idea on a single core?",
+        "answer": "The holder cannot run and release the lock while the waiter is spinning."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-047",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a monitor?",
+    "modelAnswer": "A monitor is a language construct that groups shared data with the procedures that use it and lets only one thread be active inside at a time. Condition variables let threads wait inside it.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Shared data with its procedures"
+      },
+      {
+        "id": "k2",
+        "text": "Only one thread active inside"
+      },
+      {
+        "id": "k3",
+        "text": "Uses condition variables to wait"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "What does wait on a condition variable do?",
+        "answer": "It releases the monitor lock and suspends the thread until it is signalled."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-048",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": true,
+    "question": "Describe the producer-consumer problem and how semaphores solve it.",
+    "modelAnswer": "A producer adds items to a bounded buffer and a consumer removes them. Semaphores count empty and full slots, and a mutex protects the buffer, so the producer waits when it is full and the consumer when it is empty.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Producer and consumer share a bounded buffer"
+      },
+      {
+        "id": "k2",
+        "text": "Semaphores count empty and full slots"
+      },
+      {
+        "id": "k3",
+        "text": "A mutex protects the buffer"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What goes wrong if the producer takes the mutex before waiting for an empty slot?",
+        "answer": "With a full buffer it holds the mutex while blocked, so the consumer cannot free a slot: deadlock."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-049",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the readers-writers problem?",
+    "modelAnswer": "Many readers may read shared data together, but a writer needs exclusive access. A solution must allow this without starving readers or writers.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Readers may share"
+      },
+      {
+        "id": "k2",
+        "text": "A writer needs exclusive access"
+      },
+      {
+        "id": "k3",
+        "text": "Starvation must be considered"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Who can starve if readers are always preferred?",
+        "answer": "Writers, when new readers keep arriving."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-050",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the dining philosophers problem, and how can deadlock be avoided?",
+    "modelAnswer": "Five philosophers share five forks and each needs two to eat. If all take the left fork first they deadlock. Ordering the forks, letting at most four sit, or taking both forks together avoids it.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Each needs two shared forks"
+      },
+      {
+        "id": "k2",
+        "text": "All taking one fork causes deadlock"
+      },
+      {
+        "id": "k3",
+        "text": "Break it by ordering or limiting"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Which deadlock condition does ordering the forks break?",
+        "answer": "Circular wait."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-051",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a deadlock?",
+    "modelAnswer": "A deadlock is a situation in which a set of processes are each waiting for a resource held by another in the set, so none can proceed.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Processes wait for resources held by each other"
+      },
+      {
+        "id": "k2",
+        "text": "None can make progress"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "How is it different from starvation?",
+        "answer": "A starved process waits indefinitely while others still progress."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-052",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What are the four necessary conditions for deadlock?",
+    "modelAnswer": "Mutual exclusion, hold and wait, no preemption and circular wait. All four must hold at the same time.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Mutual exclusion"
+      },
+      {
+        "id": "k2",
+        "text": "Hold and wait"
+      },
+      {
+        "id": "k3",
+        "text": "No preemption"
+      },
+      {
+        "id": "k4",
+        "text": "Circular wait"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What happens if one of them is prevented?",
+        "answer": "Deadlock cannot occur."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-053",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is the difference between deadlock prevention and avoidance?",
+    "modelAnswer": "Prevention designs the rules so at least one of the four conditions can never hold. Avoidance uses knowledge of future needs and grants a request only if the system stays in a safe state.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Prevention removes a necessary condition"
+      },
+      {
+        "id": "k2",
+        "text": "Avoidance checks each request"
+      },
+      {
+        "id": "k3",
+        "text": "Avoidance needs maximum needs in advance"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "How can hold and wait be prevented?",
+        "answer": "Make a process request everything at once, or release all before asking for more."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-054",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "hard",
+    "important": true,
+    "question": "How does the banker’s algorithm work?",
+    "modelAnswer": "Each process declares its maximum need. Before granting a request, the system pretends to grant it and checks that some order exists in which every process can finish. If so it grants it, otherwise the process waits.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Processes declare maximum needs"
+      },
+      {
+        "id": "k2",
+        "text": "Pretends to grant and tests for safety"
+      },
+      {
+        "id": "k3",
+        "text": "Grants only if the state stays safe"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Is an unsafe state the same as deadlock?",
+        "answer": "No. It may lead to deadlock but need not."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-055",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a safe state?",
+    "modelAnswer": "A state is safe if there is some sequence in which every process can obtain its maximum need, using the free resources and those released by earlier processes, and finish.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A sequence exists in which all can finish"
+      },
+      {
+        "id": "k2",
+        "text": "Uses free plus released resources"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Can a safe state be deadlocked?",
+        "answer": "No."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-056",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a resource allocation graph?",
+    "modelAnswer": "It is a directed graph of processes and resources, with request edges from process to resource and assignment edges from resource to process. With single instances, a cycle means deadlock.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Shows processes, resources, requests and assignments"
+      },
+      {
+        "id": "k2",
+        "text": "A cycle means deadlock when each resource has one instance"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What does a cycle mean with multiple instances?",
+        "answer": "Deadlock is possible but not certain."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-057",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": false,
+    "question": "How can a system recover from deadlock?",
+    "modelAnswer": "It can terminate all deadlocked processes or one at a time until the cycle breaks, or preempt resources from a victim and roll it back, choosing victims to limit cost and avoid starvation.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Terminate processes"
+      },
+      {
+        "id": "k2",
+        "text": "Preempt resources and roll back"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Why count how often a process was chosen as victim?",
+        "answer": "So the same one is not picked forever."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-058",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "medium",
+    "important": false,
+    "question": "How do most general-purpose operating systems deal with deadlock?",
+    "modelAnswer": "Most ignore it, called the ostrich approach, and leave it to applications, because deadlocks are rare and prevention or avoidance is costly.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "They largely ignore it"
+      },
+      {
+        "id": "k2",
+        "text": "The cost of handling it outweighs how often it happens"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Which kind of software often detects and resolves deadlocks itself?",
+        "answer": "Database management systems, by aborting a transaction."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-059",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What are atomic instructions such as test-and-set used for?",
+    "modelAnswer": "They read and modify a memory word as one indivisible step, so they can build locks without another thread interfering between the read and the write.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Read and modify in one indivisible step"
+      },
+      {
+        "id": "k2",
+        "text": "Used to build locks"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Name another such instruction.",
+        "answer": "Compare-and-swap."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-060",
+    "subject": "Operating Systems",
+    "topic": "Synchronization and Deadlocks",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What is the difference between deadlock and livelock?",
+    "modelAnswer": "In deadlock the processes are blocked and do nothing. In livelock they keep changing state in response to each other but still make no progress.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Deadlock: blocked and idle"
+      },
+      {
+        "id": "k2",
+        "text": "Livelock: active but no progress"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "How can livelock often be broken?",
+        "answer": "By adding a random delay before retrying."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  }
+]

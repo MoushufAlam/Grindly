@@ -1,0 +1,568 @@
+[
+  {
+    "id": "os-081",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "easy",
+    "important": true,
+    "question": "What is a file system?",
+    "modelAnswer": "It is the part of the operating system that organizes data on storage into files and directories, and keeps track of names, locations, sizes and permissions.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Organizes storage into files and directories"
+      },
+      {
+        "id": "k2",
+        "text": "Tracks metadata and permissions"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Name two file systems.",
+        "answer": "For example NTFS and ext4."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-082",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is an inode?",
+    "modelAnswer": "In Unix-like file systems an inode stores a file metadata, such as size, owner, permissions, timestamps and pointers to its data blocks. It does not store the file name.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Holds file metadata"
+      },
+      {
+        "id": "k2",
+        "text": "Points to the data blocks"
+      },
+      {
+        "id": "k3",
+        "text": "Does not hold the file name"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "Where is the name kept?",
+        "answer": "In the directory entry, which maps the name to an inode number."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-083",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is the difference between a hard link and a soft link?",
+    "modelAnswer": "A hard link is another directory entry for the same inode, so the data stays while any such link exists. A soft link is a separate file holding a path, and breaks if the target is removed.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Hard link points to the same inode"
+      },
+      {
+        "id": "k2",
+        "text": "Soft link stores a path"
+      },
+      {
+        "id": "k3",
+        "text": "A soft link can dangle"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Can a hard link cross file systems?",
+        "answer": "No, because inode numbers belong to one file system."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-084",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": true,
+    "question": "Compare contiguous, linked and indexed file allocation.",
+    "modelAnswer": "Contiguous allocation stores a file in consecutive blocks: fast, but it fragments and growth is hard. Linked allocation chains blocks: no external fragmentation but poor random access. Indexed allocation keeps all block addresses in an index block: random access with some overhead.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Contiguous: fast but fragments"
+      },
+      {
+        "id": "k2",
+        "text": "Linked: flexible but slow random access"
+      },
+      {
+        "id": "k3",
+        "text": "Indexed: index block gives direct access"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What is FAT?",
+        "answer": "A form of linked allocation that keeps the links in a table."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-085",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What are the common file access methods?",
+    "modelAnswer": "Sequential access reads data in order. Direct, or random, access jumps to any block. Indexed access uses an index to find records.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Sequential"
+      },
+      {
+        "id": "k2",
+        "text": "Direct or random"
+      },
+      {
+        "id": "k3",
+        "text": "Indexed"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Which suits tape?",
+        "answer": "Sequential access."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-086",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": false,
+    "question": "How does a file system keep track of free space?",
+    "modelAnswer": "Common methods are a bitmap with one bit per block, or a linked list of free blocks, sometimes grouped or stored as runs.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Bitmap of blocks"
+      },
+      {
+        "id": "k2",
+        "text": "Linked list of free blocks"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "What is an advantage of a bitmap?",
+        "answer": "Finding runs of contiguous free blocks is easy."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-087",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is journaling in a file system?",
+    "modelAnswer": "Changes are first recorded in a log, called the journal, and then applied. After a crash the log is replayed or discarded, so the file system stays consistent without a full check.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Changes logged before being applied"
+      },
+      {
+        "id": "k2",
+        "text": "Fast, consistent recovery after a crash"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What is often journaled to save cost?",
+        "answer": "Only the metadata."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-088",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What does the open system call return in Unix, and why is it useful?",
+    "modelAnswer": "It returns a file descriptor, a small integer that identifies the open file, so later reads and writes need not look up the path again.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Returns a file descriptor"
+      },
+      {
+        "id": "k2",
+        "text": "Avoids repeated path lookup"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Which descriptors are standard input, output and error?",
+        "answer": "0, 1 and 2."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-089",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What do the read, write and execute permissions mean for a Unix file?",
+    "modelAnswer": "Read allows viewing the contents, write allows changing them and execute allows running it. They are set separately for owner, group and others.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Read, write and execute"
+      },
+      {
+        "id": "k2",
+        "text": "Set for owner, group and others"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What does execute mean on a directory?",
+        "answer": "Permission to enter it and reach the items inside."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-090",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": true,
+    "question": "What is the difference between seek time and rotational latency?",
+    "modelAnswer": "On a hard disk, seek time is the time to move the head to the right track. Rotational latency is the wait for the wanted sector to rotate under the head.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Seek: moving the head to the track"
+      },
+      {
+        "id": "k2",
+        "text": "Latency: waiting for the sector to rotate"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Do solid state drives have these delays?",
+        "answer": "No, they have no moving parts."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-091",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": true,
+    "question": "Compare the FCFS, SSTF and SCAN disk scheduling algorithms.",
+    "modelAnswer": "FCFS serves requests in arrival order. SSTF serves the nearest one next, which can starve far requests. SCAN moves the head in one direction serving requests, then reverses, like an elevator.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "FCFS: arrival order"
+      },
+      {
+        "id": "k2",
+        "text": "SSTF: nearest first, may starve"
+      },
+      {
+        "id": "k3",
+        "text": "SCAN: sweeps and reverses"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "How does C-SCAN differ?",
+        "answer": "It serves in one direction only and jumps back to the start, giving more even waiting."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-092",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "hard",
+    "important": false,
+    "question": "How does LOOK differ from SCAN?",
+    "modelAnswer": "SCAN travels to the end of the disk before reversing. LOOK reverses at the last request in that direction.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "SCAN goes to the disk end"
+      },
+      {
+        "id": "k2",
+        "text": "LOOK turns at the last request"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why is LOOK better?",
+        "answer": "It avoids needless head movement."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-093",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is the difference between RAID 0 and RAID 1?",
+    "modelAnswer": "RAID 0 stripes data across disks for speed with no redundancy. RAID 1 mirrors data, so it survives a disk failure but stores only half as much with two disks.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "RAID 0: striping, no redundancy"
+      },
+      {
+        "id": "k2",
+        "text": "RAID 1: mirroring, fault tolerant"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What does RAID 5 use for redundancy?",
+        "answer": "Parity distributed across the disks."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-094",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What is the difference between buffering and caching?",
+    "modelAnswer": "A buffer holds data temporarily while it moves between parts that work at different speeds. A cache keeps a copy of data so later accesses are faster.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Buffer: holds data in transit"
+      },
+      {
+        "id": "k2",
+        "text": "Cache: keeps a copy for reuse"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What is the risk of delayed writes in a cache?",
+        "answer": "Data can be lost in a crash before it reaches disk."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-095",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "easy",
+    "important": false,
+    "question": "What is spooling?",
+    "modelAnswer": "Spooling queues data for a slower device, such as print jobs, on disk, so programs can continue while the device works through the queue.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Queues jobs for a slow device"
+      },
+      {
+        "id": "k2",
+        "text": "The program need not wait"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why is it needed for a printer?",
+        "answer": "Only one job can print at a time."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-096",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is direct memory access?",
+    "modelAnswer": "A DMA controller moves data between a device and memory without the CPU copying each word, and interrupts the CPU when the transfer is done.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Transfer without the CPU moving each word"
+      },
+      {
+        "id": "k2",
+        "text": "Interrupt on completion"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why does it help?",
+        "answer": "The CPU can do other work during the transfer."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-097",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": false,
+    "question": "Compare polling and interrupt-driven I/O.",
+    "modelAnswer": "With polling the CPU repeatedly checks whether a device is ready. With interrupts the device signals when it is ready, so the CPU can do other work meanwhile.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Polling: CPU keeps checking"
+      },
+      {
+        "id": "k2",
+        "text": "Interrupts: device notifies the CPU"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "When can polling be better?",
+        "answer": "When the device is very fast and events are very frequent."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-098",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a device driver?",
+    "modelAnswer": "It is software that knows how to control a particular device and gives the rest of the operating system a standard interface to it.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Controls a specific device"
+      },
+      {
+        "id": "k2",
+        "text": "Presents a standard interface"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why can a faulty driver crash the system?",
+        "answer": "Many drivers run in kernel mode."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-099",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "medium",
+    "important": false,
+    "question": "What is a virtual machine, and what does a hypervisor do?",
+    "modelAnswer": "A virtual machine is a software-emulated computer running its own operating system. A hypervisor creates and runs them and shares the real hardware between them.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A software computer with its own OS"
+      },
+      {
+        "id": "k2",
+        "text": "The hypervisor shares hardware between them"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "How is a container different?",
+        "answer": "Containers share the host kernel, so they are lighter."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "os-100",
+    "subject": "Operating Systems",
+    "topic": "File Systems and Storage",
+    "difficulty": "hard",
+    "important": false,
+    "question": "What happens when you delete a file on a Unix-like system?",
+    "modelAnswer": "The directory entry is removed and the inode link count drops. The inode and blocks are freed only when the count is zero and no process has the file open.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Directory entry removed and link count lowered"
+      },
+      {
+        "id": "k2",
+        "text": "Space freed when no links or open handles remain"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Is the data erased at once?",
+        "answer": "No. The blocks are only marked free until reused."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  }
+]
