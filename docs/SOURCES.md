@@ -21,6 +21,7 @@ Libraries are used unmodified; their licence files ship inside their packages.
 | Testing Library, jsdom, type packages | testing-library.com | MIT | Tests only | No |
 | Playwright | playwright.dev | Apache-2.0 | Browser test | No |
 | Source Sans 3 (via Fontsource) | fontsource.org | OFL-1.1 | Font | Keep licence |
+| Inter and Bricolage Grotesque (via Fontsource) | fontsource.org | OFL-1.1 | Fonts | Keep licence |
 | Kokoro-82M voice model (ONNX) | huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX | Apache-2.0 | Examiner's voice | Keep notice |
 | kokoro-js, Transformers.js, ONNX Runtime | npm | Apache-2.0, MIT | Runs the voice model in voice/ | Keep notices |
 | eSpeak NG (inside the phonemizer package) | github.com/espeak-ng/espeak-ng | GPL-3.0 | Pronunciation, inside the separate voice service only | Never copy into the app or ship to browsers |

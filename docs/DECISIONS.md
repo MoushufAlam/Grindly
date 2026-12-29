@@ -1,6 +1,7 @@
 # Decisions
 
 ## Made
+- 2026-12-30: the new design from pull request #1 (a friend of the owner) is the look of the site. Violet is the default colour; grey, blue, green and amber stay in Settings. The examiner has a woman version for women's voices.
 - React + TypeScript + Vite and Spring Boot. Thymeleaf rejected.
 - PostgreSQL. REST, not GraphQL. No vector database in version 1.
 - Ready-made question bank; AI only judges typed answers.
