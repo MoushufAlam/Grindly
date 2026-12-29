@@ -26,14 +26,10 @@ export function TopicsPage() {
   const level = difficulty || undefined;
   return (
     <Page title={subject.name}>
-      <div className="field">
-        <label htmlFor="difficulty">Difficulty</label>
-        <select id="difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty | '')}>
-          <option value="">Any</option>
-          <option value="EASY">Easy</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="HARD">Hard</option>
-        </select>
+      <div className="seg" role="group" aria-label="Difficulty">
+        {([['', 'Any'], ['EASY', 'Easy'], ['MEDIUM', 'Medium'], ['HARD', 'Hard']] as const).map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={difficulty === value} onClick={() => setDifficulty(value)}>{label}</button>
+        ))}
       </div>
       <ErrorBox error={starter.error} />
       <ul className="cards">

@@ -1,6 +1,6 @@
 // The choices sit on <html> as data-theme and data-colour. public/theme.js applies them at page load.
 export const THEMES = { light: 'Light', dark: 'Dark', device: 'Device' };
-export const COLOURS = { grey: 'Grey', blue: 'Blue', green: 'Green', amber: 'Amber' };
+export const COLOURS = { grey: 'Violet', blue: 'Blue', green: 'Green', amber: 'Amber' };
 
 export type Theme = keyof typeof THEMES;
 export type Colour = keyof typeof COLOURS;
