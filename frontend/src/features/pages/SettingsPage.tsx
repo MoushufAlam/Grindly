@@ -1,26 +1,13 @@
 import { useState } from 'react';
 import { api } from '../../api/client';
-import { type Colour, COLOURS, currentColour, currentTheme, setColour, setTheme, type Theme, THEMES } from '../../shared/theme';
+import { currentTheme, setTheme, type Theme, THEMES } from '../../shared/theme';
 import { ErrorBox, Field, Form, Page, useAction } from '../../shared/ui';
 import { useAuth } from '../auth/AuthContext';
 
 function ThemePicker() {
-  const [colour, chooseColour] = useState(currentColour);
   const [theme, chooseTheme] = useState(currentTheme);
   return (
     <>
-      <fieldset className="ways colours">
-        <legend>Colour</legend>
-        {(Object.keys(COLOURS) as Colour[]).map((value) => (
-          <label key={value}>
-            <input type="radio" name="colour" checked={colour === value} onChange={() => {
-              setColour(value);
-              chooseColour(value);
-            }} />
-            <span className="swatch">{COLOURS[value]}<i className={value} aria-hidden="true" /></span>
-          </label>
-        ))}
-      </fieldset>
       <fieldset className="ways three">
         <legend>Theme</legend>
         {(Object.keys(THEMES) as Theme[]).map((value) => (

@@ -6,6 +6,11 @@ import { Examiner } from '../viva/Examiner';
 import { useStartSession } from '../practice/start';
 import { RATING_TEXT } from '../practice/SummaryView';
 
+function greeting() {
+  const h = new Date().getHours();
+  return h < 5 ? 'Burning the midnight oil' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+}
+
 export function HomePage() {
   const progress = useLoad(api.progress, []);
   const subjects = useLoad(api.subjects, []);
@@ -17,16 +22,20 @@ export function HomePage() {
   }
   const { continueSession, revisionDue, weakTopics } = progress.data;
   return (
-    <Page title="Ready for your viva?">
+    <Page title="Ready for your viva?" lead={greeting()}>
       <ErrorBox error={starter.error} />
       {(continueSession || revisionDue > 0) && (
-        <div className="row today">
+        <div className="today">
           {continueSession && (
-            <Link className="button secondary" to={`/session/${continueSession.sessionId}`}>Continue: {continueSession.title}</Link>
+            <Link className="resume" to={`/session/${continueSession.sessionId}`}>
+              <span><small>Pick up where you left</small>Continue: {continueSession.title}</span>
+              <span className="go" aria-hidden="true">→</span>
+            </Link>
           )}
           {revisionDue > 0 && (
-            <button type="button" className="secondary" disabled={starter.busy} onClick={() => starter.start({ mode: 'REVISION' })}>
-              Revise {revisionDue} due
+            <button type="button" className="due" disabled={starter.busy} onClick={() => starter.start({ mode: 'REVISION' })}>
+              <span><small>Spaced revision</small>Revise {revisionDue} due</span>
+              <span className="go" aria-hidden="true">→</span>
             </button>
           )}
         </div>
@@ -35,7 +44,7 @@ export function HomePage() {
       <ul className="rooms">
         {subjects.data.map((s) => (
           <li key={s.id}>
-            <Examiner />
+            <div className="tile-wrap"><Examiner /></div>
             <div>
               <h2>{s.name} viva</h2>
               <p className="muted">10 questions with an examiner, spoken or typed.</p>
@@ -53,10 +62,13 @@ export function HomePage() {
       {weakTopics.length > 0 && (
         <>
           <h2>Worth another go</h2>
-          <ul className="list">
+          <ul className="list weak">
             {weakTopics.map((t) => (
               <li key={t.topicId}>
-                <span>{t.topic}<small className="muted"> · {t.subject} · {t.percent}%</small></span>
+                <span className="name">{t.topic}
+                  <small className="muted">{t.subject} · {t.percent}% known</small>
+                  <span className="meter" aria-hidden="true"><i style={{ width: `${t.percent}%` }} /></span>
+                </span>
                 <button type="button" className="secondary" disabled={starter.busy} aria-label={`Practise ${t.topic}`}
                   onClick={() => starter.start({ mode: 'PRACTICE', topicId: t.topicId })}>Practise</button>
               </li>

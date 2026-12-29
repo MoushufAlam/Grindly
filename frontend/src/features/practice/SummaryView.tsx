@@ -16,9 +16,13 @@ export function SummaryView({ sessionId }: { sessionId: number }) {
       </Page>
     );
   }
+  const pct = Math.round(((data.knew + data.partly * 0.5) / data.rows.length) * 100);
   return (
     <Page title="Well done for practising">
-      <p>{data.title}</p>
+      <div className="score">
+        <div className="ring" style={{ '--p': pct } as React.CSSProperties}><strong>{pct}%</strong></div>
+        <p className="muted">{data.title}</p>
+      </div>
       <dl className="tally">
         <div className="knew"><dt>Knew it</dt><dd>{data.knew}</dd></div>
         <div className="partly"><dt>Partly</dt><dd>{data.partly}</dd></div>

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Page } from '../../shared/ui';
 import { Examiner } from '../viva/Examiner';
@@ -5,20 +6,27 @@ import { useAuth } from '../auth/AuthContext';
 
 export function LandingPage() {
   const { me } = useAuth();
+  const [talk, setTalk] = useState(false);
+  useEffect(() => {
+    const id = setInterval(() => setTalk((t) => !t), 3500);
+    return () => clearInterval(id);
+  }, []);
   if (me) return <Navigate to="/home" replace />;
   return (
     <div className="landing">
       <section className="hero">
-        <h1>Practise your viva before the real one.</h1>
-        <p>An examiner asks, you answer aloud, and you see what you missed.</p>
+        <h1>Practise your viva <em>before</em> the real one.</h1>
+        <p>An examiner asks, you answer aloud, and you see exactly what you missed. Then it comes back until you know it.</p>
         <div className="row">
           <Link className="button" to="/signup">Start practising</Link>
           <Link className="button secondary" to="/login">Log in</Link>
         </div>
+        <div className="proof"><span>Free to start</span><span>Speak or type</span><span>Works on your phone</span></div>
       </section>
       <div className="preview" aria-hidden="true">
-        <div className="tile main"><Examiner /><span className="tile-name">Examiner</span></div>
-        <p>“What is a primary key?”</p>
+        <div className="tile main"><Examiner talking={talk} /><span className="tile-name">Examiner</span></div>
+        <span className="chip">Live examiner</span>
+        <p className="bubble">“What is a primary key?”</p>
       </div>
     </div>
   );

@@ -5,6 +5,8 @@ import { ReportButton } from './ReportButton';
 
 const RATINGS: [Rating, string][] = [['KNEW', 'Yes'], ['PARTLY', 'Partly'], ['DIDNT', 'No']];
 
+const EMOJI: Record<Rating, string> = { KNEW: '😎', PARTLY: '🤔', DIDNT: '🌱' };
+
 export function FeedbackView({ item, feedback, onRated }: { item: Item; feedback: Feedback; onRated: () => void }) {
   const [covered, setCovered] = useState(() => new Set(feedback.keyPoints.filter((p) => p.covered).map((p) => p.id)));
   const { busy, error, run } = useAction();
@@ -31,8 +33,10 @@ export function FeedbackView({ item, feedback, onRated }: { item: Item; feedback
       )}
       {feedback.score !== null && <p>AI estimate: {feedback.score}% of key points.</p>}
       {feedback.tip && <p className="notice">Tip: {feedback.tip}</p>}
-      <h2>Model answer</h2>
-      <p>{feedback.modelAnswer}</p>
+      <div className="model">
+        <h2>Model answer</h2>
+        <p>{feedback.modelAnswer}</p>
+      </div>
       <h2>Did you know it?</h2>
       <div className="ratings">
         {RATINGS.map(([rating, label]) => (
@@ -40,7 +44,7 @@ export function FeedbackView({ item, feedback, onRated }: { item: Item; feedback
             onClick={() => void run(async () => {
               await api.rate(feedback.attemptId, rating, feedback.keyPoints.length ? [...covered] : undefined);
               onRated();
-            })}>{label}</button>
+            })}><b aria-hidden="true">{EMOJI[rating]}</b>{label}</button>
         ))}
       </div>
       <ErrorBox error={error} />

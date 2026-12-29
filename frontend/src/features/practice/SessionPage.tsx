@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, type Feedback, type Item, type Next } from '../../api/client';
 import { drafts } from '../../shared/drafts';
-import { ErrorBox, Loading, Page, useAction, useLoad } from '../../shared/ui';
+import { ErrorBox, Loading, useAction, useLoad } from '../../shared/ui';
 import { DictateButton } from '../viva/DictateButton';
 import { canSpeak, hush, speak } from '../viva/speaker';
 import { VivaPage } from '../viva/VivaPage';
@@ -23,12 +23,24 @@ function Step({ next, onRated }: { next: Next; onRated: () => void }) {
   const item = next.item as Item;
   const [feedback, setFeedback] = useState<Feedback | null>(next.feedback);
   useEffect(() => hush, []);
+  useEffect(() => {
+    document.title = `${next.title} · Grindly`;
+  }, [next.title]);
   return (
-    <Page title={next.title}>
-      <progress aria-label="Session progress" value={next.answered} max={next.total} />
-      <p className="muted">
-        {next.answered + 1} of {next.total} · {item.topic}{item.followUp ? ' · follow-up' : ''}
-      </p>
+    <div className="step">
+      <h1 className="sr">{next.title}</h1>
+      <div className="step-head">
+        <Link to="/home" className="close" aria-label="Close and stop for now">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </Link>
+        <progress aria-label="Session progress" value={next.answered} max={next.total} />
+        <span className="count">{next.answered + 1} / {next.total}</span>
+      </div>
+      <div className="chips">
+        <span className="chip-tag">{item.topic}</span>
+        <span className={`chip-tag ${item.difficulty}`}>{item.difficulty.toLowerCase()}</span>
+        {item.followUp && <span className="chip-tag">follow-up</span>}
+      </div>
       <p className="question">{item.question}</p>
       {canSpeak() && !feedback && (
         <button type="button" className="link" onClick={() => void speak(item.question, undefined, api.questionVoice(next.sessionId, item.itemId))}>Hear it</button>
@@ -36,8 +48,8 @@ function Step({ next, onRated }: { next: Next; onRated: () => void }) {
       {feedback
         ? <FeedbackView item={item} feedback={feedback} onRated={onRated} />
         : <AnswerBox sessionId={next.sessionId} itemId={item.itemId} onAnswered={setFeedback} />}
-      <p><Link to="/home">Stop for now</Link></p>
-    </Page>
+      <p className="stop"><Link to="/home">Stop for now</Link></p>
+    </div>
   );
 }
 
