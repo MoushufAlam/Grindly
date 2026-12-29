@@ -443,3 +443,4 @@ button.mic.on { background: var(--danger); border-color: var(--danger); color: v
 }
 .rooms li > .tile-wrap { flex: none; padding: 0; position: relative; width: 36%; max-width: 15rem; align-self: stretch; overflow: hidden; background: var(--desk); }
 @media (max-width: 34rem) { .rooms li > .tile-wrap { width: 100%; max-width: none; height: 12rem; } }
+@media (max-width: 30rem) { .ways.three label { padding-inline: 0.6rem; overflow-wrap: normal; } }

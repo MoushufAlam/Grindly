@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { api } from '../../api/client';
 import { ErrorBox, Loading, Page, useLoad } from '../../shared/ui';
 import { Examiner } from '../viva/Examiner';
+import { currentVoice, isWoman } from '../../shared/voice';
 import { useStartSession } from '../practice/start';
 import { RATING_TEXT } from '../practice/SummaryView';
 
@@ -44,7 +45,7 @@ export function HomePage() {
       <ul className="rooms">
         {subjects.data.map((s) => (
           <li key={s.id}>
-            <div className="tile-wrap"><Examiner /></div>
+            <div className="tile-wrap"><Examiner woman={isWoman(currentVoice())} /></div>
             <div>
               <h2>{s.name} viva</h2>
               <p className="muted">10 questions with an examiner, spoken or typed.</p>
