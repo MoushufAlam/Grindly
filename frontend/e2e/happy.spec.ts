@@ -43,7 +43,7 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
 
   await page.getByRole('link', { name: 'DBMS topics' }).click();
   await page.getByRole('button', { name: 'Practise Normalization' }).click();
-  await expect(page.getByText('1 of 5')).toBeVisible();
+  await expect(page.getByText('1 / 5', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Model answer' })).toHaveCount(0);
 
   // A typed answer survives a refresh.
@@ -52,7 +52,7 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   await expect(page.getByLabel('Your answer')).toHaveValue('It removes redundancy');
 
   for (let n = 1; n <= 5; n++) {
-    await expect(page.getByText(`${n} of 5`)).toBeVisible();
+    await expect(page.getByText(`${n} / 5`, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /Submit|Show answer/ }).click();
     await expect(page.getByRole('heading', { name: 'Model answer' })).toBeVisible();
     await noSidewaysScroll(page);

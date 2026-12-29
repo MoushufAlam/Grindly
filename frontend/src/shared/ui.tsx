@@ -87,13 +87,13 @@ export function Form({ onSubmit, button, busy, ready = true, danger = false, err
   );
 }
 
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+export function Page({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
   useEffect(() => {
     document.title = `${title} · Grindly`;
   }, [title]);
   return (
     <>
-      <h1>{title}</h1>
+      {lead ? <div className="hello"><p className="eyebrow">{lead}</p><h1>{title}</h1></div> : <h1>{title}</h1>}
       {children}
     </>
   );
