@@ -218,4 +218,42 @@ class AiTest extends ApiTest {
         assertThat(answer(user, "over " + System.nanoTime()).path("aiMarked").asBoolean()).isFalse();
         assertThat(CALLS.get()).isEqualTo(3);
     }
+
+    private JsonNode timedAnswer(Client user, long session, String text) throws Exception {
+        long item = body(doGet("/api/v1/sessions/" + session + "/next", user)).path("item").path("itemId").asLong();
+        doPost("/api/v1/sessions/" + session + "/attempts", user, Map.of("itemId", item, "answer", text));
+        return body(doGet("/api/v1/sessions/" + session + "/next", user));
+    }
+
+    private long timed(Client user, int level) throws Exception {
+        long subject = body(doGet("/api/v1/subjects", user)).get(0).path("id").asLong();
+        return body(doPost("/api/v1/sessions", user, Map.of("mode", "VIVA", "subjectId", subject, "level", level,
+                "minutes", 5))).path("id").asLong();
+    }
+
+    private static final String ASKS = """
+            {"covered":[],"reply":"Hmm, not quite.","tip":"Read it again.",
+             "ask":{"question":"What makes one row different?","correct":"Its key."}}""";
+
+    @Test
+    void timedVivaGivesOneSteppingStoneToABeginnerThenMovesOn() throws Exception {
+        Client user = newUser();
+        long session = timed(user, 1);
+        reply(ASKS);
+        JsonNode next = timedAnswer(user, session, "something about tables");
+        assertThat(RECEIVED.get()).contains("stepping-stone").doesNotContain("hard round");
+        assertThat(next.path("item").path("question").asString("")).isEqualTo("What makes one row different?");
+        assertThat(next.toString()).doesNotContain("Its key.");
+        next = timedAnswer(user, session, "no idea really");
+        assertThat(next.path("item").path("followUp").asBoolean()).isFalse();
+    }
+
+    @Test
+    void timedVivaPushesAStrongStudentHarder() throws Exception {
+        Client user = newUser();
+        long session = timed(user, 5);
+        reply(ASKS);
+        timedAnswer(user, session, "a value from another table");
+        assertThat(RECEIVED.get()).contains("hard round").doesNotContain("stepping-stone");
+    }
 }

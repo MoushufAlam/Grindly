@@ -8,6 +8,7 @@ import { Examiner } from './Examiner';
 import type { Microphone } from './microphone';
 import { SelfTile } from './SelfTile';
 import { canSpeak } from './speaker';
+import { clockText, levelName } from './levels';
 import { useCall } from './useCall';
 import type { useCamera } from './useCamera';
 
@@ -23,6 +24,21 @@ function useClock(): string {
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+/** Time left in a timed viva. The server keeps the real time; this counts down between answers. */
+function useCountdown(turn: Next): number | null {
+  const [left, setLeft] = useState(turn.secondsLeft);
+  useEffect(() => {
+    if (turn.secondsLeft === null) return;
+    const total = turn.secondsLeft;
+    const started = Date.now();
+    const tick = () => setLeft(Math.max(0, total - Math.floor((Date.now() - started) / 1000)));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [turn]);
+  return left;
+}
+
 export function CallRoom({ first, mic, camera, onOver, onLobby }: {
   first: Next; mic: Microphone | null; camera: ReturnType<typeof useCamera>; onOver: () => void; onLobby: () => void;
 }) {
@@ -31,6 +47,7 @@ export function CallRoom({ first, mic, camera, onOver, onLobby }: {
   const [captions, setCaptions] = useState(!canSpeak());
   const { turn, phase, line, error, selfMark, answer, resume } = useCall({ first, mic, sound, onOver });
   const clock = useClock();
+  const left = useCountdown(turn);
   const listening = phase === 'listening' && !error;
 
   const toggleMute = () => {
@@ -42,8 +59,17 @@ export function CallRoom({ first, mic, camera, onOver, onLobby }: {
     <section className="call" aria-label="Viva call">
       <header>
         <h1>{turn.title}</h1>
-        <span>{Math.min(turn.answered + 1, turn.total)} / {turn.total}</span>
-        <time>{clock}</time>
+        {turn.level !== null && left !== null ? (
+          <>
+            <span className="call-level" role="status" key={turn.level}>{levelName(turn.level)}</span>
+            <time className={left <= 30 ? 'low' : undefined} aria-label="Time left">{left > 0 ? clockText(left) : 'Last answer'}</time>
+          </>
+        ) : (
+          <>
+            <span>{Math.min(turn.answered + 1, turn.total)} / {turn.total}</span>
+            <time>{clock}</time>
+          </>
+        )}
       </header>
 
       {selfMark && turn.item ? (

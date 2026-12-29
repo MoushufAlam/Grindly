@@ -8,6 +8,7 @@ import app.grindly.auth.GuardianConsentRepository;
 import app.grindly.auth.UserRepository;
 import app.grindly.practice.AttemptRepository;
 import app.grindly.practice.StudySessionRepository;
+import app.grindly.revision.PileService;
 import app.grindly.revision.ReviewScheduleRepository;
 import app.grindly.shared.ApiException;
 import java.util.LinkedHashMap;
@@ -28,6 +29,7 @@ public class AccountService {
     private final AttemptRepository attempts;
     private final StudySessionRepository sessions;
     private final ReviewScheduleRepository schedules;
+    private final PileService pile;
     private final ReportRepository reports;
     private final PasswordEncoder encoder;
 
@@ -62,6 +64,7 @@ public class AccountService {
         data.put("revision", schedules.findByUserId(user.getId()).stream()
                 .map(r -> map("questionId", r.getQuestionId(), "dueAt", r.getDueAt()))
                 .toList());
+        data.put("savedQuestions", pile.savedIds(user.getId()));
         data.put("reports", reports.findByUserId(user.getId()).stream()
                 .map(r -> map("questionId", r.getQuestionId(), "reason", r.getReason(), "details", r.getDetails(),
                         "createdAt", r.getCreatedAt()))

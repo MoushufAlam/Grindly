@@ -14,9 +14,10 @@ Open to everyone. Designed first for college students and job seekers. Includes 
 - Topic practice: choose topic and difficulty, type an answer
 - Feedback: key points covered and missed, then the model answer
 - Self-rating (knew it / partly / didn't): works with no AI
-- Viva: one question at a time with follow-ups, summary at the end
-- "Viva tomorrow": short session of the most important questions of a subject
+- Viva: choose a level and a time; one question at a time with follow-ups; the level follows the answers; summary at the end
+- Quick try: two of the most important questions of a subject
 - Spaced revision: missed questions return after 1, 3, 7, 14, 30 days; a miss resets to 1
+- Revision pile: missed and saved questions in one place, to practise or take a viva on
 - History and weak topics
 - Report a wrong question or unfair marking
 - Admin: import questions, review reports, hide a question

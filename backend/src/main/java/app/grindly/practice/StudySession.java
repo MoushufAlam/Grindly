@@ -19,6 +19,25 @@ public class StudySession {
     private Mode mode;
     private String title;
     private boolean quick;
+    /** The fields below belong to a timed viva; the level is null in any other session. */
+    private Integer startLevel;
+    private Integer level;
+    private Integer minutes;
+    private int streak;
+    private int secondsUsed;
+    private Instant lastSeenAt;
+    private Long subjectId;
+    private Long topicId;
+    private boolean pile;
     private Instant createdAt;
     private Instant completedAt;
+
+    public boolean isTimed() {
+        return minutes != null;
+    }
+
+    /** The answers flow on by themselves and are marked by the AI. */
+    public boolean isViva() {
+        return mode == Mode.VIVA || mode == Mode.CRAM;
+    }
 }

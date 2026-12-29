@@ -16,8 +16,8 @@ export interface Subject { id: number; name: string; topics: Topic[] }
 export type Mode = 'PRACTICE' | 'VIVA' | 'CRAM' | 'REVISION';
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 export type Rating = 'KNEW' | 'PARTLY' | 'DIDNT';
-export interface NewSession { mode: Mode; subjectId?: number; topicId?: number; difficulty?: Difficulty; size?: number }
-export interface Item { itemId: number; questionId: number; topic: string; difficulty: Difficulty; question: string; followUp: boolean }
+export interface NewSession { mode: Mode; subjectId?: number; topicId?: number; difficulty?: Difficulty; size?: number; level?: number; minutes?: number; pile?: boolean }
+export interface Item { itemId: number; questionId: number; topic: string; difficulty: Difficulty; question: string; followUp: boolean; saved: boolean }
 export interface Point { id: number; text: string; covered: boolean | null }
 export interface Feedback {
   attemptId: number; yourAnswer: string; modelAnswer: string; keyPoints: Point[];
@@ -25,20 +25,24 @@ export interface Feedback {
 }
 export interface Next {
   sessionId: number; mode: Mode; title: string; done: boolean; answered: number; total: number;
+  /** Only in a timed viva. */
+  level: number | null; minutes: number | null; secondsLeft: number | null;
   item: Item | null; feedback: Feedback | null;
 }
-export interface SummaryRow { questionId: number; question: string; followUp: boolean; fromAi: boolean; rating: Rating; missed: string[]; points: number; yourAnswer: string; modelAnswer: string }
+export interface SummaryRow { questionId: number; question: string; followUp: boolean; fromAi: boolean; saved: boolean; rating: Rating; missed: string[]; points: number; yourAnswer: string; modelAnswer: string }
 export interface VoiceOption { id: string; name: string; gender: 'male' | 'female'; accent: string; limited: boolean }
-export interface Summary { mode: Mode; title: string; knew: number; partly: number; didnt: number; rows: SummaryRow[] }
+export interface Summary { mode: Mode; title: string; knew: number; partly: number; didnt: number; startLevel: number | null; level: number | null; rows: SummaryRow[] }
 export interface Overview {
   continueSession: { sessionId: number; title: string; mode: Mode } | null;
   revisionDue: number;
+  pile: number;
   weakTopics: { topicId: number; subject: string; topic: string; questions: number; percent: number }[];
 }
 export interface History {
-  items: { attemptId: number; topic: string; question: string; rating: Rating | null; at: string }[];
+  items: { attemptId: number; questionId: number; topic: string; question: string; rating: Rating | null; at: string; saved: boolean }[];
   page: number; pages: number;
 }
+export interface PileItem { questionId: number; question: string; topic: string; subject: string; saved: boolean; missed: boolean; due: boolean }
 export type ReportReason = 'WRONG_QUESTION' | 'WRONG_ANSWER' | 'UNFAIR_MARKING' | 'OTHER';
 export interface AdminQuestion { id: number; externalId: string; subject: string; topic: string; question: string; status: string; hidden: boolean }
 export interface AdminReport { id: number; questionId: number; externalId: string; question: string; reason: ReportReason; details: string | null; createdAt: string; hidden: boolean }
@@ -141,6 +145,8 @@ export const api = {
   subjects: () => request<Subject[]>('GET', '/subjects'),
   createSession: (b: NewSession) => request<{ id: number }>('POST', '/sessions', b),
   next: (sessionId: number) => request<Next>('GET', `/sessions/${sessionId}/next`),
+  /** Joins the call. In a timed viva this starts the clock. */
+  join: (sessionId: number) => request<Next>('POST', `/sessions/${sessionId}/join`),
   answer: (sessionId: number, itemId: number, answer: string) =>
     request<Feedback>('POST', `/sessions/${sessionId}/attempts`, { itemId, answer }),
   rate: (attemptId: number, rating: Rating, coveredPointIds?: number[]) =>
@@ -148,6 +154,10 @@ export const api = {
   summary: (sessionId: number) => request<Summary>('GET', `/sessions/${sessionId}/summary`),
   progress: () => request<Overview>('GET', '/progress'),
   history: (page: number) => request<History>('GET', `/progress/history?page=${page}`),
+  pile: () => request<{ items: PileItem[] }>('GET', '/revision'),
+  save: (questionId: number) => request<void>('PUT', `/revision/${questionId}/saved`),
+  unsave: (questionId: number) => request<void>('DELETE', `/revision/${questionId}/saved`),
+  removeFromPile: (questionId: number) => request<void>('DELETE', `/revision/${questionId}`),
   report: (questionId: number, reason: ReportReason, details: string) =>
     request<void>('POST', '/reports', { questionId, reason, details }),
   adminQuestions: (page: number) => request<Paged<AdminQuestion>>('GET', `/admin/questions?page=${page}`),

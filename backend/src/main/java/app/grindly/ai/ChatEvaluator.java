@@ -46,14 +46,37 @@ public class ChatEvaluator implements AnswerEvaluator {
     static final String ASK = """
 
             Also add "ask": {"question":"...","correct":"..."} to the JSON: the one follow-up a real examiner would ask
-            next, about something this student actually said. Pick up their own words. If they were vague, ask why, how
-            or for an example. If they said something wrong, ask a question that lets them notice it.
-            Do not ask for or hint at the key points they missed, do not repeat the question, stay on its subject.
+            next, about something this student actually said. Pick up their own words.
+            %s
+            Do not repeat the question and stay on its subject.
             It must be a question about the subject with a checkable answer, not about what the student meant.
             question: spoken style, one sentence, at most 25 words, ends with a question mark.
             correct: what you, the examiner, know to be the right answer to your own follow-up, in one or two plain
-            sentences. Never empty and never the student's words. For an example question, give a good example.
-            Use "ask": null if the answer was off the topic or gives you nothing to ask about.""";
+            sentences. Never empty and never the student's words. For an example question, give a good example.""";
+
+    private static final Map<Manner, String> TONE = Map.of(
+            Manner.GENTLE, """
+
+                    This is an easy round for a beginner: in "reply" be warm and encouraging, and notice real effort.""",
+            Manner.PLAIN, "",
+            Manner.GRILL, """
+
+                    This is a hard round that a strong student chose: in "reply" be brisk and serious, with at most
+                    two words of praise. Never be rude, sarcastic or discouraging.""");
+
+    private static final Map<Manner, String> ASK_RULE = Map.of(
+            Manner.GENTLE, """
+                    If they missed most of it, ask one much simpler stepping-stone question about the same idea, one that
+                    helps them think towards it without giving it away. Otherwise ask one easy question about their words.""",
+            Manner.PLAIN, """
+                    If they were vague, ask why, how or for an example. If they said something wrong, ask a question that
+                    lets them notice it. Do not ask for or hint at the key points they missed.
+                    Use "ask": null if the answer was off the topic or gives you nothing to ask about.""",
+            Manner.GRILL, """
+                    Go one step deeper than their answer: why it is so, what breaks without it, an edge case or a trade-off.
+                    It should be harder than the question they just answered. If they said something wrong, ask a question
+                    that lets them notice it. Do not ask for or hint at the key points they missed.
+                    Use "ask": null if the answer was off the topic or gives you nothing to ask about.""");
 
     private final JsonMapper json = JsonMapper.shared();
     private final RestClient client;
@@ -84,6 +107,11 @@ public class ChatEvaluator implements AnswerEvaluator {
         }
     }
 
+    static String prompt(Request request) {
+        return INSTRUCTIONS + TONE.get(request.manner())
+                + (request.ask() ? ASK.formatted(ASK_RULE.get(request.manner())) : "");
+    }
+
     private Result call(Request request) {
         String input = json.writeValueAsString(Map.of(
                 "question", request.question(),
@@ -94,7 +122,7 @@ public class ChatEvaluator implements AnswerEvaluator {
         body.put("temperature", 0.2);
         body.put("response_format", Map.of("type", "json_object"));
         body.put("messages", List.of(
-                Map.of("role", "system", "content", request.ask() ? INSTRUCTIONS + ASK : INSTRUCTIONS),
+                Map.of("role", "system", "content", prompt(request)),
                 Map.of("role", "user", "content", input)));
         JsonNode reply = client.post()
                 .uri("/chat/completions")

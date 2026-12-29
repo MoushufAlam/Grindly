@@ -7,6 +7,8 @@ import { SettingsPage } from './features/pages/SettingsPage';
 import { LandingPage, PrivacyPage, TermsPage } from './features/pages/static';
 import { SessionPage } from './features/practice/SessionPage';
 import { TopicsPage } from './features/practice/start';
+import { RevisionPage } from './features/revision/RevisionPage';
+import { SetupPage } from './features/viva/SetupPage';
 import { HistoryPage, HomePage } from './features/progress/pages';
 import { Page } from './shared/ui';
 
@@ -40,6 +42,7 @@ export function App() {
         {me && (
           <nav aria-label="Main">
             <NavLink to="/home"><Icon d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />Home</NavLink>
+            <NavLink to="/revision"><Icon d="M6 4h12v16l-6-4.5L6 20z" />Revise</NavLink>
             <NavLink to="/history"><Icon d="M12 7v5l3 2M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5" />History</NavLink>
             <NavLink to="/settings"><Icon d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6" />Settings</NavLink>
             {me.role === 'ADMIN' && <NavLink to="/admin"><Icon d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />Admin</NavLink>}
@@ -60,6 +63,8 @@ export function App() {
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/home" element={signedIn(<HomePage />)} />
           <Route path="/subjects/:subjectId" element={signedIn(<TopicsPage />)} />
+          <Route path="/viva" element={signedIn(<SetupPage />)} />
+          <Route path="/revision" element={signedIn(<RevisionPage />)} />
           <Route path="/session/:id" element={signedIn(<SessionPage />)} />
           <Route path="/history" element={signedIn(<HistoryPage />)} />
           <Route path="/settings" element={signedIn(<SettingsPage />)} />

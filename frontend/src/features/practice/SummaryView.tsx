@@ -1,8 +1,16 @@
 import { Link } from 'react-router';
 import { api, type Rating } from '../../api/client';
+import { SaveButton } from '../revision/SaveButton';
+import { levelName } from '../viva/levels';
 import { ErrorBox, Loading, Page, useLoad } from '../../shared/ui';
 
 export const RATING_TEXT: Record<Rating, string> = { KNEW: 'Knew it', PARTLY: 'Partly', DIDNT: 'To learn' };
+
+function climbed(from: number, to: number): string {
+  if (to > from) return `You climbed from ${levelName(from)} to ${levelName(to)}.`;
+  if (to < from) return `Started at ${levelName(from)}, finished at ${levelName(to)}.`;
+  return `You held ${levelName(to)} level.`;
+}
 
 export function SummaryView({ sessionId }: { sessionId: number }) {
   const { data, error, loading, reload } = useLoad(() => api.summary(sessionId), [sessionId]);
@@ -21,6 +29,7 @@ export function SummaryView({ sessionId }: { sessionId: number }) {
     <Page title="Well done for practising">
       <div className="score">
         <div className="ring" style={{ '--p': pct } as React.CSSProperties}><strong>{pct}%</strong></div>
+        {data.startLevel !== null && data.level !== null && <p className="climb">{climbed(data.startLevel, data.level)}</p>}
         <p className="muted">{data.title}</p>
       </div>
       <dl className="tally">
@@ -28,7 +37,7 @@ export function SummaryView({ sessionId }: { sessionId: number }) {
         <div className="partly"><dt>Partly</dt><dd>{data.partly}</dd></div>
         <div className="didnt"><dt>To learn</dt><dd>{data.didnt}</dd></div>
       </dl>
-      {data.partly + data.didnt > 0 && <p>Missed ones return tomorrow.</p>}
+      {data.partly + data.didnt > 0 && <p>Missed ones are on your <Link to="/revision">revision pile</Link> and return tomorrow.</p>}
       <ul className="list">
         {data.rows.map((r, i) => (
           <li key={i} className="stack">
@@ -46,6 +55,7 @@ export function SummaryView({ sessionId }: { sessionId: number }) {
               <p><strong>{r.fromAi ? 'Expected answer:' : 'Model answer:'}</strong> {r.modelAnswer}</p>
               {r.fromAi && <p className="muted">The AI asked this from your answer. It can be wrong, so check your textbook.</p>}
             </details>
+            {!r.followUp && <SaveButton questionId={r.questionId} saved={r.saved} />}
           </li>
         ))}
       </ul>

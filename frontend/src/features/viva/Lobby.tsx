@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { Next } from '../../api/client';
 import { ErrorBox, Page } from '../../shared/ui';
 import { currentVoice, isWoman } from '../../shared/voice';
+import { levelName } from './levels';
 import { VoicePicker } from './VoicePicker';
 import { Examiner } from './Examiner';
 import { Microphone } from './microphone';
@@ -13,6 +14,16 @@ import type { useCamera } from './useCamera';
 export type Way = 'speak' | 'type';
 
 const HEARD = 0.2;
+
+function plan(turn: Next): string {
+  if (turn.level !== null && turn.secondsLeft !== null) {
+    const minutes = Math.max(1, Math.round(turn.secondsLeft / 60));
+    return turn.answered > 0
+      ? `About ${minutes} min left, at ${levelName(turn.level)} level.`
+      : `${levelName(turn.level)} level, ${minutes} minutes. The clock starts when you join. Marks come at the end.`;
+  }
+  return turn.answered > 0 ? `You are on question ${turn.answered + 1} of ${turn.total}.` : `${turn.total} questions, one at a time. Marks come at the end.`;
+}
 
 /** Choose how to answer, check the microphone, then join. */
 export function Lobby({ turn, camera, onJoin }: {
@@ -73,7 +84,7 @@ export function Lobby({ turn, camera, onJoin }: {
           {way === 'speak' && <p className="muted">Camera is optional. Only you can see it, and it is never recorded.</p>}
         </div>
         <div>
-          <p>{turn.answered > 0 ? `You are on question ${turn.answered + 1} of ${turn.total}.` : `${turn.total} questions, one at a time. Marks come at the end.`}</p>
+          <p>{plan(turn)}</p>
           <fieldset className="ways">
             <legend>How will you answer?</legend>
             <label>

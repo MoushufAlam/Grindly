@@ -15,6 +15,8 @@ export interface Line { reply: string; question: string }
 const ACKS: LineName[] = ['ok1', 'ok2', 'ok3'];
 const STOPS: LineName[] = ['stop1', 'stop2'];
 const LINKS: LineName[] = ['next1', 'next2', 'next3'];
+const DEEPER: LineName[] = ['deeper1', 'deeper2'];
+const EASIER: LineName[] = ['easier1', 'easier2'];
 const NUDGE_LINES: LineName[] = ['time', 'stuck'];
 
 function oneOf(names: LineName[]): LineName {
@@ -183,7 +185,9 @@ export function useCall({ first, mic, sound, onOver }: Options) {
     };
 
     const converse = async () => {
-      let next = first;
+      // Also starts the clock of a timed viva.
+      let next = await reliably(() => api.join(first.sessionId));
+      let level = next.level ?? 0;
       let reply = '';
       let replyClip: Promise<Blob> | null = null;
       let greeting: LineName | null = first.answered > 0 ? 'back' : 'welcome';
@@ -195,6 +199,12 @@ export function useCall({ first, mic, sound, onOver }: Options) {
           next = await reliably(() => api.next(first.sessionId));
           continue;
         }
+        // A new level is announced with a new question, never in the middle of a follow-up.
+        let shift: LineName | null = null;
+        if (next.level !== null && !next.item.followUp) {
+          if (next.level !== level) shift = oneOf(next.level > level ? DEEPER : EASIER);
+          level = next.level;
+        }
         const wantsVoice = mic !== null || soundOn.current;
         let head: Head | null = null;
         const questionClip = wantsVoice ? early(api.questionVoice(first.sessionId, itemId)) : null;
@@ -202,10 +212,11 @@ export function useCall({ first, mic, sound, onOver }: Options) {
           if (greeting) await giveWay(await sayLine(greeting));
           if (reply && replyClip) await sayReply(reply, replyClip);
           if (!greeting) await beat(next.item.followUp ? 'followUp' : 'question', signal);
-          if (!greeting && !next.item.followUp && Math.random() < 0.6) await giveWay(await sayLine(oneOf(LINKS)));
+          if (shift) await giveWay(await sayLine(shift));
+          else if (!greeting && !next.item.followUp && Math.random() < 0.6) await giveWay(await sayLine(oneOf(LINKS)));
           if (questionClip) head = await say(question, questionClip, { reply, question });
         } else {
-          setLine({ reply, question });
+          setLine({ reply: shift ? `${reply} ${lineText(shift)}`.trim() : reply, question });
           // When typing there is no need to wait for the voice.
           if (questionClip) void speak(question, signal, questionClip);
         }
@@ -247,7 +258,7 @@ export function useCall({ first, mic, sound, onOver }: Options) {
       if (mic) {
         if (reply && replyClip) await sayReply(reply, replyClip);
         await beat('question', signal);
-        await sayLine('bye');
+        await sayLine(next.secondsLeft === 0 ? 'timeup' : 'bye');
       }
       over.current();
     };

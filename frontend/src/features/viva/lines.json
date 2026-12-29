@@ -12,6 +12,11 @@
   "next1": "Okay, let's go to the next one.",
   "next2": "Let's try another one.",
   "next3": "Okay, here's another.",
+  "deeper1": "You're doing well. Let's go a bit deeper.",
+  "deeper2": "Good going. Let me make it harder.",
+  "easier1": "No problem. Let's take it a step easier.",
+  "easier2": "That's alright. Let's go back to something simpler.",
+  "timeup": "And that's our time. Thanks, and well done.",
   "bye": "That was the last one. Thanks, and well done.",
   "check": "Hi. This is how I'll sound.",
   "sample": "Hi, I'll be your examiner today. Tell me, what's the difference between a primary key and a foreign key?"

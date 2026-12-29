@@ -24,6 +24,12 @@ public class PracticeController {
         return sessions.create(user, body);
     }
 
+    /** Joins the call, which starts the clock of a timed viva. */
+    @PostMapping("/sessions/{id}/join")
+    NextDto join(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
+        return sessions.join(user, id);
+    }
+
     @GetMapping("/sessions/{id}/next")
     NextDto next(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
         return sessions.next(user, id);

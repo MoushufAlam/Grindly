@@ -25,7 +25,8 @@ class FallbackEvaluatorTest {
         AnswerEvaluator backup = request -> new AnswerEvaluator.Result(Set.of(1L), "Good.", null, null);
         var chain = new FallbackEvaluator(List.of(new FallbackEvaluator.Named("a", limited),
                 new FallbackEvaluator.Named("b", backup)), clock);
-        var request = new AnswerEvaluator.Request("q", List.of(), "answer", false);
+        var request = new AnswerEvaluator.Request("q", List.of(), "answer", false,
+                AnswerEvaluator.Manner.PLAIN);
 
         assertThat(chain.evaluate(request).reply()).isEqualTo("Good.");
         chain.evaluate(request);

@@ -112,3 +112,12 @@
 - Three Hindi voices speak English with an Indian accent. kokoro-js does not allow this itself, so voice/server.mjs replaces its private voice check. Look at this again when kokoro-js is updated.
 - Aura-2 has a daily limit. When it is used up, a free voice of the same gender takes over. Questions are kept, so mostly replies use the limit.
 - The voice service sends MP3 made with lamejs (LGPL-3.0), which stays in that service. Each voice keeps its own copy of a question: at most a few hundred MB in the database if every voice is used for every question.
+
+## Levels, timed vivas and the revision pile (2026-12-30)
+- Levels have our own names: Warm-up, Internal, External, Grill, Topper. Times too: Chai (5 min), Class (10), Marathon (20). Names live only in frontend/src/features/viva/levels.ts; the server knows numbers.
+- Our code moves the level, not the AI, so it is the same for everyone: two good main answers in a row go up, two poor ones go down. A follow-up can only help. Rules in practice/Ladder.java.
+- The AI words the follow-ups. Its manner follows the level: gentle with a simpler stepping-stone question (1-2), normal (3), pushing (4-5). Follow-ups in a row: 1, 1, 1, 2, 3.
+- The server keeps the time. Leaving the call pauses it, one answer never counts for more than three minutes, and the answer in progress always counts.
+- A Marathon can use most of a student's 40 AI-marked answers a day. After that they mark themselves, as before.
+- The pile is what the student saved plus what they missed. Taking a question off removes both. "Quick try" keeps its two questions.
+- This replaces the 10-question viva and the difficulty filter for vivas; practice keeps the filter.

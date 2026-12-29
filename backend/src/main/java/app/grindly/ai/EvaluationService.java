@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 public class EvaluationService {
     private static final Logger log = LoggerFactory.getLogger(EvaluationService.class);
     /** Change it with the prompt, so replies made by the old one are not reused. */
-    private static final String PROMPT_VERSION = "3\n";
+    private static final String PROMPT_VERSION = "4\n";
 
     private final AiConfig.Provider provider;
     private final AiStore store;
@@ -33,7 +33,7 @@ public class EvaluationService {
         if (request.answer().isBlank()) {
             return Optional.of(new AnswerEvaluator.Result(Set.of(), "That's alright, no problem.", null, null));
         }
-        String key = Tokens.sha256(PROMPT_VERSION + props.ai().model() + "\n" + request.question() + "\n" + request.keyPoints() + "\n" + request.ask() + "\n"
+        String key = Tokens.sha256(PROMPT_VERSION + props.ai().model() + "\n" + request.question() + "\n" + request.keyPoints() + "\n" + request.ask() + "\n" + request.manner() + "\n"
                 + request.answer().strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " "));
         var cached = store.cached(key);
         if (cached.isPresent()) {

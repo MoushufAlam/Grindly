@@ -28,6 +28,19 @@ public class SessionItem {
     private String askedAnswer;
     private int position;
 
+    /** 0 for a question, 1 for its first follow-up, and so on. */
+    public int depth() {
+        return position % STEP;
+    }
+
+    SessionItem followUpAt(int position) {
+        SessionItem item = new SessionItem();
+        item.setSession(session);
+        item.setQuestion(question);
+        item.setPosition(position);
+        return item;
+    }
+
     public boolean isFollowUp() {
         return followUp != null || askedText != null;
     }

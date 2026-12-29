@@ -4,6 +4,7 @@ import { api } from '../../api/client';
 import { ErrorBox, Loading, Page, useLoad } from '../../shared/ui';
 import { Examiner } from '../viva/Examiner';
 import { currentVoice, isWoman } from '../../shared/voice';
+import { SaveButton } from '../revision/SaveButton';
 import { useStartSession } from '../practice/start';
 import { RATING_TEXT } from '../practice/SummaryView';
 
@@ -21,11 +22,11 @@ export function HomePage() {
   if (error || !progress.data || !subjects.data) {
     return <ErrorBox error={error} onRetry={() => { progress.reload(); subjects.reload(); }} />;
   }
-  const { continueSession, revisionDue, weakTopics } = progress.data;
+  const { continueSession, revisionDue, pile, weakTopics } = progress.data;
   return (
     <Page title="Ready for your viva?" lead={greeting()}>
       <ErrorBox error={starter.error} />
-      {(continueSession || revisionDue > 0) && (
+      {(continueSession || pile > 0) && (
         <div className="today">
           {continueSession && (
             <Link className="resume" to={`/session/${continueSession.sessionId}`}>
@@ -33,11 +34,11 @@ export function HomePage() {
               <span className="go" aria-hidden="true">→</span>
             </Link>
           )}
-          {revisionDue > 0 && (
-            <button type="button" className="due" disabled={starter.busy} onClick={() => starter.start({ mode: 'REVISION' })}>
-              <span><small>Spaced revision</small>Revise {revisionDue} due</span>
+          {pile > 0 && (
+            <Link className="due" to="/revision">
+              <span><small>Revision pile{revisionDue > 0 && ` · ${revisionDue} due today`}</small>Revise {pile} {pile === 1 ? 'question' : 'questions'}</span>
               <span className="go" aria-hidden="true">→</span>
-            </button>
+            </Link>
           )}
         </div>
       )}
@@ -48,10 +49,9 @@ export function HomePage() {
             <div className="tile-wrap"><Examiner woman={isWoman(currentVoice())} /></div>
             <div>
               <h2>{s.name} viva</h2>
-              <p className="muted">10 questions with an examiner, spoken or typed.</p>
+              <p className="muted">Pick a level and a time. The examiner adapts to you.</p>
               <div className="row">
-                <button type="button" disabled={starter.busy} aria-label={`Start ${s.name} viva`}
-                  onClick={() => starter.start({ mode: 'CRAM', subjectId: s.id })}>Start viva</button>
+                <Link className="button" to={`/viva?subject=${s.id}`} aria-label={`Start ${s.name} viva`}>Start viva</Link>
                 <button type="button" className="secondary" disabled={starter.busy} aria-label={`Quick try of ${s.name}`}
                   onClick={() => starter.start({ mode: 'CRAM', subjectId: s.id, size: 2 })}>Quick try: 2 questions</button>
                 <Link className="button secondary" to={`/subjects/${s.id}`} aria-label={`${s.name} topics`}>Choose a topic</Link>
@@ -96,6 +96,7 @@ export function HistoryPage() {
             <small className="muted">
               {a.topic} · {a.rating ? RATING_TEXT[a.rating] : 'Not rated'} · {new Date(a.at).toLocaleDateString()}
             </small>
+            <SaveButton questionId={a.questionId} saved={a.saved} />
           </li>
         ))}
       </ul>

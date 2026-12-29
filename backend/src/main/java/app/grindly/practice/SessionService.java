@@ -12,7 +12,7 @@ import app.grindly.content.Subject;
 import app.grindly.content.SubjectRepository;
 import app.grindly.content.TopicRepository;
 import app.grindly.practice.PracticeDtos.*;
-import app.grindly.revision.ReviewScheduleRepository;
+import app.grindly.revision.PileService;
 import app.grindly.revision.RevisionService;
 import app.grindly.shared.ApiException;
 import app.grindly.viva.FollowUpPlanner;
@@ -26,7 +26,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +40,8 @@ public class SessionService {
             StudySession.Mode.REVISION, 10);
 
     private static final int QUICK_SIZE = 2;
+    private static final Set<Integer> MINUTES = Set.of(5, 10, 20);
+    private static final int DEFAULT_LEVEL = 2;
 
     private final StudySessionRepository sessions;
     private final SessionItemRepository items;
@@ -50,13 +51,17 @@ public class SessionService {
     private final TopicRepository topics;
     private final FollowUpRepository followUps;
     private final ContentService content;
-    private final ReviewScheduleRepository schedules;
+    private final PileService pile;
+    private final TimedViva timed;
     private final RevisionService revision;
     private final EvaluationService evaluation;
     private final Clock clock;
 
     public SessionCreated create(CurrentUser user, NewSession request) {
-        requireReady(user);
+        user.requireReady();
+        if (request.minutes() != null) {
+            return createTimed(user, request);
+        }
         int size = request.size() != null ? request.size() : DEFAULT_SIZE.get(request.mode());
         boolean quick = request.mode() == StudySession.Mode.CRAM && size <= QUICK_SIZE;
         Long subjectId = request.subjectId();
@@ -65,7 +70,7 @@ public class SessionService {
         List<Long> picked;
         switch (request.mode()) {
             case REVISION -> {
-                picked = schedules.due(user.id(), clock.instant(), content.visibleStatuses(), Limit.of(size));
+                picked = pile.first(user.id(), size);
                 title = "Revision";
             }
             case CRAM -> {
@@ -106,10 +111,51 @@ public class SessionService {
         return new SessionCreated(session.getId());
     }
 
+    /** The questions of a timed viva are picked one by one, as it goes. */
+    private SessionCreated createTimed(CurrentUser user, NewSession request) {
+        if (request.mode() != StudySession.Mode.VIVA || !MINUTES.contains(request.minutes())) {
+            throw ApiException.badRequest("Choose a viva of 5, 10 or 20 minutes");
+        }
+        int level = request.level() != null ? request.level() : DEFAULT_LEVEL;
+        StudySession session = new StudySession();
+        session.setUserId(user.id());
+        session.setMode(request.mode());
+        session.setStartLevel(level);
+        session.setLevel(level);
+        session.setMinutes(request.minutes());
+        session.setCreatedAt(clock.instant());
+        if (Boolean.TRUE.equals(request.pile())) {
+            session.setPile(true);
+            session.setTitle("Viva: Revision");
+        } else if (request.topicId() != null) {
+            session.setTopicId(request.topicId());
+            session.setTitle("Viva: " + topics.findById(request.topicId()).orElseThrow(ApiException::notFound).getName());
+        } else {
+            Subject subject = subject(request.subjectId());
+            session.setSubjectId(subject.getId());
+            session.setTitle("Viva: " + subject.getName());
+        }
+        sessions.save(session);
+        if (!timed.addQuestion(session)) {
+            throw ApiException.notFound();
+        }
+        return new SessionCreated(session.getId());
+    }
+
+    /** The student is in the call. Time spent away from it is not counted. */
+    public NextDto join(CurrentUser user, Long sessionId) {
+        user.requireReady();
+        StudySession session = sessions.lockByIdAndUserId(sessionId, user.id()).orElseThrow(ApiException::notFound);
+        if (session.isTimed()) {
+            timed.join(session);
+        }
+        return next(user, sessionId);
+    }
+
     /** The first item not yet answered and rated. An unrated answer comes back with its feedback. */
     @Transactional(readOnly = true)
     public NextDto next(CurrentUser user, Long sessionId) {
-        requireReady(user);
+        user.requireReady();
         StudySession session = sessions.findByIdAndUserId(sessionId, user.id()).orElseThrow(ApiException::notFound);
         List<SessionItem> all = items.forSession(sessionId);
         Map<Long, Attempt> byItem = byItem(sessionId);
@@ -117,12 +163,13 @@ public class SessionService {
         Optional<SessionItem> open = all.stream().filter(i -> !isRated(byItem.get(i.getId()))).findFirst();
         return new NextDto(session.getId(), session.getMode().name(), session.getTitle(), open.isEmpty(),
                 answered, all.size(),
-                open.map(SessionService::toItem).orElse(null),
+                session.getLevel(), session.getMinutes(), session.isTimed() ? TimedViva.secondsLeft(session) : null,
+                open.map(i -> toItem(i, pile.savedIds(user.id()).contains(i.getQuestion().getId()))).orElse(null),
                 open.map(i -> byItem.get(i.getId())).map(a -> toFeedback(a, a.getItem())).orElse(null));
     }
 
     public FeedbackDto answer(CurrentUser user, Long sessionId, Answer request) {
-        requireReady(user);
+        user.requireReady();
         StudySession session = sessions.lockByIdAndUserId(sessionId, user.id())
                 .orElseThrow(ApiException::notFound);
         List<SessionItem> all = items.forSession(sessionId);
@@ -145,17 +192,25 @@ public class SessionService {
         attempt.setAnswer(request.answer().strip());
         attempt.setEvaluator("self");
         attempt.setCreatedAt(clock.instant());
-        boolean viva = session.getMode() == StudySession.Mode.VIVA || session.getMode() == StudySession.Mode.CRAM;
+        boolean viva = session.isViva();
+        boolean mayAsk = viva && !item.isFollowUp() && mayAsk(session, all);
+        AnswerEvaluator.Manner manner = AnswerEvaluator.Manner.PLAIN;
+        if (session.isTimed()) {
+            timed.countTime(session);
+            mayAsk = TimedViva.mayAsk(item);
+            manner = TimedViva.manner(session);
+        }
         Optional<AnswerEvaluator.Result> marked = Optional.empty();
         var keyPoints = question.getKeyPoints();
         if (!item.isFollowUp()) {
             marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(question.getText(),
                     keyPoints.stream().map(k -> new AnswerEvaluator.Point(k.getId(), k.getText())).toList(),
-                    attempt.getAnswer(), viva && mayAsk(session, all)));
+                    attempt.getAnswer(), mayAsk, manner));
         } else if (viva) {
             // A follow-up has one expected answer, so it is marked as a single point.
             marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(item.text(),
-                    List.of(new AnswerEvaluator.Point(1, item.expectedAnswer())), attempt.getAnswer(), false));
+                    List.of(new AnswerEvaluator.Point(1, item.expectedAnswer())), attempt.getAnswer(),
+                    mayAsk, manner));
         }
         marked.ifPresent(result -> {
             attempt.setEvaluator("ai");
@@ -185,7 +240,7 @@ public class SessionService {
 
     /** The student's own verdict. It drives spaced revision and, in a viva, the follow-ups. */
     public void rate(CurrentUser user, Long attemptId, SelfRating request) {
-        requireReady(user);
+        user.requireReady();
         // Lock the session before reading the attempt, so a second click sees the first one's rating.
         StudySession session = attempts.sessionIdOf(attemptId, user.id())
                 .flatMap(id -> sessions.lockByIdAndUserId(id, user.id()))
@@ -194,6 +249,9 @@ public class SessionService {
         SessionItem item = attempt.getItem();
         if (attempt.getRating() != null) {
             return;
+        }
+        if (session.isTimed()) {
+            timed.countTime(session);
         }
         Set<Long> covered = request.coveredPointIds();
         if (!item.isFollowUp() && covered == null) {
@@ -210,6 +268,7 @@ public class SessionService {
             AnswerEvaluator.Ask ask) {
         SessionItem item = attempt.getItem();
         attempt.setRating(rating);
+        Set<Long> missed = Set.of();
         if (!item.isFollowUp()) {
             List<KeyPoint> keyPoints = item.getQuestion().getKeyPoints();
             Set<Long> known = keyPoints.stream().map(KeyPoint::getId).collect(Collectors.toSet());
@@ -221,11 +280,18 @@ public class SessionService {
                 attempt.getPoints().add(new Attempt.Point(k.getId(), covered.contains(k.getId())));
             }
             revision.record(attempt.getUserId(), attempt.getQuestionId(), rating == Attempt.Rating.KNEW);
-            if (session.getMode() == StudySession.Mode.VIVA || session.getMode() == StudySession.Mode.CRAM) {
-                addFollowUps(item, known, covered, ask);
+            missed = known.stream().filter(id -> !covered.contains(id)).collect(Collectors.toSet());
+            if (session.isViva() && !session.isTimed()) {
+                addFollowUps(item, missed, ask);
             }
         }
         attempts.flush();
+        if (session.isTimed()) {
+            if (!timed.advance(item, rating, missed, ask)) {
+                session.setCompletedAt(clock.instant());
+            }
+            return;
+        }
         items.flush();
         Map<Long, Attempt> byItem = byItem(session.getId());
         if (items.forSession(session.getId()).stream().allMatch(i -> isRated(byItem.get(i.getId())))) {
@@ -235,11 +301,12 @@ public class SessionService {
 
     @Transactional(readOnly = true)
     public SummaryDto summary(CurrentUser user, Long sessionId) {
-        requireReady(user);
+        user.requireReady();
         StudySession session = sessions.findByIdAndUserId(sessionId, user.id()).orElseThrow(ApiException::notFound);
         Map<Long, Attempt> byItem = byItem(sessionId);
         int[] counts = new int[Attempt.Rating.values().length];
         List<SummaryRow> rows = new ArrayList<>();
+        Set<Long> saved = pile.savedIds(user.id());
         for (SessionItem item : items.forSession(sessionId)) {
             Attempt attempt = byItem.get(item.getId());
             if (!isRated(attempt)) {
@@ -249,13 +316,14 @@ public class SessionService {
             Set<Long> missed = attempt.getPoints().stream().filter(p -> !p.covered())
                     .map(Attempt.Point::keyPointId).collect(Collectors.toSet());
             rows.add(new SummaryRow(item.getQuestion().getId(), item.text(), item.isFollowUp(),
-                    item.getAskedText() != null,
+                    item.getAskedText() != null, saved.contains(item.getQuestion().getId()),
                     attempt.getRating(),
                     item.getQuestion().getKeyPoints().stream().filter(k -> missed.contains(k.getId()))
                             .map(KeyPoint::getText).toList(),
                     attempt.getPoints().size(), attempt.getAnswer(), item.expectedAnswer()));
         }
-        return new SummaryDto(session.getMode().name(), session.getTitle(), counts[0], counts[1], counts[2], rows);
+        return new SummaryDto(session.getMode().name(), session.getTitle(), counts[0], counts[1], counts[2],
+                session.getStartLevel(), session.getLevel(), rows);
     }
 
     /** Text of the question being asked now, for reading aloud. Later questions are not given away. */
@@ -271,7 +339,7 @@ public class SessionService {
     /** The examiner's reply to an answer, for reading aloud. */
     @Transactional(readOnly = true)
     public String reply(CurrentUser user, Long attemptId) {
-        requireReady(user);
+        user.requireReady();
         return attempts.findByIdAndUserId(attemptId, user.id()).map(Attempt::getReply)
                 .orElseThrow(ApiException::notFound);
     }
@@ -282,11 +350,11 @@ public class SessionService {
     }
 
     /** First the one made from the student's own words, then the written ones, two at most. */
-    private void addFollowUps(SessionItem parent, Set<Long> known, Set<Long> covered, AnswerEvaluator.Ask ask) {
+    private void addFollowUps(SessionItem parent, Set<Long> missed, AnswerEvaluator.Ask ask) {
         int position = parent.getPosition();
         int room = FollowUpPlanner.MAX;
         if (ask != null) {
-            SessionItem item = followUpTo(parent, ++position);
+            SessionItem item = parent.followUpAt(++position);
             item.setAskedText(ask.question());
             item.setAskedAnswer(ask.answer());
             items.save(item);
@@ -295,22 +363,13 @@ public class SessionService {
         if (parent.getSession().isQuick()) {
             return;
         }
-        Set<Long> missed = known.stream().filter(id -> !covered.contains(id)).collect(Collectors.toSet());
         var planned = FollowUpPlanner.plan(
                 followUps.findByQuestionIdOrderByPosition(parent.getQuestion().getId()), missed);
         for (var followUp : planned.stream().limit(room).toList()) {
-            SessionItem item = followUpTo(parent, ++position);
+            SessionItem item = parent.followUpAt(++position);
             item.setFollowUp(followUp);
             items.save(item);
         }
-    }
-
-    private static SessionItem followUpTo(SessionItem parent, int position) {
-        SessionItem item = new SessionItem();
-        item.setSession(parent.getSession());
-        item.setQuestion(parent.getQuestion());
-        item.setPosition(position);
-        return item;
     }
 
     private List<Long> pick(CurrentUser user, Long subjectId, Long topicId, Question.Difficulty difficulty,
@@ -335,10 +394,10 @@ public class SessionService {
         return attempt != null && attempt.getRating() != null;
     }
 
-    static ItemDto toItem(SessionItem item) {
+    private static ItemDto toItem(SessionItem item, boolean saved) {
         Question q = item.getQuestion();
         return new ItemDto(item.getId(), q.getId(), q.getTopic().getName(), q.getDifficulty().name(),
-                item.text(), item.isFollowUp());
+                item.text(), item.isFollowUp(), saved);
     }
 
     private static FeedbackDto toFeedback(Attempt attempt, SessionItem item) {
@@ -355,15 +414,5 @@ public class SessionService {
         return new FeedbackDto(attempt.getId(), attempt.getAnswer(),
                 item.expectedAnswer(),
                 points, attempt.getReply(), attempt.getTip(), ai, score, attempt.getRating());
-    }
-
-    /** Practising needs a confirmed email, and parent approval for under-18s. */
-    private static void requireReady(CurrentUser user) {
-        if (!user.emailVerified()) {
-            throw ApiException.forbidden("Confirm your email first");
-        }
-        if (user.consentPending()) {
-            throw ApiException.forbidden("Waiting for your parent to approve");
-        }
     }
 }

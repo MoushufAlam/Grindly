@@ -25,7 +25,8 @@ user, guardian_consent, password_token, subject, topic, question, key_point, fol
 ## API outline
 - POST /auth/register, /auth/login, /auth/refresh, /auth/logout; DELETE /me; email verification and password reset
 - GET /subjects, /subjects/{id}/topics
-- POST /sessions (mode: practice, viva, cram, revision); GET /sessions/{id}/next
+- POST /sessions (mode: practice, viva, cram, revision); GET /sessions/{id}/next; POST /sessions/{id}/join (starts the clock)
+- GET /revision; DELETE /revision/{questionId}; PUT and DELETE /revision/{questionId}/saved
 - POST /sessions/{id}/attempts (returns feedback); PATCH /attempts/{id}/self-rating
 - GET /progress; POST /reports
 - /admin/** for the ADMIN role only

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { api, type Difficulty, type NewSession } from '../../api/client';
 import { ErrorBox, Loading, Page, useAction, useLoad } from '../../shared/ui';
 
@@ -40,14 +40,12 @@ export function TopicsPage() {
             <span className="row">
               <button type="button" disabled={starter.busy} aria-label={`Practise ${t.name}`}
                 onClick={() => starter.start({ mode: 'PRACTICE', topicId: t.id, difficulty: level })}>Practise</button>
-              <button type="button" className="secondary" disabled={starter.busy} aria-label={`Viva on ${t.name}`}
-                onClick={() => starter.start({ mode: 'VIVA', topicId: t.id, difficulty: level })}>Viva</button>
+              <Link className="button secondary" to={`/viva?topic=${t.id}`} aria-label={`Viva on ${t.name}`}>Viva</Link>
             </span>
           </li>
         ))}
       </ul>
-      <button type="button" className="secondary" disabled={starter.busy}
-        onClick={() => starter.start({ mode: 'VIVA', subjectId: subject.id, difficulty: level })}>Viva on the whole subject</button>
+      <Link className="button secondary" to={`/viva?subject=${subject.id}`}>Viva on the whole subject</Link>
     </Page>
   );
 }

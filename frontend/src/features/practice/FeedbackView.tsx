@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, type Feedback, type Item, type Rating } from '../../api/client';
 import { ErrorBox, useAction } from '../../shared/ui';
+import { SaveButton } from '../revision/SaveButton';
 import { ReportButton } from './ReportButton';
 
 const RATINGS: [Rating, string][] = [['KNEW', 'Yes'], ['PARTLY', 'Partly'], ['DIDNT', 'No']];
@@ -48,6 +49,7 @@ export function FeedbackView({ item, feedback, onRated }: { item: Item; feedback
         ))}
       </div>
       <ErrorBox error={error} />
+      <SaveButton questionId={item.questionId} saved={item.saved} />
       <ReportButton questionId={item.questionId} />
     </section>
   );
