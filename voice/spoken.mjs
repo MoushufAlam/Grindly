@@ -11,16 +11,32 @@ export function spoken(text) {
     .replace(/\b(?:m+-)?h+m+\b[\s,.!…-]*/gi, '')
     .replace(/[‐‑]/g, '-')
     .replace(/[“”"`*]/g, '')
+    // Symbols, which voices otherwise name ("arrow") or drop.
+    .replace(/\s*(?:↠|→→|->>)\s*/g, ' multi-determines ')
+    .replace(/\s*(?:↔|<->)\s*/g, ' to and from ')
+    .replace(/\s*(?:→|⟶|⇒|->|=>)\s*/g, ' to ')
+    .replace(/\s*×\s*/g, ' times ')
+    .replace(/\s*≠\s*/g, ' is not equal to ')
+    .replace(/\s*≤\s*/g, ' at most ')
+    .replace(/\s*≥\s*/g, ' at least ')
+    .replace(/\s+=\s+/g, ' equals ')
+    .replace(/[{}]/g, '')
+    // Sets of columns, such as ABC, are said letter by letter.
+    .replace(/\b(?:ABC|ABCD|ABCDE|BCD|CDE)\b/g, (set) => set.split('').join(' '))
     .replace(/\b([1NM]):([1NM])\b/g, (_, a, b) => `${SIDES[a]} to ${SIDES[b]}`)
     .replace(/\b([1-5])NF\b/g, (_, n) => `${NORMAL_FORMS[n]} normal form`)
     .replace(/\bNoSQL\b/g, 'no S Q L')
-    // R(A,B,C) and COUNT(column)
+    // R(A,B,C) is a table with its columns.
+    .replace(/\b(\w+)\(\s*([A-Z](?:\s*,\s*[A-Z])+)\s*\)/g, (_, name, inside) => {
+      const columns = inside.split(/\s*,\s*/);
+      return `${name} with ${columns.slice(0, -1).join(', ')} and ${columns.at(-1)}`;
+    })
+    // COUNT(column)
     .replace(/\b(\w+)\(([^)]*)\)/g, (_, name, inside) => `${name} of ${inside.replace(/\*/g, 'star').replace(/\s*,\s*/g, ', ')}`)
     .replace(/\(([^)]*)\)/g, ', $1,')
     .replace(/_/g, ' ')
     // As people say it.
     .replace(/\b(what|how|where) is (?=\w)/gi, "$1's ")
-    .replace(/\s*->\s*/g, ' to ')
     .replace(/\b[A-Z]{2,}\b/g, (word) => (LETTERS.has(word) || word.length === 2 ? wordOrLetters(word) : word.toLowerCase()))
     .replace(/\s*,\s*(?=[,.?!])/g, '')
     .replace(/\s+,/g, ',')
@@ -32,7 +48,9 @@ export function spoken(text) {
 const SHORT_WORDS = new Set(['IN', 'ON', 'BY', 'OR', 'AS', 'IS', 'TO', 'NO', 'OF', 'IF', 'AT']);
 
 function wordOrLetters(word) {
-  return SHORT_WORDS.has(word) ? word.toLowerCase() : word.split('').join(' ');
+  if (SHORT_WORDS.has(word)) return word.toLowerCase();
+  // Columns such as AB: without the comma the A is said like the word "a", and is lost.
+  return word.split('').join(/^(A[B-H]|[B-H]A)$/.test(word) ? ', ' : ' ');
 }
 
 /** Cuts the dead air the model leaves around speech, which makes a conversation drag. */

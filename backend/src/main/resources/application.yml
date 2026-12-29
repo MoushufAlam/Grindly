@@ -77,7 +77,7 @@ app:
     cloudflare-base-url: https://api.cloudflare.com/client/v4
     voice-url: ${VOICE_URL:}
     # Change this when the voices sound different, for example at a new speed, so kept questions are spoken again.
-    voice-version: ${VOICE_VERSION:1.12-mp3}
+    voice-version: ${VOICE_VERSION:1.13-mp3}
     voice-model: ${VOICE_MODEL:@cf/deepgram/aura-1}
     voice-speaker: ${VOICE_SPEAKER:orion}
     cloudflare-account-id: ${CLOUDFLARE_ACCOUNT_ID:}
