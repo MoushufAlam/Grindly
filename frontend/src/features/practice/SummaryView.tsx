@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { api, type Rating } from '../../api/client';
 import { SaveButton } from '../revision/SaveButton';
 import { levelName } from '../viva/levels';
+import { Code } from '../../shared/Code';
 import { ErrorBox, Loading, Page, useLoad } from '../../shared/ui';
 
 export const RATING_TEXT: Record<Rating, string> = { KNEW: 'Knew it', PARTLY: 'Partly', DIDNT: 'To learn' };
@@ -42,6 +43,7 @@ export function SummaryView({ sessionId }: { sessionId: number }) {
         {data.rows.map((r, i) => (
           <li key={i} className="stack">
             <strong>{r.followUp ? '↳ ' : ''}{r.question}</strong>
+            <Code code={r.code} />
             <span className={`tag ${r.rating.toLowerCase()}`}>{RATING_TEXT[r.rating]}</span>
             {r.missed.length > 0 && (
               <span>

@@ -203,12 +203,12 @@ public class SessionService {
         Optional<AnswerEvaluator.Result> marked = Optional.empty();
         var keyPoints = question.getKeyPoints();
         if (!item.isFollowUp()) {
-            marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(question.getText(),
+            marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(question.withCode(question.getText()),
                     keyPoints.stream().map(k -> new AnswerEvaluator.Point(k.getId(), k.getText())).toList(),
                     attempt.getAnswer(), mayAsk, manner));
         } else if (viva) {
             // A follow-up has one expected answer, so it is marked as a single point.
-            marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(item.text(),
+            marked = evaluation.evaluate(user.id(), new AnswerEvaluator.Request(question.withCode(item.text()),
                     List.of(new AnswerEvaluator.Point(1, item.expectedAnswer())), attempt.getAnswer(),
                     mayAsk, manner));
         }
@@ -320,7 +320,8 @@ public class SessionService {
                     attempt.getRating(),
                     item.getQuestion().getKeyPoints().stream().filter(k -> missed.contains(k.getId()))
                             .map(KeyPoint::getText).toList(),
-                    attempt.getPoints().size(), attempt.getAnswer(), item.expectedAnswer()));
+                    attempt.getPoints().size(), attempt.getAnswer(), item.expectedAnswer(),
+                    item.getQuestion().getCode()));
         }
         return new SummaryDto(session.getMode().name(), session.getTitle(), counts[0], counts[1], counts[2],
                 session.getStartLevel(), session.getLevel(), rows);
@@ -397,7 +398,7 @@ public class SessionService {
     private static ItemDto toItem(SessionItem item, boolean saved) {
         Question q = item.getQuestion();
         return new ItemDto(item.getId(), q.getId(), q.getTopic().getName(), q.getDifficulty().name(),
-                item.text(), item.isFollowUp(), saved);
+                item.text(), item.isFollowUp(), saved, q.getCode());
     }
 
     private static FeedbackDto toFeedback(Attempt attempt, SessionItem item) {

@@ -30,7 +30,7 @@ public final class PracticeDtos {
 
     /** What the student sees before submitting. Never holds the answer or key points. */
     public record ItemDto(Long itemId, Long questionId, String topic, String difficulty, String question,
-            boolean followUp, boolean saved) {}
+            boolean followUp, boolean saved, String code) {}
 
     public record PointDto(Long id, String text, Boolean covered) {}
 
@@ -44,7 +44,7 @@ public final class PracticeDtos {
 
     /** fromAi: the question and its answer were written by the AI, not by us. */
     public record SummaryRow(Long questionId, String question, boolean followUp, boolean fromAi, boolean saved,
-            Attempt.Rating rating, List<String> missed, int points, String yourAnswer, String modelAnswer) {}
+            Attempt.Rating rating, List<String> missed, int points, String yourAnswer, String modelAnswer, String code) {}
 
     public record SummaryDto(String mode, String title, int knew, int partly, int didnt,
             Integer startLevel, Integer level, List<SummaryRow> rows) {}

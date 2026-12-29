@@ -31,6 +31,7 @@
 ```
 
 ## Rules
+- `style` (optional): "recall" (default), "scenario", "tricky" or "code". `code` holds a snippet shown on screen (at most 1000 characters) and is required for "code". The question text must not rely on the snippet being read aloud. Run SQL snippets before trusting the answer.
 - Unique, stable ids. 2 to 5 key points per question.
 - No copying from websites, books or "frequently asked" lists without a licence that allows it.
 - Never claim a company asked a question without evidence.

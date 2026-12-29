@@ -1,0 +1,598 @@
+[
+  {
+    "id": "dbms-app-001",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "medium",
+    "important": false,
+    "style": "scenario",
+    "question": "Two people book the last seat on a train at the same moment. What can go wrong, and how would you stop it?",
+    "modelAnswer": "Both read one seat free and both book it, a lost update or double booking. Do the check and the booking in one transaction and lock the row, for example with SELECT FOR UPDATE, or update only where seats are above zero, or use serializable isolation and retry.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Both read the seat as free and both book it"
+      },
+      {
+        "id": "k2",
+        "text": "Check and update must be atomic, in one transaction"
+      },
+      {
+        "id": "k3",
+        "text": "A row lock, a conditional update or serializable isolation prevents it"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "When would you choose optimistic over pessimistic locking here?",
+        "answer": "Optimistic when clashes are rare: check a version and retry. Pessimistic when many people want the same row."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-002",
+    "subject": "DBMS",
+    "topic": "Transactions",
+    "difficulty": "medium",
+    "important": false,
+    "style": "scenario",
+    "question": "Money leaves one account, and the server crashes before it reaches the other. What should the database do, and what makes that possible?",
+    "modelAnswer": "If both updates were in one transaction that had not committed, recovery undoes the first one, so no money is lost. Atomicity guarantees all or nothing, using the log to roll back.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Both updates belong in one transaction"
+      },
+      {
+        "id": "k2",
+        "text": "Atomicity: the half-done work is rolled back"
+      },
+      {
+        "id": "k3",
+        "text": "The log is used during recovery to undo it"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "What if the crash happens just after the commit?",
+        "answer": "Durability: the committed change is in the log and is redone on restart."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-003",
+    "subject": "DBMS",
+    "topic": "Indexing",
+    "difficulty": "medium",
+    "important": false,
+    "style": "scenario",
+    "question": "A search by email on a table of ten million users has become very slow. What would you check, and what would you do?",
+    "modelAnswer": "Look at the query plan to see whether it scans the whole table. If so, add an index on the email column, unique if emails are unique. Make sure the query does not wrap the column in a function, which would stop the index being used.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Check the query plan for a full table scan"
+      },
+      {
+        "id": "k2",
+        "text": "Add an index on the email column"
+      },
+      {
+        "id": "k3",
+        "text": "A function or leading wildcard can stop the index being used"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What does that index cost you?",
+        "answer": "Extra storage and slower inserts, updates and deletes."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-004",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "medium",
+    "important": false,
+    "style": "scenario",
+    "question": "A college keeps student name, course name and teacher phone number in one table. A teacher changes their number. What problem will you hit, and how would you fix the design?",
+    "modelAnswer": "The number is repeated in many rows, so it is an update anomaly: missing one row leaves two different numbers. Split the data into students, courses or teachers, and enrolments, and keep the phone number once in the teacher table.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "The same number is repeated in many rows"
+      },
+      {
+        "id": "k2",
+        "text": "Update anomaly leading to inconsistent data"
+      },
+      {
+        "id": "k3",
+        "text": "Split into separate tables linked by keys"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Name one other anomaly this table has.",
+        "answer": "Insert anomaly: a new teacher cannot be added without a student. Or delete anomaly: removing the last student loses the teacher."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-005",
+    "subject": "DBMS",
+    "topic": "ER Model",
+    "difficulty": "medium",
+    "important": false,
+    "style": "scenario",
+    "question": "Design the tables for a library where a book can have many authors and an author can write many books. What tables do you need?",
+    "modelAnswer": "A books table, an authors table and a junction table holding book id and author id, both foreign keys, together forming the primary key.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Separate tables for books and authors"
+      },
+      {
+        "id": "k2",
+        "text": "A junction table for the many-to-many relationship"
+      },
+      {
+        "id": "k3",
+        "text": "Its two foreign keys together form the primary key"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "Where would you store the order of the authors on a cover?",
+        "answer": "In the junction table, because it belongs to the pair of book and author."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-006",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "style": "scenario",
+    "question": "A login page builds its query by joining the typed email into the SQL string. Why is that dangerous, and what would you do instead?",
+    "modelAnswer": "Someone can type SQL that changes what the query does, which is SQL injection, and get in or read or delete data. Use parameterised queries or prepared statements so input is only ever treated as a value, and give the database account limited rights.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Typed text can change the meaning of the query (SQL injection)"
+      },
+      {
+        "id": "k2",
+        "text": "Use parameterised queries or prepared statements"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "Why is checking for quote marks yourself not enough?",
+        "answer": "It is easy to miss cases; parameters keep data apart from the command."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-007",
+    "subject": "DBMS",
+    "topic": "Concurrency Control",
+    "difficulty": "hard",
+    "important": false,
+    "style": "scenario",
+    "question": "Two transactions are each waiting for a row the other has locked, and both have stopped. What is this, and how does a database get out of it?",
+    "modelAnswer": "It is a deadlock. The database detects a cycle in the wait-for graph, picks a victim transaction and rolls it back so the other can finish. The application should retry. Locking rows in the same order avoids it.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "It is a deadlock"
+      },
+      {
+        "id": "k2",
+        "text": "It is detected, for example by a cycle in the wait-for graph"
+      },
+      {
+        "id": "k3",
+        "text": "One transaction is rolled back so the other can continue"
+      },
+      {
+        "id": "k4",
+        "text": "Locking in a consistent order helps avoid it"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k3",
+        "question": "What should your application do when it is chosen as the victim?",
+        "answer": "Retry the whole transaction."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-008",
+    "subject": "DBMS",
+    "topic": "Recovery",
+    "difficulty": "hard",
+    "important": false,
+    "style": "scenario",
+    "question": "Someone runs a delete without a where clause on the live database at three in the afternoon. You have a backup from midnight. How do you get the data back?",
+    "modelAnswer": "Restore the midnight backup, ideally to a separate copy, then replay the transaction log up to just before the delete, which is point-in-time recovery, and copy the lost rows back.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Restore the last full backup"
+      },
+      {
+        "id": "k2",
+        "text": "Replay the log up to just before the delete (point-in-time recovery)"
+      },
+      {
+        "id": "k3",
+        "text": "Restore to a separate copy so later work is not overwritten"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k2",
+        "question": "What if the logs were not kept?",
+        "answer": "You can only return to the midnight backup, and the day's changes are lost."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-009",
+    "subject": "DBMS",
+    "topic": "Relational Model",
+    "difficulty": "medium",
+    "important": false,
+    "style": "tricky",
+    "question": "A table has a primary key. Can it still hold the same person twice? Explain.",
+    "modelAnswer": "Yes. A primary key only makes each row unique. With a surrogate key such as an auto number, the same name and email can be entered twice under different ids. A unique constraint on a real identifying column prevents it.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Yes, the key only makes its own column unique"
+      },
+      {
+        "id": "k2",
+        "text": "A surrogate id lets the same details be entered twice"
+      },
+      {
+        "id": "k3",
+        "text": "A unique constraint on a natural column stops it"
+      }
+    ],
+    "followUps": [],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-010",
+    "subject": "DBMS",
+    "topic": "Relational Model",
+    "difficulty": "medium",
+    "important": false,
+    "style": "tricky",
+    "question": "Can a foreign key column hold a null? And does a unique column allow two nulls?",
+    "modelAnswer": "A foreign key can be null unless it is declared not null, meaning no related row. In standard SQL and PostgreSQL a unique column allows many nulls, because one null is not equal to another; SQL Server allows only one.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "A foreign key may be null unless declared not null"
+      },
+      {
+        "id": "k2",
+        "text": "Unique usually allows several nulls, as null is not equal to null"
+      },
+      {
+        "id": "k3",
+        "text": "A primary key allows no null at all"
+      }
+    ],
+    "followUps": [],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-011",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "hard",
+    "important": false,
+    "style": "tricky",
+    "question": "Is every table with only two columns already in BCNF?",
+    "modelAnswer": "Yes. With attributes A and B, the only possible non-trivial dependencies are A gives B or B gives A, and in either case the left side is a key. So BCNF always holds.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Yes, it is always in BCNF"
+      },
+      {
+        "id": "k2",
+        "text": "Any non-trivial dependency there has a determinant that is a key"
+      }
+    ],
+    "followUps": [],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-012",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "style": "tricky",
+    "question": "You write where salary equals null and get no rows, although some salaries are empty. Why?",
+    "modelAnswer": "Null means unknown, so comparing anything with null using equals gives unknown, not true, and the row is left out. Use is null.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Comparing with null gives unknown, not true"
+      },
+      {
+        "id": "k2",
+        "text": "Use IS NULL instead"
+      }
+    ],
+    "followUps": [
+      {
+        "keyPoint": "k1",
+        "question": "Then what does where salary not equal to 100 do with the null salaries?",
+        "answer": "It leaves them out too, because the comparison is unknown."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-013",
+    "subject": "DBMS",
+    "topic": "Indexing",
+    "difficulty": "medium",
+    "important": false,
+    "style": "tricky",
+    "question": "If indexes make reading faster, why not put one on every column?",
+    "modelAnswer": "Each index takes space and must be updated on every insert, update and delete, so writes get slower. Many would never be used, especially on columns with few different values.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Writes get slower because every index is updated"
+      },
+      {
+        "id": "k2",
+        "text": "They take extra storage"
+      },
+      {
+        "id": "k3",
+        "text": "Some are never useful, such as on columns with few distinct values"
+      }
+    ],
+    "followUps": [],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-014",
+    "subject": "DBMS",
+    "topic": "Transactions",
+    "difficulty": "hard",
+    "important": false,
+    "style": "tricky",
+    "question": "Is a conflict serializable schedule always view serializable? And the other way round?",
+    "modelAnswer": "Every conflict serializable schedule is view serializable. The reverse is not true: some view serializable schedules with blind writes are not conflict serializable.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "Conflict serializable implies view serializable"
+      },
+      {
+        "id": "k2",
+        "text": "The reverse is not always true"
+      },
+      {
+        "id": "k3",
+        "text": "The exceptions involve blind writes"
+      }
+    ],
+    "followUps": [],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-015",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "style": "code",
+    "question": "Look at this table and query. What does it return, and why?",
+    "code": "emp(name, dept, salary)\n  Asha   IT    50000\n  Ravi   IT    NULL\n  Meena  HR    40000\n\nSELECT COUNT(*), COUNT(salary), AVG(salary)\nFROM emp;",
+    "modelAnswer": "It returns 3, 2 and 45000. COUNT star counts every row, COUNT salary skips the null, and AVG ignores the null, so it divides 90000 by 2.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "COUNT(*) gives 3 because it counts all rows"
+      },
+      {
+        "id": "k2",
+        "text": "COUNT(salary) gives 2 because nulls are skipped"
+      },
+      {
+        "id": "k3",
+        "text": "AVG gives 45000 because it ignores the null"
+      }
+    ],
+    "followUps": [],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-016",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "style": "code",
+    "question": "This query is meant to list departments with more than one employee. Why does it fail, and how would you fix it?",
+    "code": "SELECT dept, COUNT(*)\nFROM emp\nWHERE COUNT(*) > 1\nGROUP BY dept;",
+    "modelAnswer": "WHERE runs before grouping, so it cannot use COUNT. Move the condition to HAVING after GROUP BY.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "An aggregate cannot be used in WHERE"
+      },
+      {
+        "id": "k2",
+        "text": "WHERE filters rows before grouping"
+      },
+      {
+        "id": "k3",
+        "text": "Use HAVING after GROUP BY"
+      }
+    ],
+    "followUps": [],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-017",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "hard",
+    "important": false,
+    "style": "code",
+    "question": "Here are two tables. How many rows does this query return, and what if the condition is moved from ON to WHERE?",
+    "code": "student(id, name): (1,Asha) (2,Ravi) (3,Meena)\nmark(sid, score):  (1,90) (2,40)\n\nSELECT s.name, m.score\nFROM student s\nLEFT JOIN mark m\n  ON m.sid = s.id AND m.score > 50;",
+    "modelAnswer": "With the condition in ON it returns 3 rows: every student is kept, and only Asha gets a mark, the others get null. In WHERE the nulls are filtered out after the join, so only 1 row is returned, like an inner join.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "With the condition in ON, all 3 students are kept"
+      },
+      {
+        "id": "k2",
+        "text": "With it in WHERE only 1 row is returned"
+      },
+      {
+        "id": "k3",
+        "text": "WHERE removes the null rows, turning it into an inner join"
+      }
+    ],
+    "followUps": [],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-018",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "hard",
+    "important": false,
+    "style": "code",
+    "question": "What does this query return, and why might that surprise you?",
+    "code": "a(x): 1, 2, 3\nb(y): 1, NULL\n\nSELECT x FROM a\nWHERE x NOT IN (SELECT y FROM b);",
+    "modelAnswer": "It returns no rows. The list contains a null, so every NOT IN comparison is either false or unknown. Use NOT EXISTS or remove nulls in the subquery.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "It returns no rows"
+      },
+      {
+        "id": "k2",
+        "text": "A null in the list makes NOT IN unknown"
+      },
+      {
+        "id": "k3",
+        "text": "NOT EXISTS or filtering out nulls fixes it"
+      }
+    ],
+    "followUps": [],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-019",
+    "subject": "DBMS",
+    "topic": "SQL",
+    "difficulty": "medium",
+    "important": false,
+    "style": "code",
+    "question": "What is this query trying to find, and what does it give for these salaries?",
+    "code": "salary: 90, 90, 70, 60\n\nSELECT MAX(salary)\nFROM emp\nWHERE salary < (SELECT MAX(salary) FROM emp);",
+    "modelAnswer": "It finds the second highest distinct salary: the largest salary below the maximum. Here the maximum is 90, so it gives 70.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "It finds the second highest salary"
+      },
+      {
+        "id": "k2",
+        "text": "The inner query gets the maximum and it is excluded"
+      },
+      {
+        "id": "k3",
+        "text": "The result here is 70"
+      }
+    ],
+    "followUps": [
+      {
+        "question": "What does it return if everyone earns the same?",
+        "answer": "One row holding null."
+      }
+    ],
+    "source": "original",
+    "status": "draft"
+  },
+  {
+    "id": "dbms-app-020",
+    "subject": "DBMS",
+    "topic": "Transactions",
+    "difficulty": "medium",
+    "important": false,
+    "style": "code",
+    "question": "Look at these statements. What is the balance at the end, and why?",
+    "code": "-- balance starts at 100\nBEGIN;\nUPDATE acct SET balance = balance - 10;\nCOMMIT;\nBEGIN;\nUPDATE acct SET balance = balance - 50;\nROLLBACK;",
+    "modelAnswer": "The balance is 90. The first update is committed, the second is undone by the rollback, so only the change of minus 10 stays.",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "text": "The balance is 90"
+      },
+      {
+        "id": "k2",
+        "text": "The committed change stays"
+      },
+      {
+        "id": "k3",
+        "text": "ROLLBACK undoes only the uncommitted transaction"
+      }
+    ],
+    "followUps": [],
+    "source": "original",
+    "status": "draft"
+  }
+]

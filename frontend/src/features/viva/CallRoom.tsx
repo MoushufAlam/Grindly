@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import type { Next } from '../../api/client';
+import { Code } from '../../shared/Code';
 import { drafts } from '../../shared/drafts';
 import { ErrorBox } from '../../shared/ui';
 import { currentVoice, isWoman } from '../../shared/voice';
@@ -94,6 +95,7 @@ export function CallRoom({ first, mic, camera, onOver, onLobby }: {
         </div>
       )}
 
+      {!selfMark && <Code code={turn.item?.code ?? null} />}
       {mic && captions && !selfMark && <p className="captions" aria-live="polite">{line.question || line.reply}</p>}
       {error && (
         <div role="alert" className="error call-error">

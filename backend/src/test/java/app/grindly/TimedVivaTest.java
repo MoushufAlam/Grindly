@@ -46,20 +46,19 @@ class TimedVivaTest extends ApiTest {
     }
 
     @Test
-    void startsAtTheLevelAndClimbs() throws Exception {
+    void startsAtTheLevelAndDropsAfterTwoMisses() throws Exception {
         Client user = newUser();
-        long session = start(user, Map.of("level", 1));
+        long session = start(user, Map.of("level", 3));
         JsonNode next = join(user, session);
-        assertThat(next.path("level").asInt()).isEqualTo(1);
+        assertThat(next.path("level").asInt()).isEqualTo(3);
         assertThat(next.path("secondsLeft").asInt()).isEqualTo(300);
-        assertThat(next.path("item").path("difficulty").asString("")).isEqualTo("EASY");
-        turn(user, session, "KNEW");
-        // Both questions asked and known: the bank is empty, so it ends early.
-        next = turn(user, session, "KNEW");
+        turn(user, session, "DIDNT");
+        // Both questions asked: the bank is empty, so it ends early.
+        next = turn(user, session, "DIDNT");
         assertThat(next.path("level").asInt()).isEqualTo(2);
         assertThat(next.path("done").asBoolean()).isTrue();
         doGet("/api/v1/sessions/" + session + "/summary", user)
-                .andExpect(jsonPath("$.startLevel").value(1)).andExpect(jsonPath("$.level").value(2));
+                .andExpect(jsonPath("$.startLevel").value(3)).andExpect(jsonPath("$.level").value(2));
     }
 
     @Test

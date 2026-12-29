@@ -481,3 +481,7 @@ button.save.on, button.save:hover:not(:disabled) { color: var(--accent-strong); 
 .tag.kept { background: var(--accent-soft); color: var(--accent-strong); }
 .pile-item .link { margin: 0; padding: 0; min-height: 44px; margin-top: -0.6rem; }
 @media (max-width: 34rem) { .pile-actions .button, .pile-actions button { flex: 1 1 100%; } }
+
+/* A snippet shown with a question */
+pre.code { margin: 0 0 1.25rem; padding: 1rem 1.15rem; overflow-x: auto; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font: 500 0.9rem/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; flex: none; }
+.call pre.code { width: 100%; max-width: 40rem; margin: 0 auto; flex: none; max-height: 40vh; }

@@ -56,10 +56,10 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
                    or exists (select 1 from saved_question k where k.user_id = :userId and k.question_id = q.id)
                    or exists (select 1 from review_schedule r where r.user_id = :userId and r.question_id = q.id))
               and not exists (select 1 from session_item i where i.session_id = :sessionId and i.question_id = q.id)
-            order by a.last asc nulls first, random()
+            order by (q.style <> 'recall') = :applied desc, a.last asc nulls first, random()
             limit 1""")
     Optional<Long> nextFor(Long sessionId, Long userId, Collection<String> statuses, Long subjectId, Long topicId,
-            boolean pile, String difficulty);
+            boolean pile, String difficulty, boolean applied);
 
     @Query(value = "select q from Question q join fetch q.topic t join fetch t.subject order by q.externalId",
             countQuery = "select count(q) from Question q")

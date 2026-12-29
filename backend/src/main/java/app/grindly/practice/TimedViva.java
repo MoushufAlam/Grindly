@@ -104,9 +104,11 @@ class TimedViva {
         List<SessionItem> asked = items.forSession(session.getId());
         int number = (int) asked.stream().filter(i -> !i.isFollowUp()).count();
         List<String> statuses = content.visibleStatuses().stream().map(Enum::name).toList();
+        // From External upwards, every other question makes them use what they know.
+        boolean applied = session.getLevel() >= 3 && number % 2 == 0;
         for (Question.Difficulty difficulty : Ladder.difficulties(session.getLevel(), number)) {
             var found = questions.nextFor(session.getId(), session.getUserId(), statuses, session.getSubjectId(),
-                    session.getTopicId(), session.isPile(), difficulty.name());
+                    session.getTopicId(), session.isPile(), difficulty.name(), applied);
             if (found.isPresent()) {
                 SessionItem item = new SessionItem();
                 item.setSession(session);

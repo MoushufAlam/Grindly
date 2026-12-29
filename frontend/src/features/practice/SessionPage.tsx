@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, type Feedback, type Item, type Next } from '../../api/client';
 import { drafts } from '../../shared/drafts';
+import { Code } from '../../shared/Code';
 import { ErrorBox, Loading, useAction, useLoad } from '../../shared/ui';
 import { DictateButton } from '../viva/DictateButton';
 import { canSpeak, hush, speak } from '../viva/speaker';
@@ -42,6 +43,7 @@ function Step({ next, onRated }: { next: Next; onRated: () => void }) {
         {item.followUp && <span className="chip-tag">follow-up</span>}
       </div>
       <p className="question">{item.question}</p>
+      <Code code={item.code} />
       {canSpeak() && !feedback && (
         <button type="button" className="link" onClick={() => void speak(item.question, undefined, api.questionVoice(next.sessionId, item.itemId))}>Hear it</button>
       )}

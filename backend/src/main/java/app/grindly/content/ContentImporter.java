@@ -37,7 +37,7 @@ public class ContentImporter implements ApplicationRunner {
 
     public record ImportQuestion(String id, String subject, String topic, String difficulty, Boolean important,
             String question, String modelAnswer, List<ImportPoint> keyPoints, List<ImportFollowUp> followUps,
-            String source, String status) {}
+            String source, String status, String style, String code) {}
 
     public static class InvalidContent extends RuntimeException {
         InvalidContent(List<String> problems) {
@@ -136,6 +136,15 @@ public class ContentImporter implements ApplicationRunner {
         if (q.status() == null || !Set.of("draft", "approved").contains(q.status())) {
             problems.add("status must be draft or approved");
         }
+        if (q.style() != null && !Set.of("recall", "scenario", "tricky", "code").contains(q.style())) {
+            problems.add("style must be recall, scenario, tricky or code");
+        }
+        if (q.code() != null && q.code().length() > 1000) {
+            problems.add("code is longer than 1000");
+        }
+        if ("code".equals(q.style()) && (q.code() == null || q.code().isBlank())) {
+            problems.add("a code question needs code");
+        }
         Set<String> codes = new HashSet<>();
         if (q.keyPoints() == null || q.keyPoints().size() < 2 || q.keyPoints().size() > 5) {
             problems.add("keyPoints must have 2 to 5 entries");
@@ -194,6 +203,9 @@ public class ContentImporter implements ApplicationRunner {
         question.setText(in.question());
         question.setModelAnswer(in.modelAnswer());
         question.setSource(in.source());
+        question.setStyle(in.style() == null ? Question.Style.RECALL
+                : Question.Style.valueOf(in.style().toUpperCase(java.util.Locale.ROOT)));
+        question.setCode(in.code());
         question.setStatus(Question.Status.valueOf(in.status().toUpperCase(java.util.Locale.ROOT)));
 
         // Keep existing rows (and their ids) so past attempts still point at them.

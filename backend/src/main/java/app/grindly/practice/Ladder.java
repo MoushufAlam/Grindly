@@ -4,29 +4,31 @@ import app.grindly.content.Question.Difficulty;
 import java.util.List;
 
 /**
- * The five levels of a timed viva, and when to move between them. Two good answers in a row go up one level,
- * two poor ones go down. A follow-up can only help: missing the deeper part of a question they knew costs nothing.
+ * The five levels of a timed viva, and when to move between them. Three main questions known in a row go up
+ * one level, two poor ones go down. A follow-up can only make up for a miss: it never lifts a level by itself,
+ * and missing the deeper part of a question they knew costs nothing.
  * Plain rules, not AI, so it is fair, free and the same for everyone.
  */
 final class Ladder {
     static final int LOWEST = 1;
     static final int HIGHEST = 5;
-    private static final int RUN = 2;
+    private static final int UP = 3;
+    private static final int DOWN = 2;
 
     private Ladder() {}
 
     record Place(int level, int streak) {}
 
     static Place after(Place now, Attempt.Rating rating, boolean followUp) {
-        int streak = followUp ? now.streak() + (rating == Attempt.Rating.KNEW ? 1 : 0) : switch (rating) {
+        int streak = followUp ? now.streak() + (rating == Attempt.Rating.KNEW && now.streak() < 0 ? 1 : 0) : switch (rating) {
             case KNEW -> Math.max(now.streak(), 0) + 1;
             case DIDNT -> Math.min(now.streak(), 0) - 1;
             case PARTLY -> 0;
         };
-        if (streak >= RUN) {
+        if (streak >= UP) {
             return new Place(Math.min(now.level() + 1, HIGHEST), 0);
         }
-        if (streak <= -RUN) {
+        if (streak <= -DOWN) {
             return new Place(Math.max(now.level() - 1, LOWEST), 0);
         }
         return new Place(now.level(), streak);

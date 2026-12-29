@@ -11,9 +11,9 @@ export const LEVELS: LevelInfo[] = [
 ];
 
 export const TIMES = [
-  { minutes: 5, name: 'Chai' },
-  { minutes: 10, name: 'Class' },
-  { minutes: 20, name: 'Marathon' },
+  { minutes: 5, name: 'Quick' },
+  { minutes: 10, name: 'Standard' },
+  { minutes: 20, name: 'Long' },
 ];
 
 export function levelName(level: number): string {

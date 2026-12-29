@@ -158,7 +158,7 @@ export function Examiner({ talking = false, woman = false }: { talking?: boolean
       </defs>
 
       {/* Office, softly out of focus */}
-      <rect x="-800" y="-600" width="2000" height="1600" fill={ref('wall')} />
+      <rect x="-1800" y="-600" width="4000" height="1600" fill={ref('wall')} />
       <g filter={ref('blur')} opacity="0.9">
         <rect x="262" y="40" width="150" height="330" fill="#8d8579" />
         {[0, 1, 2].map((r) => (
@@ -173,7 +173,7 @@ export function Examiner({ talking = false, woman = false }: { talking?: boolean
         <rect x="46" y="30" width="4" height="200" fill="#c8c2b6" />
       </g>
       <rect width="400" height="500" fill={ref('light')} />
-      <rect x="-800" y="495" width="2000" height="600" fill="#1d212c" />
+      <rect x="-1800" y="495" width="4000" height="600" fill="#1d212c" />
 
       {/* Torso */}
       <g data-r="body">

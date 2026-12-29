@@ -6,6 +6,7 @@ Blocked by: question approval, AI key, hosting choice, legal advice
 ## Log (newest first)
 Entry format: date | step | what was done | how it was checked | what is next
 
+2026-12-30 | Harder climb, applied questions, new time names (owner request) | Three good answers per level up; 20 draft DBMS scenario, tricky and code questions with code shown on screen (V7); Quick, Standard, Long | Backend, unit and phone browser tests; SQL answers run on PostgreSQL; a code question in a typed call on computer and phone | owner reviews the 20 questions
 2026-12-30 | Levels, timed vivas, revision pile (owner request) | Five named levels that move with the answers; 5, 10 or 20 minutes instead of 10 questions; Save for later and a Revise page | Backend, unit and phone browser tests; typed vivas on the real AI going up, going down and running out of time; a spoken call using Skip; screens photographed on computer and phone | owner tries it with a real microphone
 2026-12-30 | New design merged (owner request) | Pull request #1 design; colour choices and voice choice kept; woman examiner; fixed boxed call, phone layout and the browser test | Backend, voice, unit and browser tests; every screen photographed on computer and phone | owner tries it
 2026-12-28 | 7.3 (partial) | 100 Operating Systems drafts in 5 topics | All 100 imported into the local database; facts NOT verified against a textbook; topic list not yet approved by owner | owner reviews; CN, Java, DSA

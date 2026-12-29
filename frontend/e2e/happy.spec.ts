@@ -73,7 +73,7 @@ test('sign up, practise, run a viva on a small phone', async ({ page }) => {
   // A timed viva: pick a level and a time first.
   await page.getByRole('link', { name: 'Start DBMS viva' }).click();
   await page.getByRole('radio', { name: /Warm-up/ }).check();
-  await page.getByRole('radio', { name: /Chai/ }).check();
+  await page.getByRole('radio', { name: /Quick/ }).check();
   await noSidewaysScroll(page);
   await page.getByRole('button', { name: "let's go" }).click();
   await page.getByRole('radio', { name: /Type/ }).check();

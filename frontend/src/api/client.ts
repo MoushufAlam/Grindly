@@ -17,7 +17,7 @@ export type Mode = 'PRACTICE' | 'VIVA' | 'CRAM' | 'REVISION';
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 export type Rating = 'KNEW' | 'PARTLY' | 'DIDNT';
 export interface NewSession { mode: Mode; subjectId?: number; topicId?: number; difficulty?: Difficulty; size?: number; level?: number; minutes?: number; pile?: boolean }
-export interface Item { itemId: number; questionId: number; topic: string; difficulty: Difficulty; question: string; followUp: boolean; saved: boolean }
+export interface Item { itemId: number; questionId: number; topic: string; difficulty: Difficulty; question: string; followUp: boolean; saved: boolean; code: string | null }
 export interface Point { id: number; text: string; covered: boolean | null }
 export interface Feedback {
   attemptId: number; yourAnswer: string; modelAnswer: string; keyPoints: Point[];
@@ -29,7 +29,7 @@ export interface Next {
   level: number | null; minutes: number | null; secondsLeft: number | null;
   item: Item | null; feedback: Feedback | null;
 }
-export interface SummaryRow { questionId: number; question: string; followUp: boolean; fromAi: boolean; saved: boolean; rating: Rating; missed: string[]; points: number; yourAnswer: string; modelAnswer: string }
+export interface SummaryRow { questionId: number; question: string; followUp: boolean; fromAi: boolean; saved: boolean; rating: Rating; missed: string[]; points: number; yourAnswer: string; modelAnswer: string; code: string | null }
 export interface VoiceOption { id: string; name: string; gender: 'male' | 'female'; accent: string; limited: boolean }
 export interface Summary { mode: Mode; title: string; knew: number; partly: number; didnt: number; startLevel: number | null; level: number | null; rows: SummaryRow[] }
 export interface Overview {
